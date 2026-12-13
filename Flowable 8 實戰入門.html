@@ -88,7 +88,7 @@ img{display:block;max-width:100%;width:100%;height:auto;margin:25px auto 5px;bor
 details{margin:12px 0;color:#096861}summary{cursor:pointer;font-size:15px;font-weight:650}details.toc a{display:block;font-size:15px;margin-left:24px}details.file{padding:8px 17px;background:#eef4f4;border-radius:4px}details.file summary{font-family:Menlo,monospace}small{font-size:13px}li{margin:7px 0}ul,ol{padding-left:1.55em}
 @media(max-width:920px){nav{position:static;width:auto;height:auto;padding:15px;display:flex;flex-wrap:wrap}nav .brand{width:100%;font-size:22px}nav .sub{display:none}nav .chap,nav .jump{font-size:13px;padding:6px 9px}nav .chap b{width:auto;margin-right:6px}main{margin:0}section,section:first-child{padding:32px 20px}h1,#top h1{font-size:30px}h2{font-size:22px}body{font-size:16px}pre{font-size:15px}#top p:first-of-type{font-size:18px}}
 @media print{nav,.toc,#sources{display:none}main{margin:0}section{page-break-before:always;padding:12px 0}h1,h2,h3{break-after:avoid}pre{white-space:pre-wrap}table{min-width:0}tr,img{break-inside:avoid}}
-</style></head><body><nav><a class="brand" href="#top">Flowable 8</a><div class="sub">壽險新契約實戰入門</div><a class="chap" href="#top"><b>卷首</b>導讀與目錄</a><div class="part">第一篇　基礎</div><a class="chap" href="#chapter1"><b>01</b>三種模型與等待點</a><a class="chap" href="#chapter2"><b>02</b>第一張要保書</a><a class="chap" href="#chapter3"><b>03</b>分流、會審與授權</a><a class="chap" href="#chapter4"><b>04</b>補件與時間邊界</a><div class="part">第二篇　實作</div><a class="chap" href="#chapter5"><b>05</b>出單與失敗復原</a><a class="chap" href="#chapter6"><b>06</b>改版、稽核與查核</a><a class="chap" href="#chapter7"><b>07</b>接收文件平台訊息</a><a class="chap" href="#chapter8"><b>08</b>追蹤一件新契約</a><div class="part">第三篇　企業實務</div><a class="chap" href="#chapter9"><b>09</b>Spring 交易與回滾</a><a class="chap" href="#chapter10"><b>10</b>REST 微服務</a><div class="part">第四篇　進階選讀</div><a class="chap" href="#chapter11"><b>11</b>事件驅動架構</a><a class="chap" href="#chapter12"><b>12</b>Kafka 與流程等待</a><a class="chap" href="#chapter13"><b>13</b>可靠傳遞與去重</a><a class="chap" href="#chapter14"><b>14</b>Saga 與補償</a><a class="chap" href="#chapter15"><b>15</b>整合與故障復原</a><div class="part">附錄　A – G</div><a class="chap" href="#appendix-a"><b>A</b>建置與原始碼</a><a class="chap" href="#appendix-b"><b>B</b>BPMN 讀圖實務</a><a class="jump" href="#gateway-comparison">×　＋　○　閘道比較</a><a class="chap" href="#appendix-c"><b>C</b>DMN 決策建模</a><a class="chap" href="#appendix-d"><b>D</b>CMMN 財務特案</a><a class="chap" href="#appendix-e"><b>E</b>BFF、Keycloak 與權限控管</a><a class="jump" href="#appendix-e-s4">啟動工作台與登入</a><a class="chap" href="#appendix-f"><b>F</b>Kafka 開發環境</a><a class="chap" href="#appendix-g"><b>G</b>設計模式與名詞</a><div class="part">查核與原始碼</div><a class="chap" href="#checks"><b>查核</b>校訂與驗證紀錄</a><a class="chap" href="#sources"><b>＋</b>原始碼與驗證摘要</a></nav><main><section id="top"><div class="eyebrow">壽險新契約　／　流程開發實作</div><h1>Flowable 8 實戰入門</h1>
+</style></head><body><nav><a class="brand" href="#top">Flowable 8</a><div class="sub">壽險新契約實戰入門</div><a class="chap" href="#top"><b>卷首</b>導讀與目錄</a><div class="part">第一篇　基礎</div><a class="chap" href="#chapter1"><b>01</b>三種模型與等待點</a><a class="chap" href="#chapter2"><b>02</b>第一張要保書</a><a class="chap" href="#chapter3"><b>03</b>分流、會審與授權</a><a class="chap" href="#chapter4"><b>04</b>補件與時間邊界</a><div class="part">第二篇　實作</div><a class="chap" href="#chapter5"><b>05</b>出單與失敗復原</a><a class="chap" href="#chapter6"><b>06</b>改版、稽核與查核</a><a class="chap" href="#chapter7"><b>07</b>接收文件平台訊息</a><a class="chap" href="#chapter8"><b>08</b>追蹤一件新契約</a><div class="part">第三篇　企業實務</div><a class="chap" href="#chapter9"><b>09</b>Spring 交易與回滾</a><a class="chap" href="#chapter10"><b>10</b>REST 微服務</a><div class="part">第四篇　進階選讀</div><a class="chap" href="#chapter11"><b>11</b>事件驅動架構</a><a class="chap" href="#chapter12"><b>12</b>Kafka 與流程等待</a><a class="chap" href="#chapter13"><b>13</b>可靠傳遞與去重</a><a class="chap" href="#chapter14"><b>14</b>Saga 與補償</a><a class="chap" href="#chapter15"><b>15</b>整合與故障復原</a><div class="part">附錄　A – G</div><a class="chap" href="#appendix-a"><b>A</b>建置與原始碼</a><a class="chap" href="#appendix-b"><b>B</b>BPMN 讀圖實務</a><a class="jump" href="#gateway-comparison">×　＋　○　閘道比較</a><a class="chap" href="#appendix-c"><b>C</b>DMN 決策建模</a><a class="chap" href="#appendix-d"><b>D</b>CMMN 財務特案</a><a class="chap" href="#appendix-e"><b>E</b>BFF、Keycloak 與權限控管</a><a class="jump" href="#appendix-e-s4">啟動工作台與登入</a><a class="chap" href="#appendix-f"><b>F</b>Kafka 開發環境</a><a class="chap" href="#appendix-g"><b>G</b>設計模式與名詞</a><div class="part">驗證與原始碼</div><a class="chap" href="#checks"><b>驗證</b>測試範圍與重現方法</a><a class="chap" href="#sources"><b>＋</b>原始碼與驗證摘要</a></nav><main><section id="top"><div class="eyebrow">壽險新契約　／　流程開發實作</div><h1>Flowable 8 實戰入門</h1>
 <p><strong>從壽險新契約流程設計到微服務與事件驅動架構</strong></p>
 <p>核保人員按下「核准」，案件就算完成了嗎？從還要等主管的高保額件，到核心已出單卻沒收到回覆的異常件，這本書帶你用流程圖、Java 程式和測試結果逐步回答。</p>
 <p>全書用 Flowable 8.0.0、Spring Boot 4.1.3、JDK 25、Gradle 9.3.1 與 Vue 3.5.47。第 1～4 章學基礎，第 5～8 章做工作台，第 9～10 章練企業交易。<strong>讀完第 10 章即可完成基本訓練。</strong> 第 11～15 章是 Kafka 進階選讀。</p>
@@ -231,7 +231,7 @@ details{margin:12px 0;color:#096861}summary{cursor:pointer;font-size:15px;font-w
 ./gradlew<span class="w"> </span>-q<span class="w"> </span>bootRun<span class="w"> </span>--args<span class="o">=</span><span class="s1">'--spring.profiles.active=walkthrough'</span>
 ./gradlew<span class="w"> </span>clean<span class="w"> </span>build
 </code></pre>
-<p>第一個 Gradle 命令以虛構案件 <code>NB-800</code> 跑完雙軌會審、補件、主管覆核與模擬出單。第二個執行建置和 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。</p>
+<p>第一個 Gradle 命令以虛構案件 <code>NB-800</code> 跑完雙軌會審、補件、主管覆核與模擬出單。第二個命令會建置專案並執行 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。</p>
 <h2 id="top-s4">選一種身分來源，走同一個新契約流程</h2>
 <p>從 <code>nb-workflow-demo</code> 根目錄操作。只用第 2 章的 curl 可略過前端建置。要開啟 Vue 工作台，先安裝 Node.js 22.21.0，再執行下列指令。</p>
 <pre class="source"><code class="language-bash"><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>ui<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>ci<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>build<span class="o">)</span>
@@ -244,7 +244,7 @@ details{margin:12px 0;color:#096861}summary{cursor:pointer;font-size:15px;font-w
 <p>網址相同。使用 <code>amy</code> 與本機練習密碼 <code>Local-NB-25!</code> 登入。兩個模式共用流程和授權檢查，不能同時啟動。本段基礎專案重啟後端會重建 H2，請勿輸入真實資料。第 7 章另附 <code>node scripts/receipt.mjs</code>，可以從同一個專案測試文件平台身分。</p>
 <h2 id="top-s5">本書的範圍</h2>
 <p>第 1 至 8 章的主流程以 Java 分流、BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 <code>./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'</code> 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起每個服務使用獨立 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。</p>
-<p><a href="#sources">範例專案</a> · <a href="#checks">校訂與驗證紀錄</a></p></section><section id="chapter1"><div class="eyebrow">第 1 章</div><h1>從一張要保書認識 BPMN、DMN 與 CMMN</h1><details class="toc"><summary>本章小節</summary><a href="#chapter1-s1">1.1 三種模型各自回答什麼？</a><a href="#chapter1-s2">1.2 BPMN 從工作順序開始</a><a href="#chapter1-s3">1.3 DMN 從一個需要答案的問題開始</a><a href="#chapter1-s4">1.4 CMMN 從個案目前的資料開始</a><a href="#chapter1-s5">1.5 三種模型怎麼合作？這本書做到哪裡？</a><a href="#chapter1-s6">1.6 核保員按下「完成」之後</a><a href="#chapter1-s7">1.7 一個流程裡，有哪些不同的識別碼？</a><a href="#chapter1-s8">1.8 引擎何時停下來？</a><a href="#chapter1-s9">1.9 從問題選擇查詢入口</a><a href="#chapter1-s10">1.10 同一個人，為什麼前一站能簽、下一站不能簽？</a></details>
+<p><a href="#sources">範例專案</a> · <a href="#checks">測試範圍與重現方法</a></p></section><section id="chapter1"><div class="eyebrow">第 1 章</div><h1>從一張要保書認識 BPMN、DMN 與 CMMN</h1><details class="toc"><summary>本章小節</summary><a href="#chapter1-s1">1.1 三種模型各自回答什麼？</a><a href="#chapter1-s2">1.2 BPMN 從工作順序開始</a><a href="#chapter1-s3">1.3 DMN 從一個需要答案的問題開始</a><a href="#chapter1-s4">1.4 CMMN 從個案目前的資料開始</a><a href="#chapter1-s5">1.5 三種模型怎麼合作？這本書做到哪裡？</a><a href="#chapter1-s6">1.6 核保員按下「完成」之後</a><a href="#chapter1-s7">1.7 一個流程裡，有哪些不同的識別碼？</a><a href="#chapter1-s8">1.8 引擎何時停下來？</a><a href="#chapter1-s9">1.9 從問題選擇查詢入口</a><a href="#chapter1-s10">1.10 同一個人，為什麼前一站能簽、下一站不能簽？</a></details>
 <p>假設你負責把壽險公司的新契約作業改成一套系統。訪談第一天，你拿到同一張要保書，保額新臺幣兩千萬元。作業主管、商品人員與資深核保員各說了一段話。</p>
 <blockquote>
 <p><strong>作業主管</strong>　「這件要送醫務和財務兩邊看。順序隨他們，兩邊都交回來，核保員才能簽。核保員同意之後，還要送主管覆核。」</p>
@@ -1321,7 +1321,7 @@ curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span
 <pre class="source"><code class="language-bash">./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--tests<span class="w"> </span><span class="s1">'*IssueTest'</span><span class="w"> </span>--tests<span class="w"> </span><span class="s1">'*ExecutorTest'</span>
 </code></pre>
 <p>先讀 <a href="#src20">IssueTest.lostReplyUsesSamePolicy</a>。<code>loseReplyOnce</code> 是故障注入。核心先把號碼保存在記憶體，再丟出 <code>reply lost after issue</code>。測試確認本地 <code>policy_no</code> 仍空白、原核保任務已完成、核心已有號碼。把引擎時鐘推進一分鐘，執行重試後，本地和核心都要等於<strong>第一次產生的號碼</strong>。</p>
-<p>接著看 <code>deadLetterAndControlledReplay</code>。在此版引擎、這個 <code>R3/PT1M</code> 設定與這種一般例外下，實測軌跡如下。這是測試控制的到期時間，不代表實際背景輪詢保證準時。</p>
+<p>接著看 <code>deadLetterAndControlledReplay</code>。使用 Flowable 8.0.0、<code>R3/PT1M</code> 設定與一般例外時，工作依下表重試。這是測試控制的到期時間，不代表實際背景輪詢保證準時。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1786,7 +1786,7 @@ keycloak cases 403
 <p>在 <a href="#sources">範例專案</a> 根目錄執行下列命令。這是獨立的本機示範，使用 H2 記憶體資料庫和模擬保單核心。執行完就關閉，不會對外送件或發送提醒。</p>
 <pre class="source"><code class="language-bash">./gradlew<span class="w"> </span>-q<span class="w"> </span>bootRun<span class="w"> </span>--args<span class="o">=</span><span class="s1">'--spring.profiles.active=walkthrough'</span>
 </code></pre>
-<p>下面是 <a href="#src27">Walkthrough.java</a> 在本書版本的執行結果。待辦依節點鍵排序，方便前後比較。第一行的順序不代表財務必須先於醫務。</p>
+<p>下面是 <a href="#src27">Walkthrough.java</a> 的執行結果。待辦依節點鍵排序，方便前後比較。第一行的順序不代表財務必須先於醫務。</p>
 <pre class="source"><code class="language-text">進件 | 待辦=[financial, medical] | 計時=0 | 可執行=0
 medical CLEAR | 待辦=[financial] | 計時=0 | 可執行=0
 financial CONCERN | 待辦=[review] | 計時=0 | 可執行=0
@@ -2121,7 +2121,7 @@ npm<span class="w"> </span>run<span class="w"> </span>test:e2e
 <p>下一章把出單移到另一個 JVM。請帶著一個問題往下讀。當實驗二的原始待辦或出單工作恢復時，已經寫入另一個資料庫的保單，會跟著消失嗎？</p>
 <p><a href="#top">回到目錄</a> · <a href="#chapter10">第 10 章　Flowable 在微服務架構中的應用</a></p></section><section id="chapter10"><div class="eyebrow">第 10 章</div><h1>Flowable 在微服務架構中的應用</h1><details class="toc"><summary>本章小節</summary><a href="#chapter10-s1">10.1 先決定誰有權回答哪個問題</a><a href="#chapter10-s2">10.2 只靠本機 JVM，先跑過五個測試</a><a href="#chapter10-s3">10.3 從核准走到第一個遠端交易</a><a href="#chapter10-s4">10.4 一個操作識別碼究竟代表什麼？</a><a href="#chapter10-s5">10.5 把兩秒鐘拆開看</a><a href="#chapter10-s6">10.6 實際用工作台做一次</a><a href="#chapter10-s7">10.7 基本訓練結業題</a></details>
 <p>保單服務花了 200 毫秒建立保單，回覆卻卡了三秒。流程服務只等兩秒就放棄。這時候，你會讓系統重試嗎？</p>
-<p>如果下一次呼叫一定建立新保單，重試有風險。若保單服務認得這是上一次操作，還能交回原來的保單號碼，復原就有了著力點。這章我們把這兩秒攤開來看。</p>
+<p>如果下一次呼叫一定建立新保單，重試有風險。若保單服務認得這是上一次操作，還能交回原來的保單號碼，復原就有了著力點。本章會把這兩秒拆開來看。</p>
 <h2 id="chapter10-s1">10.1 先決定誰有權回答哪個問題</h2>
 <p>本章採用集中式流程服務，內嵌 Flowable 8。公司的另一種選擇是讓各領域微服務各自內嵌引擎，彼此只交換商業結果。例如核保部門可以內部維護醫務會審流程，只向新契約流程回覆最終核保決定。選擇時，先問哪一組人會改流程、誰值班、誰要查跨部門的整體進度。</p>
 <p><img alt="圖 10-1　工作台只接觸流程服務，四個 JVM 各自管理自己的資料" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjQ1OCIgdmlld0JveD0iMCAwIDEwMDAgNDU4IiByb2xlPSJpbWciPgo8dGl0bGU+5ZyWIDEwLTHjgIDlm5vlgIvmnI3li5nvvIzlm5vku73lkIToh6rmj5DkuqTnmoTos4fmlpk8L3RpdGxlPgo8ZGVmcz48bWFya2VyIGlkPSJhcnIiIG9yaWVudD0iYXV0byIgbWFya2VyV2lkdGg9IjExIiBtYXJrZXJIZWlnaHQ9IjEyIiByZWZYPSIxMCIgcmVmWT0iNiIgbWFya2VyVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMCwxIEwxMCw2IDAsMTFaIiBmaWxsPSIjMTYzOTUxIi8+PC9tYXJrZXI+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZmNmZGZjIi8+PGcgZm9udC1mYW1pbHk9IlBpbmdGYW5nIFRDLE1pY3Jvc29mdCBKaGVuZ0hlaSxBcmlhbCxzYW5zLXNlcmlmIj4KPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSI2NTAiIGZvbnQtc2l6ZT0iMjMiIGZpbGw9IiMxNjM5NTEiPuWcliAxMC0x44CA5Zub5YCL5pyN5YuZ77yM5Zub5Lu95ZCE6Ieq5o+Q5Lqk55qE6LOH5paZPC90ZXh0Pgo8cGF0aCBkPSJNMzIgNjRMOTY4IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNiNWNmY2YiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0ibm9uZSIvPgo8cmVjdCB4PSIzNSIgeT0iOTEiIHdpZHRoPSIyMTAiIGhlaWdodD0iODAiIGZpbGw9IiNlZGYzZjciIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjciIHJ4PSIxMCIvPgo8dGV4dCB4PSIxNDAuMCIgeT0iMTI2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2MzAiIGZvbnQtc2l6ZT0iMjEiIGZpbGw9IiMxNjM5NTEiPlZ1ZSAzIOW3peS9nOWPsDwvdGV4dD4KPHRleHQgeD0iMTQwLjAiIHk9IjE1My4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNTAwIiBmb250LXNpemU9IjE3LjUiIGZpbGw9IiMxNjM5NTEiPuS9v+eUqOiAheeZvOWHuuimgeaxgjwvdGV4dD4KPHBhdGggZD0iTTI0NiAxMzFMMzg3IDEzMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzOTUxIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyKSIvPgo8dGV4dCB4PSIzMTUiIHk9IjExNyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjUwMCIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzE2Mzk1MSI+SFRUUDwvdGV4dD4KPHJlY3QgeD0iMzk1IiB5PSI5MSIgd2lkdGg9IjIyNSIgaGVpZ2h0PSI4MCIgZmlsbD0iIzE2Mzk1MSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNyIgcng9IjEwIi8+Cjx0ZXh0IHg9IjUwNy41IiB5PSIxMjYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYzMCIgZm9udC1zaXplPSIyMSIgZmlsbD0id2hpdGUiPua1geeoi+acjeWLmTwvdGV4dD4KPHRleHQgeD0iNTA3LjUiIHk9IjE1My4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNTAwIiBmb250LXNpemU9IjE3LjUiIGZpbGw9IndoaXRlIj5GbG93YWJsZSA4IMK3IDgxODE8L3RleHQ+CjxwYXRoIGQ9Ik02MjUgMTMxTDc2OCAxMzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2Mzk1MSIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2FycikiLz4KPHRleHQgeD0iNjk1IiB5PSIxMTciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI1MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMxNjM5NTEiPuacrOWcsOS6pOaYkzwvdGV4dD4KPHJlY3QgeD0iNzc4IiB5PSI5MSIgd2lkdGg9IjE4MyIgaGVpZ2h0PSI4MCIgZmlsbD0iI2UxZjNlZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNyIgcng9IjEwIi8+Cjx0ZXh0IHg9Ijg2OS41IiB5PSIxMjYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYzMCIgZm9udC1zaXplPSIyMSIgZmlsbD0iIzA4NmI2NiI+5rWB56iLIERCPC90ZXh0Pgo8dGV4dCB4PSI4NjkuNSIgeT0iMTUzLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI1MDAiIGZvbnQtc2l6ZT0iMTcuNSIgZmlsbD0iIzA4NmI2NiI+5rG65a6a44CB562J5b6F6buePC90ZXh0Pgo8cGF0aCBkPSJNNTA3IDE3Mkw1MDcgMjI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNjM5NTEiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0ibm9uZSIvPgo8cGF0aCBkPSJNMTc5IDIyNkw4MjIgMjI2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNjM5NTEiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0ibm9uZSIvPgo8dGV4dCB4PSI1MzMiIHk9IjIwOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjE4IiBmaWxsPSIjMDg2YjY2Ij5SRVNUIEFQSTwvdGV4dD4KPHBhdGggZD0iTTE3OSAyMjZMMTc5IDI1MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzOTUxIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyKSIvPgo8cmVjdCB4PSI0NyIgeT0iMjU4IiB3aWR0aD0iMjY0IiBoZWlnaHQ9IjgwIiBmaWxsPSIjZWRmM2Y3IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS43IiByeD0iMTAiLz4KPHRleHQgeD0iMTc5LjAiIHk9IjI5My4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjMwIiBmb250LXNpemU9IjIxIiBmaWxsPSIjMTYzOTUxIj4x44CA5qC45L+d5pyN5YuZPC90ZXh0Pgo8dGV4dCB4PSIxNzkuMCIgeT0iMzIwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI1MDAiIGZvbnQtc2l6ZT0iMTcuNSIgZmlsbD0iIzE2Mzk1MSI+6YCj5o6l5Z+gIDgxODM8L3RleHQ+CjxwYXRoIGQ9Ik0xNzkgMzM4TDE3OSAzNjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2Mzk1MSIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2FycikiLz4KPHJlY3QgeD0iNDciIHk9IjM2NiIgd2lkdGg9IjI2NCIgaGVpZ2h0PSI1NyIgZmlsbD0iI2UxZjNlZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNyIgcng9IjEwIi8+Cjx0ZXh0IHg9IjE3OS4wIiB5PSI0MDEuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYzMCIgZm9udC1zaXplPSIyMSIgZmlsbD0iIzA4NmI2NiI+5qC45rG65qqi5qC4IERCPC90ZXh0Pgo8cGF0aCBkPSJNNTAwIDIyNkw1MDAgMjUzIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNjM5NTEiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnIpIi8+CjxyZWN0IHg9IjM2OCIgeT0iMjU4IiB3aWR0aD0iMjY0IiBoZWlnaHQ9IjgwIiBmaWxsPSIjZWRmM2Y3IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS43IiByeD0iMTAiLz4KPHRleHQgeD0iNTAwLjAiIHk9IjI5My4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjMwIiBmb250LXNpemU9IjIxIiBmaWxsPSIjMTYzOTUxIj4y44CA5paw5aWR57SE5pyN5YuZPC90ZXh0Pgo8dGV4dCB4PSI1MDAuMCIgeT0iMzIwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI1MDAiIGZvbnQtc2l6ZT0iMTcuNSIgZmlsbD0iIzE2Mzk1MSI+6YCj5o6l5Z+gIDgxODI8L3RleHQ+CjxwYXRoIGQ9Ik01MDAgMzM4TDUwMCAzNjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2Mzk1MSIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2FycikiLz4KPHJlY3QgeD0iMzY4IiB5PSIzNjYiIHdpZHRoPSIyNjQiIGhlaWdodD0iNTciIGZpbGw9IiNlMWYzZWYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjciIHJ4PSIxMCIvPgo8dGV4dCB4PSI1MDAuMCIgeT0iNDAxLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI2MzAiIGZvbnQtc2l6ZT0iMjEiIGZpbGw9IiMwODZiNjYiPuS/neeVmeiIh+mHi+WbniBEQjwvdGV4dD4KPHBhdGggZD0iTTgyMiAyMjZMODIyIDI1MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYzOTUxIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyKSIvPgo8cmVjdCB4PSI2OTAiIHk9IjI1OCIgd2lkdGg9IjI2NCIgaGVpZ2h0PSI4MCIgZmlsbD0iI2VkZjNmNyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNyIgcng9IjEwIi8+Cjx0ZXh0IHg9IjgyMi4wIiB5PSIyOTMuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYzMCIgZm9udC1zaXplPSIyMSIgZmlsbD0iIzE2Mzk1MSI+M+OAgOS/neWWruacjeWLmTwvdGV4dD4KPHRleHQgeD0iODIyLjAiIHk9IjMyMC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNTAwIiBmb250LXNpemU9IjE3LjUiIGZpbGw9IiMxNjM5NTEiPumAo+aOpeWfoCA4MTg0PC90ZXh0Pgo8cGF0aCBkPSJNODIyIDMzOEw4MjIgMzYyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNjM5NTEiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnIpIi8+CjxyZWN0IHg9IjY5MCIgeT0iMzY2IiB3aWR0aD0iMjY0IiBoZWlnaHQ9IjU3IiBmaWxsPSIjZTFmM2VmIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS43IiByeD0iMTAiLz4KPHRleHQgeD0iODIyLjAiIHk9IjQwMS41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjMwIiBmb250LXNpemU9IjIxIiBmaWxsPSIjMDg2YjY2Ij7kv53llq7oiIfmk43kvZzntZDmnpwgREI8L3RleHQ+CjwvZz48L3N2Zz4="/></p>
@@ -5492,347 +5492,40 @@ docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> 
 <li>至少測試正常、重複、延遲、亂序、服務重啟、同 ID 不同內容與跨區越權。每項都先寫出預期等待點、資料表狀態與允許的下一個動作。</li>
 </ol>
 <p>這是設計練習。隨書的單次出單模型只有一輪，不能直接拿第 12 章固定的 <code>:1</code> 去處理多輪再保。請把第 7 章的照會關聯、第 9 章的本地交易和第 13 章的可靠傳遞放在一起思考。</p>
-<p><a href="#top">回到目錄</a> · <a href="#chapter7">第 7 章　照會關聯</a> · <a href="#chapter9">第 9 章　交易管理</a> · <a href="#chapter15">第 15 章　故障測試</a></p></section><section id="checks"><h1>原稿技術查核與改寫紀錄</h1><details class="toc"><summary>本章小節</summary><a href="#checks-s1">查核結論</a><a href="#checks-s2">三步重現最重要的錯誤</a><a href="#checks-s3">各章主要修正</a><a href="#checks-s4">新版實驗</a><a href="#checks-s5">新增附錄 C 與附錄 D</a><a href="#checks-s6">八章版的身分驗證（歷史紀錄）</a><a href="#checks-s7">八章版 Docker Compose 實測</a><a href="#checks-s8">第二次校對</a><a href="#checks-s9">十五章初版　企業實務與 Kafka 進階選讀</a><a href="#checks-s10">第三次查核</a><a href="#checks-s11">BFF 版　人員權杖保留在後端</a><a href="#checks-s12">第四次校對</a></details>
-<h2 id="checks-s1">查核結論</h2>
-<p>原稿適合作為主題提綱。標準、服務分工、補件迴圈及兩種邊界計時器的方向可以保留。附錄的 Java 與 BPMN 均有會阻止執行的錯誤。更重要的是，若只把模型修到能部署，原本的核准預設路徑會讓未列舉決定誤入出單。新版已用新契約實例、獨立原始碼、失敗測試與版本驗證重寫。</p>
-<h2 id="checks-s2">三步重現最重要的錯誤</h2>
-<p>在隔離目錄抽出原附錄的檔案，將三個 public 類別拆成各自檔案。原範例用 Spring Boot 4.1.1、Flowable 8.0.0，查核時改用已安裝的 JDK 25 和 Gradle 9.3.1。下列結果均使用虛構資料。</p>
+<p><a href="#top">回到目錄</a> · <a href="#chapter7">第 7 章　照會關聯</a> · <a href="#chapter9">第 9 章　交易管理</a> · <a href="#chapter15">第 15 章　故障測試</a></p></section><section id="checks"><h1>測試範圍與重現方法</h1><details class="toc"><summary>本章小節</summary><a href="#checks-s1">重現範例</a><a href="#checks-s2">驗證邊界</a></details>
+<p>本書範例使用 JDK 25、Gradle 9.3.1、Spring Boot 4.1.3 與 Flowable 8.0.0。Kafka、Keycloak 與前端版本分別為 4.2.2、26.8.2、Vue 3.5.47 和 Node.js 22.21.0。所有案件、人員、保額、期限、核保規則及保單號碼均為教學資料。</p>
+<h2 id="checks-s1">重現範例</h2>
+<p>請依各章指示選擇專案和身分模式。以下命令從 <code>code-examples</code> 下的對應專案根目錄執行。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>步驟</th>
-<th>只做哪些調整</th>
-<th>實際觀察</th>
+<th>專案</th>
+<th>命令</th>
+<th>涵蓋內容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>保留原稿委派程式和 BPMN，先編譯</td>
-<td><code>cannot find symbol: method getVariableDefault(String,boolean)</code>，位於 <code>StpCheckDelegate</code></td>
+<td><code>nb-workflow-demo</code></td>
+<td><code>./gradlew clean build</code></td>
+<td>94 個 JUnit 案例，涵蓋 BPMN、DMN、CMMN、權限、交易、時間、訊息收件及出單</td>
 </tr>
 <tr>
-<td>2</td>
-<td>僅將該呼叫改為 <code>getVariable("hasHealthIssue")</code>，再啟動</td>
-<td>引擎拒絕部署 <code>uwDecisionGateway</code>。驗證代碼 <code>flowable-exclusive-gateway-condition-on-seq-flow</code>，訊息 <code>Default sequenceflow has a condition, which is not allowed</code></td>
+<td><code>nb-microservices-rest</code></td>
+<td><code>./gradlew clean bootJar</code>，再執行 <code>python3 lab.py verify</code></td>
+<td>五個端對端情境，涵蓋正常出單、逾時重試、冪等、明確拒絕及權限</td>
 </tr>
 <tr>
-<td>3</td>
-<td>另外移除預設連線 <code>fUwApproved</code> 上的條件，保留它指向出單</td>
-<td>對 <code>APP-PROBE</code> 送出 <code>REJECTED</code>，歷史紀錄有一次 <code>approvedEnd</code>，原模擬程式印出 <code>POL-APP-PROBE</code></td>
+<td><code>nb-microservices-kafka</code></td>
+<td><code>./gradlew clean bootJar</code>，再執行 <code>python3 lab.py verify</code></td>
+<td>十二個故障情境，涵蓋待送、重複、延遲、交易回滾、DLT、重啟及補償</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>第 3 步是錯誤修法的反例。</strong> 未修改的原稿在前兩步已無法執行。原稿的「出單」僅為字串與日誌，實驗沒有對外動作。新版改為允許清單、明確核准條件、明確拒保出口和保留異常的預設線，並測試繞過服務傳入 <code>LEGACY</code> 也不能建立出單工作。對照 <a href="https://www.flowable.com/open-source/docs/bpmn/ch07b-BPMN-Constructs">Flowable 預設連線語意</a> 與 <a href="https://github.com/flowable/flowable-engine/blob/flowable-8.0.0/modules/flowable-variable-service-api/src/main/java/org/flowable/variable/api/delegate/VariableScope.java">Flowable 8 變數 API</a>。</p>
-<h2 id="checks-s3">各章主要修正</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>原稿位置</th>
-<th>原說法或缺口</th>
-<th>新版處理</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1.2</td>
-<td>完整支援三個規範及特定涵蓋百分比，無佐證</td>
-<td>分開說明建模標準、引擎支援與本例實作，刪除無依據比例</td>
-</tr>
-<tr>
-<td>1.3、6.1</td>
-<td>舊版案件完全不受新版影響</td>
-<td>分開驗證流程定義、共用 Java Bean、規則和既有計時工作</td>
-</tr>
-<tr>
-<td>1.4</td>
-<td>歷史永久完整，必然符合稽核要求</td>
-<td>以處理中、完成後兩次查詢及業務決策表說明證據限制</td>
-</tr>
-<tr>
-<td>2.1</td>
-<td>Flowable 8 主要依賴 Jackson 2，測試套件稱為 JUnit 5</td>
-<td>依 <a href="https://github.com/flowable/flowable-engine/releases/tag/flowable-8.0.0">8.0.0 發行說明</a> 與實際依賴改為 Jackson 3、JUnit Jupiter 6</td>
-</tr>
-<tr>
-<td>2.2</td>
-<td>缺 <code>isExecutable</code> 一律不能部署</td>
-<td>建議明寫，區分省略和明確設為 false，參考 <a href="https://github.com/flowable/flowable-engine/blob/flowable-8.0.0/modules/flowable-bpmn-model/src/main/java/org/flowable/bpmn/model/Process.java">8.0.0 Process 模型</a></td>
-</tr>
-<tr>
-<td>2.3、2.4</td>
-<td>只依負責人查任務，假定固定 execution 列數</td>
-<td>改依實例、節點和人員查詢，驗證等待與實際終點</td>
-</tr>
-<tr>
-<td>3.2</td>
-<td>圖、文字與 XML 在會審條件及匯合處不一致</td>
-<td>統一兩千萬元含等號，一般人工件繞開並行匯合，兩份意見分存</td>
-</tr>
-<tr>
-<td>3.3</td>
-<td>直接取公用待辦第一筆，未驗證人員權限</td>
-<td>增加任務識別、角色、決定、主管與核保員職務分離等檢查</td>
-</tr>
-<tr>
-<td>4.3、4.4</td>
-<td>把到期當執行時刻，重試佇列描述錯置</td>
-<td>分開業務期限、計時、可執行及死信，快轉時停用背景取件</td>
-</tr>
-<tr>
-<td>5.1、附錄 A</td>
-<td>主管覆核只在文字出現，核保拒絕與補件逾期共用結果</td>
-<td>實作主流程、主管兩種決定、逾期、拒保及核心未出單等出口</td>
-</tr>
-<tr>
-<td>5.2、5.3</td>
-<td>以 execution ID 去重、在監聽器直接通知、結束即已出單</td>
-<td>改用業務操作鍵，測回覆遺失並以 outbox 記錄提醒，驗證指定終點</td>
-</tr>
-<tr>
-<td>6.1、6.2</td>
-<td>將 <code>validate</code> 列為一般建議值，列出四種歷史等級</td>
-<td>改用受控建表與 <code>"false"</code>，列明 8.0.0 的六個歷史等級及限制</td>
-</tr>
-<tr>
-<td>6.3</td>
-<td>把共用二進位資料表寫成 <code>ACT_RU_BYTEARRAY</code></td>
-<td>正確名稱為 <code>ACT_GE_BYTEARRAY</code>，避免將內部表當成固定業務介面</td>
-</tr>
-<tr>
-<td>附錄 A</td>
-<td>原資料夾沒有實體專案，測試註解第 4 天卻未再推進時鐘</td>
-<td>附 Wrapper 與完整專案，驗證時間確實從 72 到 96 小時，另測 168 小時</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="checks-s4">新版實驗</h2>
-<p>以 Temurin JDK 25.0.3、Gradle 9.3.1、Spring Boot 4.1.3、Flowable 8.0.0、H2 2.4.240 執行。<code>VersionTest</code> 檢查測試 JVM 與載入的引擎版本。<code>dependencyInsight</code> 解析到 <code>org.flowable:flowable-engine:8.0.0</code>。BFF 版乾淨建置後，15 個測試類別共 94 項全部通過。Gradle 和打包後 JAR 的示範輸出一致。可由 <a href="#appendix-a">附錄 A</a> 重現。</p>
-<p>第 1 章和附錄 B 另補上三種閘道的分流與匯合對照。用獨立測試模型驗證十二組結果，另證實並行分流誤接排他匯合時，會出現兩份核保待辦。</p>
-<p>用另一份副本做三個反例，每次只改一處 XML，分別執行一個對應測試。未知決定改連出單時查不到 <code>hold</code>，提醒改為中斷時查不到 <code>waitDocs</code>，雙軌件略過主管時查不到 <code>chief</code>。三個反例的測試都如預期失敗。交付的專案未套用這些破壞性變更。</p>
-<h2 id="checks-s5">新增附錄 C 與附錄 D</h2>
-<p><a href="#appendix-c">附錄 C</a> 的 12 個測試驗證分流結果、原因碼、輸入缺漏、零命中與 Unique 規則重疊。<a href="#appendix-d">附錄 D</a> 的 6 個測試驗證工作啟動、調查順序、里程碑、未知輸入、結案與撤回。兩組測試皆檢查實際載入的引擎版本。直接釐清的對照組重現了待辦清空但個案仍未結束的情況，並查到兩個仍處於 <code>available</code> 的選用項目。</p>
-<h2 id="checks-s6">八章版的身分驗證（歷史紀錄）</h2>
-<p>同一個 Gradle 專案以 <code>demo</code> 和 <code>keycloak</code> 切換身分來源。第 1 至 8 章增加企業權限案例，<a href="#appendix-e">附錄 E</a> 收錄 Realm、JWT、前後端、服務帳號與操作步驟。原本的 63 項測試保留。新增 <code>DemoApiTest</code> 八項、<code>KeycloakApiTest</code> 十五項，共 23 項。JWT 測試建立暫用 RSA 金鑰與本機 JWKS 端點，使用真正的 Spring Security 驗章及 HTTP 請求。</p>
-<p>另以 JDK 25 執行 Keycloak 26.8.2 發行套件，匯入隨書 Realm，啟動 Vue 3.5.47 工作台。在兩個模式分別用 Playwright 搭配 Google Chrome 跑完同一份第 8 章劇本，含七個帳號、三次越權拒絕、六筆決定、主管覆核、背景模擬出單與稽核查詢。在 Keycloak 模式另驗證登入及登出。文件平台取得 Client Credentials 權杖，兩次回報相同事件為 202，改用另一照會參照為 409，嘗試啟動新契約為 403。另測 <code>demo,keycloak</code> 和 <code>keycloak,walkthrough</code> 都無法啟動。</p>
-<p>從壓縮檔解出專案後，先在沒有前端依賴的環境執行 Gradle 建置和示範，再建置 Vue，重做兩種模式的驗收。Keycloak 匯入檔已關閉 Full Scope Allowed，分別列出工作台和文件平台可取得的角色，並以全新的 Realm 實測。</p>
-<h2 id="checks-s7">八章版 Docker Compose 實測</h2>
-<p>2026 年 12 月 13 日，在 Docker Engine 29.9.3 與 Compose 5.7.1 啟動 Keycloak 26.8.2，匯入 <code>nb</code> Realm。主機的 Spring Boot 與 Flowable 使用 Temurin 25.0.3。Keycloak 容器自帶 OpenJDK 21.0.13.1。當時從八章版 ZIP 解出的程式重跑 86 項 JUnit、命令列示範、兩種模式的工作台及文件平台驗證，均通過。JUnit 的權杖測試仍由測試自行簽發，實際登入及服務帳號則由 Docker 容器中的 Keycloak 核發權杖。</p>
-<p>另以八個教學帳號實測換人複審。Ben 第一輪要求補件、Gina 第二輪核准後，Ben 嘗試自行覆核得到 403，Cara 覆核成功。另驗證 10,000,000 元可以直接核准，10,000,001 元必須送主管，兩件均取得模擬保單號碼。這些是七人劇本以外的補充驗證。停止再啟動同一個容器後，既有 Realm 仍可使用，七人劇本與文件平台驗證再次通過。</p>
-<p><strong>八章版的驗證邊界</strong>　當時的測試覆蓋內嵌引擎、H2、模擬核心、手動計時工作及一個實際背景執行器成功案例。未驗證多節點競爭、正式資料庫隔離與負載、長時間停機、真正訊息中介、公司身分平台、實際保單核心、核保規則效力或法規遵循。附錄 C、D 分別啟動真正的 Flowable 8.0.0 DMN 與 CMMN 引擎。兩個實驗與主流程分開執行，尚未測試跨引擎的交易、回覆與故障復原。</p>
-<h2 id="checks-s8">第二次校對</h2>
-<p>2026 年 12 月 13 日再次逐章比對正文、程式與 Flowable 8.0.0 原始碼，沒有更動範例程式與模型。更正如下。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>位置</th>
-<th>原本的問題</th>
-<th>更正</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第 3 章 3.6 節</td>
-<td>「前者、後者」前一句談兩個 Profile，實際指的是兩個測試</td>
-<td>改為「第一個測試、第二個測試」</td>
-</tr>
-<tr>
-<td>第 3 章 3.3 節、附錄 B 的 B.4 與 B.5 節</td>
-<td>七處粗體後面緊接中文，在 CommonMark 與 GitHub 會露出星號</td>
-<td>補上空格，粗體可正常顯示</td>
-</tr>
-<tr>
-<td>第 8 章 圖 8-1</td>
-<td>SVG 標題仍寫「圖 E-2」</td>
-<td>改為「圖 8-1」</td>
-</tr>
-<tr>
-<td>第 1 至 6 章頁尾、第 8 章頁尾與目錄的附錄 A</td>
-<td>連結文字與目標章名不一致</td>
-<td>改用實際章名</td>
-</tr>
-<tr>
-<td>附錄 E 的 E.5 節</td>
-<td>請讀者直接搜尋 <code>roles.client</code>，但 JSON 是巢狀結構，搜尋不到</td>
-<td>說明它指 <code>roles</code> 底下的 <code>client</code></td>
-</tr>
-<tr>
-<td>第 1 章 1.7 節、附錄 E 的 E.14 節</td>
-<td>中英文之間漏空格</td>
-<td>補上空格</td>
-</tr>
-</tbody>
-</table></div>
-<p>八章版在專案副本重跑 86 項 JUnit、命令列示範、兩種模式的瀏覽器劇本與文件平台腳本，全部通過。</p>
-<h2 id="checks-s9">十五章初版　企業實務與 Kafka 進階選讀</h2>
-<p>第 9 章把四個交易實驗加入原專案。第 10 章新增四個獨立 Spring Boot 程序的 REST 專案。第 11 至 15 章另有 Kafka 專案。三套各自建置，避免入門章節依賴 Kafka。附錄 F、G 提供操作及名詞查詢。七張新圖與原章節使用相同的要保書情境。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>驗證層次</th>
-<th>本次實際執行</th>
-<th>證據</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>基礎專案</td>
-<td>15 個測試類別共 90 項 JUnit</td>
-<td><code>FailureAfterEngineTest</code> 新增四項，另比對命令列示範</td>
-</tr>
-<tr>
-<td>REST</td>
-<td>五個端對端情境</td>
-<td>分離 JVM 與資料庫，保單已提交後刻意延遲 HTTP 回覆</td>
-</tr>
-<tr>
-<td>Kafka</td>
-<td>4.2.2 單節點、第一筆紀錄與十二個情境</td>
-<td>實際停止測試 Broker、強制終止測試保單 JVM、資料庫唯一鍵衝突、DLT 消費與重啟</td>
-</tr>
-<tr>
-<td>工作台</td>
-<td>三套專案各跑 demo 和 keycloak</td>
-<td>六次 Playwright 瀏覽器劇本，使用同一個本機 Keycloak Realm</td>
-</tr>
-<tr>
-<td>文件平台</td>
-<td>基礎專案執行兩種身分模式</td>
-<td>比對 202、409 與 403，Keycloak 採 Client Credentials</td>
-</tr>
-</tbody>
-</table></div>
-<p>微服務驗證使用 H2 檔案、獨立的教學命令、單機 Kafka 與本機服務密鑰。測試 12 查的是 demo 模式下的授權拒絕及應用程式日誌。真實 Keycloak 登入、登出、職務分離與分區限制由瀏覽器另行驗證。這些結果沒有涵蓋正式身分平台、Kafka 叢集備援、公司核心系統、壓力測試、法律或商品規則審查。</p>
-<h2 id="checks-s10">第三次查核</h2>
-<p>2026 年 12 月 13 日逐章重讀十五章與七個附錄，比對正文引用的程式碼、檔案路徑、測試名稱、外部連結與 22 張圖，再把三套範例複製到全新目錄完整重跑。範例程式與模型沒有發現錯誤，未作更動。書稿與輸出檔更正如下。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>位置</th>
-<th>原本的問題</th>
-<th>更正</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第 15 章 15.1 節</td>
-<td>「後兩個 Java 共用來源目錄」接在最後一列為 <code>ui</code> 的表格後面，指稱不清，也沒有說明 <code>participant</code> 不會編進流程服務</td>
-<td>直接寫出目錄名稱及各自編進哪些服務</td>
-</tr>
-<tr>
-<td>第 15 章 15.6 節</td>
-<td>「令牌受眾」與全書用語不一致</td>
-<td>改為「權杖受眾」</td>
-</tr>
-<tr>
-<td>HTML 與 PDF 的程式碼區塊</td>
-<td>正文 126 段程式碼中有 52 段遺失縮排或空行，照抄 A.3 節的 YAML 會得到無效設定。Markdown 原稿與範例檔沒有問題</td>
-<td>修正產生程序後重新輸出，逐字比對 126 段均與原稿相同</td>
-</tr>
-<tr>
-<td>附錄 A 的 A.3 節</td>
-<td>資料庫對照表漏列第 9 章測試使用的 <code>tx_probe</code>，以及 <code>QuickStartTest</code></td>
-<td>補上</td>
-</tr>
-</tbody>
-</table></div>
-<p>除了隨書測試，另以暫時的測試驗證幾項原本只有文字敘述的說法，結果都與正文相符。</p>
-<ul>
-<li>第 2.5、6.3、6.4、15.5 節的 SQL 與工作查詢都能執行。</li>
-<li>省略 <code>isExecutable</code> 可以部署，明寫 <code>false</code> 時，只含該流程的部署會失敗。</li>
-<li>單改 <code>dueAt</code> 不會重排已建立的計時器。先執行第七天的工作，提醒計時器會一起移除。</li>
-<li>最外層的終止結束事件放在提醒分支，會一併結束等待中的任務。</li>
-<li>包容分流誤接並行匯合，只開醫務時流程會停在匯合點。</li>
-<li>附錄 B 第 B.8 節的三個反例，都由表中指定的測試抓到。</li>
-</ul>
-<h2 id="checks-s11">BFF 版　人員權杖保留在後端</h2>
-<p>本版把三個工作台的人員登入移到 Spring Boot BFF，保留 <code>demo</code>、<code>keycloak</code> 與原本的業務授權。八章版與十五章初版的紀錄記載當時的測試範圍，現行啟動方式及憑證處理請以<a href="#appendix-e">附錄 E</a>為準。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>實驗</th>
-<th>2026 年 12 月 13 日重測結果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>基礎專案</td>
-<td>共 94 項 JUnit，含 8 項 DemoApiTest、19 項 KeycloakApiTest。測試用 OIDC 端點模擬換碼，另驗證主體不符、直接使用人員 Bearer、跨 Session 使用 CSRF 防護值及更新遭拒</td>
-</tr>
-<tr>
-<td>真實登入</td>
-<td>Docker 執行 Keycloak 26.8.2，三套工作台各跑兩種模式，六次 Chrome 七人演練均成功</td>
-</tr>
-<tr>
-<td>到期與登出</td>
-<td>基礎版等待 63 秒超過人員 token 效期後查詢成功，後端留下更新成功記號。缺少 CSRF 防護值的寫入遭拒，已登出的 Session 不能重用</td>
-</tr>
-<tr>
-<td>另一種啟動方式</td>
-<td>用 JDK 25 直接執行 Keycloak 26.8.2，另跑基礎版登入、登出與文件平台驗證</td>
-</tr>
-<tr>
-<td>服務身分與故障復原</td>
-<td>收件、重送、衝突、越權分別得到 202、202、409、403。REST 五個、Kafka 十二個情境通過，故障劇本採 <code>demo</code></td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>交付前複校</strong>　已補齊第 2.2 節的 OAuth 2.0 Client 依賴，和附錄 A 一起逐字對照 Gradle 專案。REST 與 Kafka 兩套微服務各檢查 14 種模式及監聽位址組合，只有單選 <code>demo</code> 或 <code>keycloak</code> 並綁定本機時才允許啟動。</p>
-<p>上列測試以教學帳號與本機服務執行。尚未驗證公司正式 Realm、TLS 代理、跨節點 Session、集中撤權或公司資安規範的其他控制項。</p>
-<h2 id="checks-s12">第四次校對</h2>
-<p>2026 年 12 月 13 日再次通讀十五章、七個附錄與目錄，並用腳本比對程式碼節錄、檔案連結、章節編號、識別名稱及外部連結。程式碼節錄與範例檔相符，範例程式、模型與圖片均未更動，這次沒有重跑測試。更正如下。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>位置</th>
-<th>原本的問題</th>
-<th>更正</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>第 5 章 5.7 節</td>
-<td>沒說明隔天重試為何出不了單</td>
-<td>補上權杖早已過期</td>
-</tr>
-<tr>
-<td>第 6 章 6.1 節</td>
-<td>「把一張要保書拆成幾個版本」語意不清</td>
-<td>改為把所用的版本拆成幾個可查核的層次</td>
-</tr>
-<tr>
-<td>第 7 章 7.6 節</td>
-<td>「第三次重送」次數不符，測試一共只送三次</td>
-<td>改為「第三次送出」</td>
-</tr>
-<tr>
-<td>第 10 章 10.7 節</td>
-<td>「讓業務明天重新簽核」，在壽險業容易誤解為業務員</td>
-<td>改為核保人員</td>
-</tr>
-<tr>
-<td>第 12 章 12.6 節</td>
-<td>「自己剛簽過的主管覆核待辦」說反了，Ben 簽的是核保</td>
-<td>改為自己剛核准那一件的主管覆核待辦，並寫出應看不到</td>
-</tr>
-<tr>
-<td>第 14 章 14.3、14.6 節</td>
-<td>斷句有誤，測試 10 的說明缺少主詞</td>
-<td>重新斷句，寫明由測試查證後才完成內勤作業</td>
-</tr>
-<tr>
-<td>第 13 章、附錄 D 至 G</td>
-<td>「有有效期限」等贅字、斷句及「登出回址」用語</td>
-<td>改寫為通順的句子</td>
-</tr>
-<tr>
-<td>第 15 章、附錄 E、F</td>
-<td>「測試卷」「命名卷」「資料卷」用語不一</td>
-<td>統一為磁碟區（volume）</td>
-</tr>
-</tbody>
-</table></div>
-<p><a href="#top">回到目錄</a> · <a href="#src76">建置與測試結果</a></p></section><section id="sources"><h1>原始碼與驗證摘要</h1><p>本區收錄正文引用的檔案。REST 與 Kafka 前綴標示所屬專案，其餘以基礎專案為主。HTML 可點選檔名展開。三套可執行的完整專案都在隨書 ZIP 中。</p><details class="file"><summary>Kafka · Reservation.java</summary><div id="src47"><h3>Kafka · Reservation.java</h3><small>code-examples/nb-microservices-kafka/application-service/src/main/java/com/example/insurance/nb/Reservation.java</small><pre class="source"><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.example.insurance.nb</span><span class="p">;</span>
+<p>第 8 章與第 15 章另提供瀏覽器劇本，可用 <code>demo</code> 或 Keycloak 登入模式演練七個人員帳號、職務分離、跨區限制、決策紀錄與模擬出單。Keycloak 登入和文件平台服務帳號的操作方式見<a href="#appendix-e">附錄 E</a>。Kafka 環境需求與啟動方式見<a href="#appendix-f">附錄 F</a>。</p>
+<h2 id="checks-s2">驗證邊界</h2>
+<p>範例以 H2、本機單節點 Kafka、教學用 Keycloak Realm、模擬文件平台和模擬保單核心執行。測試可重現書中列出的流程與故障，不代表已驗證公司的正式資料庫、身分平台、Kafka 叢集、保單核心、負載、災難復原、核保規則或法規遵循。投入實際環境前，須以公司的資料、授權、容量和復原要求另行驗收。</p>
+<p><a href="#top">回到目錄</a> · <a href="#sources">範例專案</a></p></section><section id="sources"><h1>原始碼與驗證摘要</h1><p>本區收錄正文引用的檔案。REST 與 Kafka 前綴標示所屬專案，其餘以基礎專案為主。HTML 可點選檔名展開。三套可執行的完整專案都在隨書 ZIP 中。</p><details class="file"><summary>Kafka · Reservation.java</summary><div id="src47"><h3>Kafka · Reservation.java</h3><small>code-examples/nb-microservices-kafka/application-service/src/main/java/com/example/insurance/nb/Reservation.java</small><pre class="source"><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.example.insurance.nb</span><span class="p">;</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.core.JdbcTemplate</span><span class="p">;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Component</span><span class="p">;</span>
@@ -10607,106 +10300,4 @@ chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span><
 <span class="w">  </span><span class="nx">expect</span><span class="p">((</span><span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="nx">checks</span><span class="p">)).</span><span class="nx">every</span><span class="p">(</span><span class="nb">Boolean</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span>
 <span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="nx">sessions</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">p</span><span class="p">=&gt;</span><span class="nx">p</span><span class="p">.</span><span class="nx">close</span><span class="p">()))</span>
 <span class="p">})</span>
-</code></pre></div></details><details class="file"><summary>驗證摘要.txt</summary><div id="src76"><h3>驗證摘要.txt</h3><small>驗證摘要.txt</small><pre class="source"><code>Flowable 8 實戰入門　｜　2026-12-13　BFF 版實測
-
-從隨書原始碼壓縮檔解出三個專案，另在書稿目錄重建各專案。
-Temurin 25.0.3，Gradle 9.3.1，Spring Boot 4.1.3，Spring Security 7.1.3，Flowable 8.0.0。
-基礎專案 ./gradlew clean build　BUILD SUCCESSFUL
-
-CmmnFinanceTest　6 項通過
-DmnRoutingTest　12 項通過
-ExecutorTest　1 項通過
-FailureAfterEngineTest　4 項通過
-GatewayTest　13 項通過
-GovernanceTest　3 項通過
-IssueTest　4 項通過
-QuickStartTest　1 項通過
-ReceiptTest　3 項通過
-RoutingTest　13 項通過
-TimerTest　5 項通過
-VersionTest　1 項通過
-WalkthroughTest　1 項通過
-DemoApiTest　8 項通過
-KeycloakApiTest　19 項通過
-合計 94 項通過，0 項失敗，0 項略過。
-應用與測試共 45 個 class，major version 69。
-執行用 JAR 內含 45 個 Flowable 8.0.0 套件，DMN、CMMN 測試引擎未包入。
-
-命令列 walkthrough 與前版結果逐行相符。
-進件 | 待辦=[financial, medical] | 計時=0 | 可執行=0
-medical CLEAR | 待辦=[financial] | 計時=0 | 可執行=0
-financial CONCERN | 待辦=[review] | 計時=0 | 可執行=0
-review NEED_DOCS | 待辦=[waitDocs] | 計時=2 | 可執行=0
-waitDocs RECEIVED | 待辦=[review] | 計時=0 | 可執行=0
-review APPROVED | 待辦=[chief] | 計時=0 | 可執行=0
-chief APPROVED | 待辦=[] | 計時=0 | 可執行=1
-出單回覆 | 待辦=[] | 計時=0 | 可執行=0
-NB-800 | 終點=issued | 模擬保單=LAB-1
-
-身分驗證與登入
-JUnit 使用本機暫用 RSA、OIDC 權杖與公鑰端點，涵蓋換碼、驗章、主體、權限及 Session 隔離。
-不同 Session 的 CSRF 防護值不可共用，拒絕更新後舊 Session 失效，人員 Bearer 無法直接呼叫 API。
-混用 demo,keycloak 或 keycloak,walkthrough 均無法啟動，缺少 BFF 用戶端機密也無法啟動。
-兩套微服務另對 WebMode 各驗證 14 種 Profile 與位址組合，皆符合預期，不列入 JUnit。
-Docker Keycloak 26.8.2　nb-book-bff-keycloak-1　http://localhost:8280/realms/nb
-nb-bff 以機密用戶端、授權碼和 PKCE S256 登入，後端保留權杖。文件服務使用 docs-service。
-Chrome 與 Playwright　七人劇本、跨區拒絕、禁止自行覆核、補件、出單、查核及登出。
-三套工作台各跑兩種 Profile。Keycloak 劇本檢查 API 回應、網址、請求標頭與儲存區，
-未觀察到瀏覽器要求權杖端點或傳送人員 Bearer。已登入時缺少或錯誤的 CSRF 值均為 403。
-登出確認後重用先前的 Session Cookie 得到 401。基礎版另設 CHECK_RENEWAL=1，
-等待 63 秒後查詢 /api/me 仍為 Amy，伺服器留下 BFF_REFRESH_OK，沒有紀錄權杖內容。
-附錄 E 方式 B　以 JDK 25 啟動獨立 Keycloak 26.8.2，七人登入與文件平台驗證均通過。
-
-實際測試輸出摘錄。下列 REST 及 Kafka 的故障演練使用 demo，另以 keycloak 做瀏覽器驗證。
-verify nb-workflow-demo
-{"mode":"demo"}
-demo receipts 202 PENDING
-demo receipts 202 PENDING
-demo receipts 409
-demo cases 403
-  1 passed (2.7s)
-{"mode":"keycloak"}
-keycloak receipts 202 PENDING
-keycloak receipts 202 PENDING
-keycloak receipts 409
-keycloak cases 403
-  1 passed (1.1m)
-verify nb-microservices-rest
-  1 passed (4.0s)
-  1 passed (5.6s)
-PASS 01 出單完成，保單資料庫只有一張
-PASS 02 首次回覆逾時，流程本地異動回滾，重試沿用原保單
-PASS 03 同鍵同內容回原結果，改金額回 409
-PASS 04 拒絕出單，釋回保留額度，內勤確認未出單
-PASS 05 越權送件與稽核要求都被拒絕
-verify nb-microservices-kafka
-LESSON_OK topic=nb6b25c1d05d.practice partition=0 offset=0 key=NB-1101 value=READY
-  1 passed (3.9s)
-  1 passed (7.1s)
-PASS 01 出單完成，保單資料庫只有一張
-PASS 02 Kafka 停機後，自動重送未發布命令
-PASS 03 保單服務離線，恢復後接續處理
-PASS 04 相同命令再投遞，保單數仍為一
-PASS 05 保單已提交、回覆尚未發布就終止 JVM，重啟後補送
-PASS 06 喚醒後觸發唯一鍵錯誤，交易回滾後重試成功
-PASS 07 重複成功事件未再次喚醒流程
-PASS 08 等候逾時另查狀態，正式回覆仍能推進流程
-PASS 09 無效 JSON 和同 ID 不同內容均送到 DLT
-PASS 10 拒絕出單，釋回保留額度，內勤確認未出單
-PASS 11 流程服務重啟，原訂閱仍能接收保單回覆
-PASS 12 越權送件與稽核要求都被拒絕
-RELEASE_OK
-
-下列為前版保留的獨立對帳與額外實驗，不列入本版重測數字。
-第 15 章　故障演練結束後的唯讀對帳
-使用 H2 Shell 的 ACCESS_MODE_DATA=r 逐一開啟已停止的測試資料庫。
-12 個情境會重用部分案件及訊息，故共完成 8 件流程。
-流程歷史  issued = 7，notIssued = 1
-保單資料  count(*) = 7，count(distinct app_no) = 7
-CRASH      保單 LAB-CRASH，結果待送列有 queued_at 及 sent_at，流程結果相符。
-ROLLBACK   訊息 ROLLBACK:ISSUE:1:RESULT 在流程 Inbox 有且只有一筆。
-TIMER      ISSUE 與 QUERY 分別留下 LAB-TIMER。
-REFUSE-TEST  ISSUE=REFUSED，RELEASE=RELEASED，新契約服務的占用狀態為 RELEASED。
-
-歷次查核涵蓋範圍詳見校訂與驗證紀錄。此教材未驗證正式身分平台、叢集、TLS 終止或公司資安合規。
 </code></pre></div></details></section></main></body></html>

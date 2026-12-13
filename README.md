@@ -56,7 +56,7 @@ cd code-examples/nb-workflow-demo
 ./gradlew clean build
 ```
 
-第一個 Gradle 命令以虛構案件 `NB-800` 跑完雙軌會審、補件、主管覆核與模擬出單。第二個執行建置和 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。
+第一個 Gradle 命令以虛構案件 `NB-800` 跑完雙軌會審、補件、主管覆核與模擬出單。第二個命令會建置專案並執行 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。
 
 ## 選一種身分來源，走同一個新契約流程
 
@@ -80,4 +80,4 @@ cd code-examples/nb-workflow-demo
 
 第 1 至 8 章的主流程以 Java 分流、BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 `./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'` 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起每個服務使用獨立 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。
 
-[範例專案](code-examples/nb-workflow-demo/) · [校訂與驗證紀錄](校訂與驗證紀錄.md)
+[範例專案](code-examples/nb-workflow-demo/) · [測試範圍與重現方法](測試範圍與重現方法.md)
