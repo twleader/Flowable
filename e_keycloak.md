@@ -102,7 +102,7 @@ docker compose ps
 
 **第一次啟動發生了什麼？**　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 `.config/nb-book-bff/`。目錄權限為 700，檔案為 600。`bff.properties` 保存 `NB_BFF_SECRET`，`docs.properties` 保存 `DOCS_SECRET`。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。ZIP 只附變數名稱與啟動腳本。不要把機密放進 `VITE_` 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 `docker compose config --quiet`，避免輸出展開後的值。
 
-**隔天怎麼繼續？**　執行 `docker compose stop keycloak` 暫停，回來後重跑啟動腳本即可。三套專案共用 `nb-book-bff`，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有持久化資料卷，`docker compose down` 會移除這個容器與裡面的練習資料。詳見 [Keycloak 匯入規則](https://www.keycloak.org/server/importExport)。
+**隔天怎麼繼續？**　執行 `docker compose stop keycloak` 暫停，回來後重跑啟動腳本即可。三套專案共用 `nb-book-bff`，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有掛載持久化磁碟區（volume），`docker compose down` 會移除這個容器與裡面的練習資料。詳見 [Keycloak 匯入規則](https://www.keycloak.org/server/importExport)。
 
 ### 方式 B　直接使用 JDK 25
 
@@ -446,7 +446,7 @@ npm run test:e2e
 | 現象 | 先看哪裡 | 預期的修法 |
 |---|---|---|
 | 首頁沒有工作台，API 卻正常 | `ui/dist/index.html`、JAR 的 `static` | 建置前端後重新執行 Gradle |
-| Keycloak 顯示回呼網址無效 | 瀏覽器主機、連接埠、末尾斜線與 Client 設定 | 核對 E.5 的完整登入回呼和獨立的登出回址 |
+| Keycloak 顯示回呼網址無效 | 瀏覽器主機、連接埠、末尾斜線與 Client 設定 | 核對 E.5 的完整登入回呼網址，以及另外登記的登出後返回網址 |
 | 更改匯入檔卻沒有效果 | 日誌中是否略過已存在的 Realm | 在專用練習環境重新匯入乾淨副本 |
 | `400` | JSON 欄位或決定代碼 | 移除角色、任意變數等多餘欄位，依 `choices` 送出 |
 | `401` | 首次 `/api/csrf` 是否尚未登入、Cookie 是否有效、BFF 機密、發行者與受眾 | 核對發行與驗證設定。不要停用驗章 |

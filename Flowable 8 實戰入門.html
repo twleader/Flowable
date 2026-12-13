@@ -1354,7 +1354,7 @@ curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span
 <p>任務監聽器可在建立、指派、完成時準備待辦投影。執行監聽器可在特定節點進出時記錄狀態。監聽器被呼叫時，外層交易可能仍未提交。在監聽器直接寄信，後面若回滾，就會寄出一封指向不存在任務的通知。</p>
 <p>本例把出單確認寫在成功取得核心結果的 delegate，把通知寫進 outbox。若要改用監聽器，先指定事件、狀態和唯一鍵，例如只有 <code>issued</code> 且可查到一致的保單號碼，才把業務投影更新為已出單。不要讓每個普通結束事件都寫入同一個成功狀態，否則第 3 天的提醒分支就可能把案件提前標成已出單。</p>
 <h2 id="chapter5-s7">5.7 主管登出之後，誰還能執行出單工作？</h2>
-<p>把電腦的時間順序寫在紙上。主管 Cara 核准，業務交易提交，瀏覽器關閉，背景執行器稍後才取到工作。若出單服務一定要拿到 Cara 當時的 Access Token，隔天重試時，這張保單可能永遠出不了。</p>
+<p>把電腦的時間順序寫在紙上。主管 Cara 核准，業務交易提交，瀏覽器關閉，背景執行器稍後才取到工作。若出單服務一定要拿到 Cara 當時的 Access Token，隔天重試時權杖早已過期，這張保單可能永遠出不了。</p>
 <p>本例分開留下兩種證據。<code>nb_decision</code> 記下誰在什麼任務做了哪個決定。背景執行器從已提交的工作繼續，<code>IssueDelegate</code> 用業務鍵呼叫本機的 <code>SimulatedCore</code>。工作不保存使用者密碼、BFF Session ID 或權杖。即使主管送出核准後立刻登出，已提交的出單工作仍可繼續。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1416,7 +1416,7 @@ curl<span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span
 </tbody>
 </table></div>
 <p>這只證明流程實例綁定定義，以及已建立的任務沒有被改寫。<strong>舊流程仍可能執行今天部署的 Java 程式。</strong> 假設第一版與第二版都引用 <code>${issueDelegate}</code>，升級 Spring Bean 後，第一版明天才到達出單節點，也可能呼叫新版 Bean。</p>
-<p>因此把一張要保書拆成幾個可獨立查核的版本。</p>
+<p>因此要把一張要保書所用的版本，拆成幾個可獨立查核的層次。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1775,7 +1775,7 @@ keycloak receipts 409
 keycloak cases 403
 </code></pre>
 <p>四列各有用意。第一列模擬通知先到，API 已保存但還沒有對應的流程。第二列用完全相同的事件重試，不增加資料列。第三列保留事件 ID 卻換了照會參照，應報衝突。最後讓文件平台嘗試啟動新契約，應被拒絕。換成 <code>demo</code>，只有第一欄的模式名稱不同。</p>
-<p><strong>再往下追一步</strong>　腳本沒有替內勤完成 <code>prepare</code>，所以預期停在 <code>PENDING</code>。執行下列測試，先透過 HTTP 儲存通知，再用 Java 建立收件流程、完成 <code>prepare</code>，重送後得到 <code>APPLIED</code>。第三次重送查到原本的 <code>verify</code>，只建立過一張待辦。</p>
+<p><strong>再往下追一步</strong>　腳本沒有替內勤完成 <code>prepare</code>，所以預期停在 <code>PENDING</code>。執行下列測試，先透過 HTTP 儲存通知，再用 Java 建立收件流程、完成 <code>prepare</code>，重送後得到 <code>APPLIED</code>。第三次送出時查到原本的 <code>verify</code>，證明只建立過一張待辦。</p>
 <pre class="source"><code class="language-bash">./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--tests<span class="w"> </span><span class="s1">'*ApiTest.receiptReplayedAfterSubscriptionWakesOnce'</span>
 </code></pre>
 <p>正式系統應把來源系統納入去重與照會對照，並檢查它是否有權回報這一批文件。這裡只有一個文件平台，沒有實作輪詢重送、外部文件下載或收件人員的完整作業台。</p>
@@ -2008,7 +2008,7 @@ npm<span class="w"> </span>run<span class="w"> </span>test:e2e
     → INSERT nb_scope
     → 返回代理，嘗試提交
 </code></pre>
-<p><strong>同一台資料庫主機</strong> 無法保證同一筆交易。兩個 schema 可以透過同一條具備權限的連線更新，兩個指向同一個 schema 的連線池也可能各自提交。先查實際使用的 DataSource、交易管理員與呼叫路徑，再看資料表放在哪裡。參考 <a href="https://www.flowable.com/open-source/docs/bpmn/ch05-Spring">Flowable 的 Spring 整合</a>及 <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html">Spring 交易傳播</a>。</p>
+<p><strong>同一台資料庫主機</strong>無法保證同一筆交易。兩個 schema 可以透過同一條具備權限的連線更新，兩個指向同一個 schema 的連線池也可能各自提交。先查實際使用的 DataSource、交易管理員與呼叫路徑，再看資料表放在哪裡。參考 <a href="https://www.flowable.com/open-source/docs/bpmn/ch05-Spring">Flowable 的 Spring 整合</a>及 <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html">Spring 交易傳播</a>。</p>
 <h2 id="chapter9-s3">9.3 實驗一　已經取得流程 ID，最後一行 SQL 卻失敗</h2>
 <p>從專案根目錄執行。新測試使用獨立的 H2 記憶體資料庫 <code>tx_probe</code>，並關閉背景取件，讓我們有時間觀察工作。</p>
 <pre class="source"><code class="language-bash">./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--tests<span class="w"> </span><span class="s1">'*FailureAfterEngineTest'</span><span class="w"> </span><span class="se">\</span>
@@ -2278,7 +2278,7 @@ python3<span class="w"> </span>lab.py<span class="w"> </span>keycloak
 </code></pre>
 <p><code>workflow-service</code> 同時提供 BFF 和流程 API。流程服務只能選擇 <code>demo</code> 或 <code>keycloak</code>，沒有命令列模式 <code>walkthrough</code>。實際登入的 Session、access token 和 refresh token 都由這個服務管理。呼叫要保、核保與保單服務時不轉送瀏覽器 Cookie 或人員權杖。內部三個服務只在本機接收由啟動程式產生的臨時共用密鑰。這項簡化無法區分個別服務身分。企業實作可沿用附錄 E 的服務帳號概念，由各服務對指定受眾取得權杖，接受端檢查授權範圍。切勿把人員登入權杖或瀏覽器提供的角色存入工作，等數小時後拿來代表系統出單。</p>
 <h2 id="chapter10-s7">10.7 基本訓練結業題</h2>
-<p><strong>情境</strong>　保單服務離線 30 分鐘。已經核准的案件共有 3,000 件。維運同事打算把三千件全部改回核保待辦，讓業務明天重新簽核。你會如何處理？</p>
+<p><strong>情境</strong>　保單服務離線 30 分鐘。已經核准的案件共有 3,000 件。維運同事打算把三千件全部改回核保待辦，讓核保人員明天重新簽核。你會如何處理？</p>
 <p>先區分已核准的業務事實和仍未完成的出單工作。保留原簽核結果，按操作 ID 查保單服務及工作狀態。核對已成功的案件，修復回覆或補登。對尚未出單、可以安全重試的案件分批恢復，監看對方負載。結果相互矛盾的案子交人工查核。不要直接修改引擎資料表。</p>
 <p><strong>基本訓練到這裡完成。</strong> 能夠用這兩個專案說明「最後一次提交在哪裡、重試哪一個單位、如何證明只有一張保單」，就已掌握本書的基本目標。若想知道這三千件能否先排隊、保單服務恢復後自行接續，請繼續閱讀進階篇。</p>
 <p><a href="#top">回到目錄</a> · <a href="#chapter11">第 11 章　從同步呼叫走向事件驅動架構</a> · <a href="#appendix-e">附錄 E　身分與權限</a></p></section><section id="chapter11"><div class="eyebrow">第 11 章</div><h1>從同步呼叫走向事件驅動架構</h1><details class="toc"><summary>本章小節</summary><a href="#chapter11-s1">11.1 先比較三種等待方式</a><a href="#chapter11-s2">11.2 把命令和事件放到時間軸上</a><a href="#chapter11-s3">11.3 讀懂一筆紀錄的地址</a><a href="#chapter11-s4">11.4 第一個實驗　只發一筆，先不要出單</a><a href="#chapter11-s5">11.5 先讀懂進階專案怎麼接線</a><a href="#chapter11-s6">11.6 章末演算　把消費者加倍，會快一倍嗎？</a></details>
@@ -2590,7 +2590,7 @@ python3<span class="w"> </span>lab.py<span class="w"> </span>demo
 <p>刻意讓 <code>QUERY</code> 與 <code>ISSUE</code> 走不同的處理路徑。<code>QUERY</code> 讀取保單服務的操作紀錄，將當時看見的結果寫回查核表。<code>UNKNOWN</code> 只表示查詢當下無法確認，不能觸發釋回。查到保單號碼也只供對帳，若正式結果已遺失，需要查明原因、重送原事件或走經授權的修復程序。</p>
 <p><strong>動手預測</strong>　先收到正式成功，晚一秒才收到查詢回覆，流程不是已經結束了嗎？本例保留 <code>dispatch</code>，查詢結果只更新自己的列，不呼叫 <code>messageEventReceived</code>，所以不需要再找已經不存在的等待點。計時器與正式結果同時競爭時，仍應允許交易因鎖定衝突回滾並重試。</p>
 <h2 id="chapter12-s6">12.6 權限從哪裡來？</h2>
-<p>用 Ctrl+C 停止工作台後，依附錄 E 執行 <code>./scripts/start-keycloak.sh</code> 啟動或沿用教學 Realm，再執行 <code>python3 lab.py keycloak</code>。以 Ben 進入工作台，試著看自己剛簽過的主管覆核待辦。人工授權與第 8 章相同，切換訊息傳遞方式不會讓 Ben 取得新的權限。</p>
+<p>用 Ctrl+C 停止工作台後，依附錄 E 執行 <code>./scripts/start-keycloak.sh</code> 啟動或沿用教學 Realm，再執行 <code>python3 lab.py keycloak</code>。以 Ben 進入工作台，試著尋找自己剛核准那一件的主管覆核待辦，應該看不到。人工授權與第 8 章相同，切換訊息傳遞方式不會讓 Ben 取得新的權限。</p>
 <p>檢視 <a href="#src41">Note</a>，訊息中只有案件、動作、金額、分流、主管結果與識別欄位。BFF 的 Session ID、access token 與 refresh token 都不會寫進 Outbox 或 Kafka。人的權限在接受決定時驗證，之後由服務負責把已核准的命令送到指定位置。稽核時才能分開回答「誰核准」和「哪個服務執行」。</p>
 <p>本機 Broker 使用明文連線，知道資料格式的人若能寫入主題，就可能偽造符合格式的結果。驗證欄位與核對待辦無法證明發布者身分。正式環境應隔離服務憑證、限制可寫入的主題並啟用安全通道。附錄 F 說明本例共用結果主題的額外限制。</p>
 <p>下一章要回答更細的問題。假設正式結果已經喚醒流程，JVM 卻在提交 Kafka 消費進度前消失，同一筆結果會不會讓流程再走一次？</p>
@@ -2650,7 +2650,7 @@ python3<span class="w"> </span>lab.py<span class="w"> </span>demo
 <span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"update bus_outbox set sent_at=current_timestamp where message_id=?"</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="na">id</span><span class="p">());</span>
 </code></pre>
 <p>這條線就是重複投遞的可能來源。送出確認和資料庫註記分屬兩個系統。允許重送之後，接收端也要能辨認相同的訊息。</p>
-<p>第 4 章另有 <code>nb_outbox</code>，那是補件提醒的教學登記表，有有效期限。本章實際輪詢的是 <a href="#src43">bus_outbox</a>。兩個表的語意和發布機制不同，不能把出單命令當成過期提醒直接丟棄。</p>
+<p>第 4 章另有 <code>nb_outbox</code>，那是補件提醒的教學登記表，每筆提醒都有時效。本章實際輪詢的是 <a href="#src43">bus_outbox</a>。兩個表的語意和發布機制不同，不能把出單命令當成過期提醒直接丟棄。</p>
 <h2 id="chapter13-s3">13.3 Inbox 把「看過這一筆」和業務結果一起提交</h2>
 <p>讀 <a href="#src44">CommandListener</a> 的接收順序。先解析 JSON、驗證命令並比對 Key。接下來的一行同時牽涉三個動作。</p>
 <pre class="source"><code class="language-java"><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bus</span><span class="p">.</span><span class="na">first</span><span class="p">(</span><span class="n">c</span><span class="p">))</span><span class="w"> </span><span class="n">bus</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="s">"workflow"</span><span class="p">,</span><span class="w"> </span><span class="n">journal</span><span class="p">.</span><span class="na">execute</span><span class="p">(</span><span class="n">c</span><span class="p">));</span>
@@ -2826,7 +2826,7 @@ python3<span class="w"> </span>lab.py<span class="w"> </span>demo
 <li>保單號碼符合這一件預期的 <code>LAB-</code> 編號，流程到達 <code>issued</code>。</li>
 <li><code>REFUSED</code> 表示保單服務已確認這次操作沒有建立保單，流程要求釋回額度。</li>
 </ul>
-<p>另外有一條預設路徑到 <code>hold</code>。它保護未預期的流程變數。若收到格式錯誤或前後內容不一致的訊息，可能在進入閘道前就被 Listener 拒絕，最後落到 DLT，這兩種異常需要分開查。</p>
+<p>另外有一條預設路徑到 <code>hold</code>。它保護未預期的流程變數。若收到格式錯誤或前後內容不一致的訊息，可能在進入閘道前就被 Listener 拒絕，最後落到 DLT。這兩種異常需要分開查。</p>
 <pre class="source"><code class="language-xml"><span class="nt">&lt;sequenceFlow</span><span class="w"> </span><span class="na">id=</span><span class="s">"refusal"</span><span class="w"> </span><span class="na">sourceRef=</span><span class="s">"issueResult"</span><span class="w"> </span><span class="na">targetRef=</span><span class="s">"release"</span><span class="nt">&gt;</span>
 <span class="w">  </span><span class="nt">&lt;conditionExpression</span><span class="w"> </span><span class="na">xsi:type=</span><span class="s">"tFormalExpression"</span><span class="nt">&gt;</span>${outcome<span class="w"> </span>==<span class="w"> </span>'REFUSED'}<span class="nt">&lt;/conditionExpression&gt;</span>
 <span class="nt">&lt;/sequenceFlow&gt;</span>
@@ -2855,7 +2855,7 @@ python3<span class="w"> </span>lab.py<span class="w"> </span>demo
 <li>複製流程 ID。Helen 查詢 <code>dispatch</code>，應看見 <code>CHECK=OK</code>、<code>RESERVE=HELD</code>、<code>ISSUE=REFUSED</code> 和 <code>RELEASE=RELEASED</code>。</li>
 <li>先別急著結案。<code>RESERVE</code> 那列為何仍是 <code>HELD</code>？那是當時保留成功的歷史回覆。新契約服務裡當前的 <code>reservation.state</code> 已經改為 <code>RELEASED</code>。</li>
 <li>切回 Amy，在「確認核心拒絕且未出單」待辦查核後送出「確認未出單」。Helen 再查同一個流程 ID，會多一筆 <code>CONFIRMED_NO_POLICY</code>。</li>
-<li>以第 15 章的測試 10 補上工作台看不到的證據。直接向測試用的內部查詢端點確認保單零張、占用已釋回，才完成內勤作業。</li>
+<li>以第 15 章的測試 10 補上工作台看不到的證據。這項測試會先向內部查詢端點確認保單零張、占用已釋回，再完成內勤作業。</li>
 </ol>
 <p>這一章最重要的設計判斷，是哪一個事實足以授權下一個動作。<code>REFUSED</code> 可以啟動特定補償。<code>WAIT</code>、<code>UNKNOWN</code>、HTTP 逾時或 DLT 有一筆訊息，都不足以作同樣的決定。</p>
 <p><a href="#top">回到目錄</a> · <a href="#chapter15">第 15 章　微服務架構下的壽險新契約完整實作</a></p></section><section id="chapter15"><div class="eyebrow">第 15 章</div><h1>微服務架構下的壽險新契約完整實作</h1><details class="toc"><summary>本章小節</summary><a href="#chapter15-s1">15.1 先把系統跑起來</a><a href="#chapter15-s2">15.2 劇本一　讓每個人只能做自己的工作</a><a href="#chapter15-s3">15.3 劇本二　讓系統在不同位置失敗</a><a href="#chapter15-s4">15.4 深入還原測試 05 與 06</a><a href="#chapter15-s5">15.5 值班時的查核順序</a><a href="#chapter15-s6">15.6 這套練習距離正式上線還有哪些工作？</a><a href="#chapter15-s7">15.7 回答第一章的問題</a></details>
@@ -2983,7 +2983,7 @@ python3<span class="w"> </span>lab.py<span class="w"> </span>keycloak
 <p>使用相同專案。前一步的瀏覽器腳本結束時會自行停止四個 JVM。下列命令需要 Docker，無須 Keycloak。</p>
 <pre class="source"><code class="language-bash">python3<span class="w"> </span>lab.py<span class="w"> </span>verify
 </code></pre>
-<p><a href="#src51">啟動程式</a> 會建立新的暫存資料夾、隨機命名的 Compose 專案與專用 Kafka 測試卷。測試 Broker 使用 29092，平常練習用的 19092 不受停機測試影響。故障演練只會停止自己開出的 Java 子程序與測試 Broker。請保留它列出的暫存路徑，結束時測試 Broker 與測試卷會移除，服務日誌與 H2 檔案留在該路徑供查核。</p>
+<p><a href="#src51">啟動程式</a> 會建立新的暫存資料夾、隨機命名的 Compose 專案與專用 Kafka 測試磁碟區（volume）。測試 Broker 使用 29092，平常練習用的 19092 不受停機測試影響。故障演練只會停止自己開出的 Java 子程序與測試 Broker。請保留它列出的暫存路徑，結束時測試 Broker 與測試磁碟區會移除，服務日誌與 H2 檔案留在該路徑供查核。</p>
 <p><a href="#src52">scenarios.py</a> 透過 HTTP 建立 300 萬元、無人工檢視旗標的案件。它刻意等待觀察到某個狀態才進行下一步。實際所需時間視電腦與容器狀態而定。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -4052,7 +4052,7 @@ java<span class="w"> </span>-version
 <p>承接附錄 C 的 <code>NB-800</code>。兩千萬元的要保書要送雙軌會審，財務人員發現申請書上的收入與證明文件有落差。保戶補交一份文件，接下來會發生什麼事？</p>
 <p><strong>情境 A</strong>　補交的是完整年度資料，原本的落差已能合理說明。財務人員可以直接整理意見。</p>
 <p><strong>情境 B</strong>　補交後仍有疑義。作業人員安排訪談，另一位專家檢視財務資料。訪談可能先結束，專家也可能先交報告。兩份資料都到齊才足以提出意見。</p>
-<p>兩次調查有相同的目標，實際做的工作卻不同。本附錄用 <strong>Flowable 8.0.0 CMMN 引擎</strong>執行同一份個案計畫，觀察工作何時出現、證據何時備齊，以及一個很容易誤判的情況，為什麼明明已經沒有待辦，個案仍然開著？</p>
+<p>兩次調查有相同的目標，實際做的工作卻不同。本附錄用 <strong>Flowable 8.0.0 CMMN 引擎</strong>執行同一份個案計畫，觀察工作何時出現、證據何時備齊。另外還要解開一個很容易誤判的情況。為什麼明明已經沒有待辦，個案仍然開著？</p>
 <h2 id="appendix-d-s1">D.1 什麼情況值得引進個案管理？</h2>
 <p>CMMN 是 Case Management Model and Notation，中文可譯為「個案管理模型與標記法」。典型建模方式是先列出本案有哪些工作、證據、限制與目標，再寫出每一項工作的啟動及結束條件。工作是否出現，可能取決於個案資料、其他工作已發生的事件，或人員的判斷。</p>
 <p>拿「要不要訪談」當例子，就能區分三種模型。</p>
@@ -4514,7 +4514,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>ps
 </code></pre>
 <p><a href="#src72">compose.yml</a> 將容器內的 8080 對應到 <code>127.0.0.1:8280</code>。使用 <code>quay.io/keycloak/keycloak:26.8.2</code>，容器有自己的 Java 執行環境。Spring Boot、Flowable 與 Gradle 用主機的 JDK 25。</p>
 <p><strong>第一次啟動發生了什麼？</strong>　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 <code>.config/nb-book-bff/</code>。目錄權限為 700，檔案為 600。<code>bff.properties</code> 保存 <code>NB_BFF_SECRET</code>，<code>docs.properties</code> 保存 <code>DOCS_SECRET</code>。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。ZIP 只附變數名稱與啟動腳本。不要把機密放進 <code>VITE_</code> 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 <code>docker compose config --quiet</code>，避免輸出展開後的值。</p>
-<p><strong>隔天怎麼繼續？</strong>　執行 <code>docker compose stop keycloak</code> 暫停，回來後重跑啟動腳本即可。三套專案共用 <code>nb-book-bff</code>，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有持久化資料卷，<code>docker compose down</code> 會移除這個容器與裡面的練習資料。詳見 <a href="https://www.keycloak.org/server/importExport">Keycloak 匯入規則</a>。</p>
+<p><strong>隔天怎麼繼續？</strong>　執行 <code>docker compose stop keycloak</code> 暫停，回來後重跑啟動腳本即可。三套專案共用 <code>nb-book-bff</code>，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有掛載持久化磁碟區（volume），<code>docker compose down</code> 會移除這個容器與裡面的練習資料。詳見 <a href="https://www.keycloak.org/server/importExport">Keycloak 匯入規則</a>。</p>
 <h3>方式 B　直接使用 JDK 25</h3>
 <p>沒有 Docker 時，從 <a href="https://repo.maven.apache.org/maven2/org/keycloak/keycloak-quarkus-dist/26.8.2/">Keycloak 26.8.2 發行套件</a> 取得 <code>keycloak-quarkus-dist-26.8.2.tar.gz</code>，解壓至全新的專用目錄。以下路徑依實際位置調整。兩種方式只選一種，同時啟動會占用同一個連接埠。</p>
 <pre class="source"><code class="language-bash"><span class="nv">KC_HOME</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/keycloak-26.8.2"</span><span class="w"> </span>./scripts/start-keycloak.sh<span class="w"> </span>--standalone
@@ -4990,7 +4990,7 @@ npm<span class="w"> </span>run<span class="w"> </span>test:e2e
 <tr>
 <td>Keycloak 顯示回呼網址無效</td>
 <td>瀏覽器主機、連接埠、末尾斜線與 Client 設定</td>
-<td>核對 E.5 的完整登入回呼和獨立的登出回址</td>
+<td>核對 E.5 的完整登入回呼網址，以及另外登記的登出後返回網址</td>
 </tr>
 <tr>
 <td>更改匯入檔卻沒有效果</td>
@@ -5148,7 +5148,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> 
 <span class="w">  </span>/opt/kafka/bin/kafka-topics.sh<span class="w"> </span>--bootstrap-server<span class="w"> </span><span class="m">127</span>.0.0.1:19092<span class="w"> </span>--list
 </code></pre>
 <p>第一次列出空清單也可以，前提是命令成功結束。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 <code>docker compose -f kafka.yml logs --tail=60 broker</code>。</p>
-<p><a href="#src75">隨書設定</a> 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。記錄存放在 Docker 命名卷的 <code>/var/lib/kafka/data</code>，這個位置可供映像檔內的服務帳號寫入。可對照 <a href="https://kafka.apache.org/42/getting-started/quickstart/">Apache Kafka Quickstart</a>。</p>
+<p><a href="#src75">隨書設定</a> 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。紀錄存放在 Docker 具名磁碟區（volume）的 <code>/var/lib/kafka/data</code>，這個位置可供映像檔內的服務帳號寫入。可對照 <a href="https://kafka.apache.org/42/getting-started/quickstart/">Apache Kafka Quickstart</a>。</p>
 <p><strong>為什麼連得上 bootstrap，後面卻連不到？</strong> 用戶端先透過初始位址取得叢集資訊，再連向 Broker 公告的位址。<code>listeners</code> 描述在哪裡接聽，<code>advertised.listeners</code> 描述用戶端接下來該連哪裡。本書的 JVM 都在主機上，所以公告 <code>127.0.0.1:19092</code>。如果把 Java 也放進另一個容器，該容器的 <code>127.0.0.1</code> 就指向它自己，需另規劃內外部 Listener 與名稱解析。</p>
 <h2 id="appendix-f-s3">F.3 發出第一筆訊息，換一個讀取者再看一次</h2>
 <pre class="source"><code class="language-bash">./gradlew<span class="w"> </span>clean<span class="w"> </span>bootJar
@@ -5209,7 +5209,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> 
 </tbody>
 </table></div>
 <p>假設尾端為 325，已提交位置為 300，差距是 25。這是位移差，不能直接當成「還有 25 張不同保單」。同件重送、查詢命令和位移間隙都會影響解讀。若從未提交，欄位可能尚無數值。若群組沒有活躍成員，仍可能查到先前提交的進度。</p>
-<p><code>auto-offset-reset: earliest</code> 處理沒有有效已提交位置的情況。原群組已有可用進度時，重啟會依該進度接續。不能只靠改成 earliest 來重播指定案件。參考 <a href="https://kafka.apache.org/42/configuration/consumer-configs/">Kafka 消費者設定</a>。</p>
+<p><code>auto-offset-reset: earliest</code> 用於找不到有效提交位置的情況。原群組已有可用進度時，重啟會依該進度接續。不能只靠改成 earliest 來重播指定案件。參考 <a href="https://kafka.apache.org/42/configuration/consumer-configs/">Kafka 消費者設定</a>。</p>
 <h2 id="appendix-f-s5">F.5 讀者常遇到的操作問題</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -5249,7 +5249,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> 
 </tr>
 <tr>
 <td>容器日誌顯示 AccessDeniedException</td>
-<td>確認命名卷掛載位置與服務帳號的寫入權限，避免任意放寬整個主機目錄權限</td>
+<td>確認具名磁碟區的掛載位置與服務帳號的寫入權限，避免任意放寬整個主機目錄權限</td>
 </tr>
 </tbody>
 </table></div>
@@ -5487,12 +5487,12 @@ docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> 
 <ol>
 <li>先確認業務版本。把要保書編號與再保送審輪次組成關聯依據，保存送審快照。相同輪次的技術重試沿用同一操作 ID。</li>
 <li>以 User Task 或規則決定何時送審，將命令與等待狀態一起提交。每次回覆核對案件、動作、輪次、來源和內容。</li>
-<li>若第 1 輪在第 2 輪送出後才到，留下可查核的過期結果，不得喚醒第 2 輪。若兩輪都還有有效訂閱，模型必須明確決定何時取消或結束舊輪。</li>
+<li>若第 1 輪在第 2 輪送出後才到，留下可查核的過期結果，不得喚醒第 2 輪。若兩輪的訂閱都仍然有效，模型必須明確決定何時取消或結束舊輪。</li>
 <li>計時器到期先催辦或查詢。只有明確拒絕才走相應業務分支，是否需要補償取決於已經占用了哪些資源。</li>
 <li>至少測試正常、重複、延遲、亂序、服務重啟、同 ID 不同內容與跨區越權。每項都先寫出預期等待點、資料表狀態與允許的下一個動作。</li>
 </ol>
 <p>這是設計練習。隨書的單次出單模型只有一輪，不能直接拿第 12 章固定的 <code>:1</code> 去處理多輪再保。請把第 7 章的照會關聯、第 9 章的本地交易和第 13 章的可靠傳遞放在一起思考。</p>
-<p><a href="#top">回到目錄</a> · <a href="#chapter7">第 7 章　照會關聯</a> · <a href="#chapter9">第 9 章　交易管理</a> · <a href="#chapter15">第 15 章　故障測試</a></p></section><section id="checks"><h1>原稿技術查核與改寫紀錄</h1><details class="toc"><summary>本章小節</summary><a href="#checks-s1">查核結論</a><a href="#checks-s2">三步重現最重要的錯誤</a><a href="#checks-s3">各章主要修正</a><a href="#checks-s4">新版實驗</a><a href="#checks-s5">新增附錄 C 與附錄 D</a><a href="#checks-s6">八章版的身分驗證（歷史紀錄）</a><a href="#checks-s7">八章版 Docker Compose 實測</a><a href="#checks-s8">第二次校對</a><a href="#checks-s9">十五章初版　企業實務與 Kafka 進階選讀</a><a href="#checks-s10">第三次查核</a><a href="#checks-s11">BFF 版　人員權杖保留在後端</a></details>
+<p><a href="#top">回到目錄</a> · <a href="#chapter7">第 7 章　照會關聯</a> · <a href="#chapter9">第 9 章　交易管理</a> · <a href="#chapter15">第 15 章　故障測試</a></p></section><section id="checks"><h1>原稿技術查核與改寫紀錄</h1><details class="toc"><summary>本章小節</summary><a href="#checks-s1">查核結論</a><a href="#checks-s2">三步重現最重要的錯誤</a><a href="#checks-s3">各章主要修正</a><a href="#checks-s4">新版實驗</a><a href="#checks-s5">新增附錄 C 與附錄 D</a><a href="#checks-s6">八章版的身分驗證（歷史紀錄）</a><a href="#checks-s7">八章版 Docker Compose 實測</a><a href="#checks-s8">第二次校對</a><a href="#checks-s9">十五章初版　企業實務與 Kafka 進階選讀</a><a href="#checks-s10">第三次查核</a><a href="#checks-s11">BFF 版　人員權杖保留在後端</a><a href="#checks-s12">第四次校對</a></details>
 <h2 id="checks-s1">查核結論</h2>
 <p>原稿適合作為主題提綱。標準、服務分工、補件迴圈及兩種邊界計時器的方向可以保留。附錄的 Java 與 BPMN 均有會阻止執行的錯誤。更重要的是，若只把模型修到能部署，原本的核准預設路徑會讓未列舉決定誤入出單。新版已用新契約實例、獨立原始碼、失敗測試與版本驗證重寫。</p>
 <h2 id="checks-s2">三步重現最重要的錯誤</h2>
@@ -5779,6 +5779,59 @@ docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> 
 </table></div>
 <p><strong>交付前複校</strong>　已補齊第 2.2 節的 OAuth 2.0 Client 依賴，和附錄 A 一起逐字對照 Gradle 專案。REST 與 Kafka 兩套微服務各檢查 14 種模式及監聽位址組合，只有單選 <code>demo</code> 或 <code>keycloak</code> 並綁定本機時才允許啟動。</p>
 <p>上列測試以教學帳號與本機服務執行。尚未驗證公司正式 Realm、TLS 代理、跨節點 Session、集中撤權或公司資安規範的其他控制項。</p>
+<h2 id="checks-s12">第四次校對</h2>
+<p>2026 年 12 月 13 日再次通讀十五章、七個附錄與目錄，並用腳本比對程式碼節錄、檔案連結、章節編號、識別名稱及外部連結。程式碼節錄與範例檔相符，範例程式、模型與圖片均未更動，這次沒有重跑測試。更正如下。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>原本的問題</th>
+<th>更正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 5 章 5.7 節</td>
+<td>沒說明隔天重試為何出不了單</td>
+<td>補上權杖早已過期</td>
+</tr>
+<tr>
+<td>第 6 章 6.1 節</td>
+<td>「把一張要保書拆成幾個版本」語意不清</td>
+<td>改為把所用的版本拆成幾個可查核的層次</td>
+</tr>
+<tr>
+<td>第 7 章 7.6 節</td>
+<td>「第三次重送」次數不符，測試一共只送三次</td>
+<td>改為「第三次送出」</td>
+</tr>
+<tr>
+<td>第 10 章 10.7 節</td>
+<td>「讓業務明天重新簽核」，在壽險業容易誤解為業務員</td>
+<td>改為核保人員</td>
+</tr>
+<tr>
+<td>第 12 章 12.6 節</td>
+<td>「自己剛簽過的主管覆核待辦」說反了，Ben 簽的是核保</td>
+<td>改為自己剛核准那一件的主管覆核待辦，並寫出應看不到</td>
+</tr>
+<tr>
+<td>第 14 章 14.3、14.6 節</td>
+<td>斷句有誤，測試 10 的說明缺少主詞</td>
+<td>重新斷句，寫明由測試查證後才完成內勤作業</td>
+</tr>
+<tr>
+<td>第 13 章、附錄 D 至 G</td>
+<td>「有有效期限」等贅字、斷句及「登出回址」用語</td>
+<td>改寫為通順的句子</td>
+</tr>
+<tr>
+<td>第 15 章、附錄 E、F</td>
+<td>「測試卷」「命名卷」「資料卷」用語不一</td>
+<td>統一為磁碟區（volume）</td>
+</tr>
+</tbody>
+</table></div>
 <p><a href="#top">回到目錄</a> · <a href="#src76">建置與測試結果</a></p></section><section id="sources"><h1>原始碼與驗證摘要</h1><p>本區收錄正文引用的檔案。REST 與 Kafka 前綴標示所屬專案，其餘以基礎專案為主。HTML 可點選檔名展開。三套可執行的完整專案都在隨書 ZIP 中。</p><details class="file"><summary>Kafka · Reservation.java</summary><div id="src47"><h3>Kafka · Reservation.java</h3><small>code-examples/nb-microservices-kafka/application-service/src/main/java/com/example/insurance/nb/Reservation.java</small><pre class="source"><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.example.insurance.nb</span><span class="p">;</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.core.JdbcTemplate</span><span class="p">;</span>

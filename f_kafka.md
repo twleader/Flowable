@@ -42,7 +42,7 @@ docker compose -f kafka.yml exec -T broker \
 
 第一次列出空清單也可以，前提是命令成功結束。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 `docker compose -f kafka.yml logs --tail=60 broker`。
 
-[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。記錄存放在 Docker 命名卷的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
+[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。紀錄存放在 Docker 具名磁碟區（volume）的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
 
 **為什麼連得上 bootstrap，後面卻連不到？** 用戶端先透過初始位址取得叢集資訊，再連向 Broker 公告的位址。`listeners` 描述在哪裡接聽，`advertised.listeners` 描述用戶端接下來該連哪裡。本書的 JVM 都在主機上，所以公告 `127.0.0.1:19092`。如果把 Java 也放進另一個容器，該容器的 `127.0.0.1` 就指向它自己，需另規劃內外部 Listener 與名稱解析。
 
@@ -96,7 +96,7 @@ docker compose -f kafka.yml exec -T broker \
 
 假設尾端為 325，已提交位置為 300，差距是 25。這是位移差，不能直接當成「還有 25 張不同保單」。同件重送、查詢命令和位移間隙都會影響解讀。若從未提交，欄位可能尚無數值。若群組沒有活躍成員，仍可能查到先前提交的進度。
 
-`auto-offset-reset: earliest` 處理沒有有效已提交位置的情況。原群組已有可用進度時，重啟會依該進度接續。不能只靠改成 earliest 來重播指定案件。參考 [Kafka 消費者設定](https://kafka.apache.org/42/configuration/consumer-configs/)。
+`auto-offset-reset: earliest` 用於找不到有效提交位置的情況。原群組已有可用進度時，重啟會依該進度接續。不能只靠改成 earliest 來重播指定案件。參考 [Kafka 消費者設定](https://kafka.apache.org/42/configuration/consumer-configs/)。
 
 ## F.5 讀者常遇到的操作問題
 
@@ -109,7 +109,7 @@ docker compose -f kafka.yml exec -T broker \
 | 看得到 Topic，卻一直找不到案件 | 對照 `.lab/demo/namespace` 或 `.lab/keycloak/namespace`，確認使用同一個模式 |
 | H2 檔案已鎖定 | 檢查是否已有 JVM 使用該資料目錄。不要移除鎖定檔來強行開啟 |
 | 重跑同一編號回 409 | 同模式會保留案件。先查既有案件，新的練習改用新編號 |
-| 容器日誌顯示 AccessDeniedException | 確認命名卷掛載位置與服務帳號的寫入權限，避免任意放寬整個主機目錄權限 |
+| 容器日誌顯示 AccessDeniedException | 確認具名磁碟區的掛載位置與服務帳號的寫入權限，避免任意放寬整個主機目錄權限 |
 
 平常停止練習時，先用 Ctrl+C 關閉 JVM，再依需要停止練習 Broker。`kafka.yml` 與 Keycloak 的 `compose.yml` 分屬兩組服務。
 
