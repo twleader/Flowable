@@ -4,7 +4,7 @@
 
 ## F.1 先分清楚哪個程式在哪裡跑
 
-開兩個終端機。第一個執行工作台，第二個觀察 Kafka。兩個終端機都先進入 `code-examples/nb-microservices-kafka`。本附錄使用 macOS 或 Linux 的指令，Python 僅用標準函式庫。
+開兩個終端機。先在第一個終端機啟動 Kafka 並完成訊息練習。到了 F.4，再用第一個終端機執行工作台，第二個終端機觀察 Kafka。兩個終端機都先進入 `code-examples/nb-microservices-kafka`。本附錄使用 macOS 或 Linux 的指令，Python 僅用標準函式庫。
 
 ```bash
 java -version
@@ -20,7 +20,7 @@ docker compose -f kafka.yml config
 | 主機 | 四個 Spring Boot JVM | Temurin 25，8181～8184，僅限 127.0.0.1 |
 | 主機 | 建置與啟動 | Gradle Wrapper 9.3.1、Python 3.10 以上，Vue 另需 Node.js 22.21.0 與 npm |
 | 容器 | Kafka 4.2.2 | 練習用 19092，自動故障測試另開 29092 |
-| 容器 | Keycloak 26.8.2 | `localhost:8280`，只有實際登入模式需要 |
+| 容器或主機 | Keycloak 26.8.2 | `localhost:8280`，只有實際登入模式需要 |
 
 若 `docker version` 只列出用戶端資料，先啟動 Docker Engine 或 Docker Desktop。macOS 有多個 JDK 時，可在同一個終端機設定以下環境。
 
@@ -40,9 +40,9 @@ docker compose -f kafka.yml exec -T broker \
   /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:19092 --list
 ```
 
-第一次列出空清單也可以，前提是命令成功結束。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 `docker compose -f kafka.yml logs --tail=60 broker`。
+第一次查詢時，若指令成功結束卻沒有列出主題，表示目前還沒有可列出的主題。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 `docker compose -f kafka.yml logs --tail=60 broker`。
 
-[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。紀錄存放在 Docker 具名磁碟區（volume）的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
+[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。Docker 將具名磁碟區（volume）掛載到容器內的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
 
 **為什麼連得上 bootstrap，後面卻連不到？** 用戶端先透過初始位址取得叢集資訊，再連向 Broker 公告的位址。`listeners` 描述在哪裡接聽，`advertised.listeners` 描述用戶端接下來該連哪裡。本書的 JVM 都在主機上，所以公告 `127.0.0.1:19092`。如果把 Java 也放進另一個容器，該容器的 `127.0.0.1` 就指向它自己，需另規劃內外部 Listener 與名稱解析。
 
@@ -72,7 +72,9 @@ docker compose -f kafka.yml exec -T broker \
 
 ## F.4 看看保單服務到底落後多少
 
-第一個終端機執行 `python3 lab.py demo` 並保持執行。若要操作畫面，須先依第 12 章建置前端及 JAR。送一件案件後，在第二個終端機執行以下命令。
+先在第一個終端機執行 `(cd ui && npm ci && npm run build)`，再執行 `./gradlew bootJar`。即使 F.3 已建置過後端，前端建置後也要重新打包。接著執行 `python3 lab.py demo` 並保持執行。
+
+開啟 `http://127.0.0.1:8181/`，以 Amy 送一件 `F-4`，保額輸入 `3000000`，取消勾選「告知需人工檢視」。等「我的送件」顯示 `LAB-F-4`，再到第二個終端機執行下列命令。重做練習時請換新編號，例如 `F-5`，相應的保單號碼會是 `LAB-F-5`。
 
 ```bash
 prefix=$(cat .lab/demo/namespace)
@@ -90,7 +92,7 @@ docker compose -f kafka.yml exec -T broker \
 |---|---|
 | PARTITION | 這一列統計哪個分割區 |
 | CURRENT-OFFSET | 群組目前已提交的接續位置 |
-| LOG-END-OFFSET | 此處顯示的分割區日誌尾端位置 |
+| LOG-END-OFFSET | 分割區日誌的尾端位置。若從 0 起算且只有一筆位移為 0 的紀錄，尾端位置就是 1 |
 | LAG | 兩個位置的差距，用來觀察消費進度 |
 | CONSUMER-ID | 目前負責的成員，群組停止時可能沒有活躍成員 |
 
@@ -122,7 +124,7 @@ docker compose -f kafka.yml start broker
 
 ## F.6 本機設定與企業環境的距離
 
-單節點、複寫因子 1、`acks=all` 只能取得現有同步副本的確認。當只有自己這份副本，沒有其他機器可以接手。本書驗證暫停及重啟，不涵蓋磁碟損毀。實際部署需一起設計副本分布、最小同步副本數、保留容量與失效演練。
+本例只有一個節點，複寫因子為 1。即使設定 `acks=all`，也只有領導副本可以確認寫入。節點故障時，沒有其他副本可以接手。本書驗證暫停及重啟，不涵蓋磁碟損毀。實際部署需一起設計副本分布、最小同步副本數、保留容量與失效演練。
 
 Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使用獨立憑證與適當的 TLS、SASL 及 ACL，需要在部署環境另外設定。可參考 [Kafka 安全性概覽](https://kafka.apache.org/42/security/security-overview/)。
 
