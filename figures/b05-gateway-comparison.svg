@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 478" width="960" height="478" role="img"><title>圖 B-5　三種閘道的分流與匯合</title>
+<defs>
+ <marker id="arrow" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6"><path d="M0 1L10 6L0 11Z" fill="#153956"/></marker>
+ <marker id="open" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="14" refX="11" refY="7"><path d="M1 1L11 7L1 13" fill="none" stroke="#086b68" stroke-width="2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#fbfcfc"/>
+<g font-family="PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<rect x="18" y="16" width="924" height="57" rx="6" fill="#153956" stroke="#153956" stroke-width="2"/>
+<text x="131" y="52" font-size="20" fill="white" font-weight="600" text-anchor="middle">閘道</text>
+<text x="340" y="52" font-size="20" fill="white" font-weight="600" text-anchor="middle">只需醫務</text>
+<text x="551" y="52" font-size="20" fill="white" font-weight="600" text-anchor="middle">兩項都需要</text>
+<text x="793" y="52" font-size="20" fill="white" font-weight="600" text-anchor="middle">匯合時怎麼走？</text>
+<path d="M79 100 l30 30 -30 30 -30 -30 z" stroke="#153956" stroke-width="2" fill="white"/>
+<path d="M69 120 l20 20 m-20 0 l20 -20" fill="none" stroke="#153956" stroke-width="4" stroke-dasharray="none" marker-end="none"/>
+<text x="160" y="137" font-size="22" fill="#153956" font-weight="600" text-anchor="middle">排他</text>
+<text x="340" y="137" font-size="20" fill="#086b68" font-weight="600" text-anchor="middle">醫務</text>
+<text x="551" y="137" font-size="20" fill="#086b68" font-weight="600" text-anchor="middle">醫務</text>
+<text x="793" y="125" font-size="19" fill="#153956" font-weight="600" text-anchor="middle">到一條就往下走</text>
+<text x="793" y="154" font-size="16" fill="#153956" font-weight="400" text-anchor="middle">不會等待另一條</text>
+<rect x="18" y="187" width="924" height="110" rx="0" fill="#eef5f6" stroke="none" stroke-width="2"/>
+<path d="M79 212 l30 30 -30 30 -30 -30 z" stroke="#153956" stroke-width="2" fill="white"/>
+<path d="M65 242 h28 m-14 -14 v28" fill="none" stroke="#153956" stroke-width="4" stroke-dasharray="none" marker-end="none"/>
+<text x="160" y="249" font-size="22" fill="#153956" font-weight="600" text-anchor="middle">並行</text>
+<text x="340" y="249" font-size="20" fill="#086b68" font-weight="600" text-anchor="middle">醫務、財務</text>
+<text x="551" y="249" font-size="20" fill="#086b68" font-weight="600" text-anchor="middle">醫務、財務</text>
+<text x="793" y="237" font-size="19" fill="#153956" font-weight="600" text-anchor="middle">兩條都到才往下走</text>
+<text x="793" y="266" font-size="16" fill="#153956" font-weight="400" text-anchor="middle">分流時不看旗標</text>
+<path d="M79 324 l30 30 -30 30 -30 -30 z" stroke="#153956" stroke-width="2" fill="white"/>
+<circle cx="79" cy="354" r="13" stroke="#153956" stroke-width="3" fill="white" stroke-dasharray="none"/>
+<text x="160" y="361" font-size="22" fill="#153956" font-weight="600" text-anchor="middle">包容</text>
+<text x="340" y="361" font-size="20" fill="#086b68" font-weight="600" text-anchor="middle">醫務</text>
+<text x="551" y="361" font-size="20" fill="#086b68" font-weight="600" text-anchor="middle">醫務、財務</text>
+<text x="793" y="349" font-size="19" fill="#153956" font-weight="600" text-anchor="middle">等本次選到的分支</text>
+<text x="793" y="378" font-size="16" fill="#153956" font-weight="400" text-anchor="middle">只選醫務就只等醫務</text>
+<path d="M230 80 V410" fill="none" stroke="#c5d3dc" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<path d="M445 80 V410" fill="none" stroke="#c5d3dc" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<path d="M655 80 V410" fill="none" stroke="#c5d3dc" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<path d="M18 411 H942" fill="none" stroke="#b7cbd8" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<text x="480" y="452" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">範例先判斷醫務，再判斷財務。排他分流兩項都符合時，選 XML 中排在前面的醫務。</text>
+</g></svg>

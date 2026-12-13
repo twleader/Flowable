@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="458" viewBox="0 0 1000 458" role="img">
+<title>圖 10-1　四個服務，四份各自提交的資料</title>
+<defs><marker id="arr" orient="auto" markerWidth="11" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0,1 L10,6 0,11Z" fill="#163951"/></marker></defs>
+<rect width="100%" height="100%" fill="#fcfdfc"/><g font-family="PingFang TC,Microsoft JhengHei,Arial,sans-serif">
+<text x="32" y="43" text-anchor="start" font-weight="650" font-size="23" fill="#163951">圖 10-1　四個服務，四份各自提交的資料</text>
+<path d="M32 64L968 64" fill="none" stroke="#b5cfcf" stroke-dasharray="none" stroke-width="2" marker-end="none"/>
+<rect x="35" y="91" width="210" height="80" fill="#edf3f7" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="140.0" y="126.0" text-anchor="middle" font-weight="630" font-size="21" fill="#163951">Vue 3 工作台</text>
+<text x="140.0" y="153.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#163951">使用者發出要求</text>
+<path d="M246 131L387 131" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<text x="315" y="117" text-anchor="middle" font-weight="500" font-size="17" fill="#163951">HTTP</text>
+<rect x="395" y="91" width="225" height="80" fill="#163951" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="507.5" y="126.0" text-anchor="middle" font-weight="630" font-size="21" fill="white">流程服務</text>
+<text x="507.5" y="153.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="white">Flowable 8 · 8181</text>
+<path d="M625 131L768 131" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<text x="695" y="117" text-anchor="middle" font-weight="500" font-size="17" fill="#163951">本地交易</text>
+<rect x="778" y="91" width="183" height="80" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="869.5" y="126.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">流程 DB</text>
+<text x="869.5" y="153.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#086b66">決定、等待點</text>
+<path d="M507 172L507 226" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="none"/>
+<path d="M179 226L822 226" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="none"/>
+<text x="533" y="208" text-anchor="start" font-weight="600" font-size="18" fill="#086b66">REST API</text>
+<path d="M179 226L179 253" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="47" y="258" width="264" height="80" fill="#edf3f7" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="179.0" y="293.0" text-anchor="middle" font-weight="630" font-size="21" fill="#163951">1　核保服務</text>
+<text x="179.0" y="320.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#163951">連接埠 8183</text>
+<path d="M179 338L179 362" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="47" y="366" width="264" height="57" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="179.0" y="401.5" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">核決檢核 DB</text>
+<path d="M500 226L500 253" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="368" y="258" width="264" height="80" fill="#edf3f7" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="500.0" y="293.0" text-anchor="middle" font-weight="630" font-size="21" fill="#163951">2　新契約服務</text>
+<text x="500.0" y="320.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#163951">連接埠 8182</text>
+<path d="M500 338L500 362" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="368" y="366" width="264" height="57" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="500.0" y="401.5" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">保留與釋回 DB</text>
+<path d="M822 226L822 253" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="690" y="258" width="264" height="80" fill="#edf3f7" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="822.0" y="293.0" text-anchor="middle" font-weight="630" font-size="21" fill="#163951">3　保單服務</text>
+<text x="822.0" y="320.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#163951">連接埠 8184</text>
+<path d="M822 338L822 362" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="690" y="366" width="264" height="57" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="822.0" y="401.5" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">保單與操作結果 DB</text>
+</g></svg>

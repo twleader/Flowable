@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn" targetNamespace="https://example.org/nb/receipt">
+  <message id="docsReady" name="NB_DOCS_READY_V1"/>
+  <process id="receiptLab" name="單輪照會收件實驗" isExecutable="true">
+    <startEvent id="open"/>
+    <sequenceFlow id="s1" sourceRef="open" targetRef="prepare"/>
+    <userTask id="prepare" name="確認已發照會" flowable:candidateGroups="ops"/>
+    <sequenceFlow id="s2" sourceRef="prepare" targetRef="awaitReceipt"/>
+    <intermediateCatchEvent id="awaitReceipt" name="等待文件平台通知">
+      <messageEventDefinition messageRef="docsReady"/>
+    </intermediateCatchEvent>
+    <sequenceFlow id="s3" sourceRef="awaitReceipt" targetRef="verify"/>
+    <userTask id="verify" name="檢查文件是否齊全" flowable:candidateGroups="ops"/>
+    <sequenceFlow id="s4" sourceRef="verify" targetRef="done"/>
+    <endEvent id="done" name="文件檢查結束"/>
+  </process>
+</definitions>

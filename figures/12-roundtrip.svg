@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="534" viewBox="0 0 1000 534" role="img">
+<title>圖 12-1　一次出單命令與正式回覆</title>
+<defs><marker id="arr" orient="auto" markerWidth="11" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0,1 L10,6 0,11Z" fill="#163951"/></marker></defs>
+<rect width="100%" height="100%" fill="#fcfdfc"/><g font-family="PingFang TC,Microsoft JhengHei,Arial,sans-serif">
+<text x="32" y="43" text-anchor="start" font-weight="650" font-size="23" fill="#163951">圖 12-1　一次出單命令與正式回覆</text>
+<path d="M32 64L968 64" fill="none" stroke="#b5cfcf" stroke-dasharray="none" stroke-width="2" marker-end="none"/>
+<rect x="42" y="87" width="260" height="48" fill="#163951" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="172.0" y="118.0" text-anchor="middle" font-weight="630" font-size="21" fill="white">流程服務</text>
+<path d="M172 135L172 482" fill="none" stroke="#8fadb8" stroke-dasharray="5 6" stroke-width="2" marker-end="none"/>
+<rect x="370" y="87" width="260" height="48" fill="#163951" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="500.0" y="118.0" text-anchor="middle" font-weight="630" font-size="21" fill="white">Kafka</text>
+<path d="M500 135L500 482" fill="none" stroke="#8fadb8" stroke-dasharray="5 6" stroke-width="2" marker-end="none"/>
+<rect x="698" y="87" width="260" height="48" fill="#163951" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="828.0" y="118.0" text-anchor="middle" font-weight="630" font-size="21" fill="white">保單服務</text>
+<path d="M828 135L828 482" fill="none" stroke="#8fadb8" stroke-dasharray="5 6" stroke-width="2" marker-end="none"/>
+<rect x="28" y="151" width="288" height="72" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="172.0" y="182.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">先提交等待點</text>
+<text x="172.0" y="209.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#086b66">命令與訂閱一起保存</text>
+<path d="M172 265L500 265" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<text x="336.0" y="254" text-anchor="middle" font-weight="500" font-size="19" fill="#163951">發布 ISSUE</text>
+<path d="M500 312L828 312" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<text x="664.0" y="301" text-anchor="middle" font-weight="500" font-size="19" fill="#163951">讀取命令</text>
+<path d="M828 433L500 433" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<text x="664.0" y="422" text-anchor="middle" font-weight="500" font-size="19" fill="#163951">發布結果</text>
+<path d="M500 475L172 475" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<text x="336.0" y="464" text-anchor="middle" font-weight="500" font-size="19" fill="#163951">接收正式回覆</text>
+<rect x="682" y="328" width="290" height="61" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="827.0" y="353.5" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">提交保單與結果</text>
+<text x="827.0" y="380.5" text-anchor="middle" font-weight="500" font-size="17.5" fill="#086b66">保留原始操作 ID</text>
+<text x="172" y="506" text-anchor="middle" font-weight="650" font-size="19" fill="#086b66">依訂閱喚醒流程</text>
+</g></svg>

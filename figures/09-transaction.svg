@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img">
+<title>圖 9-1　同樣先核准，再讓資料庫寫入失敗</title>
+<defs><marker id="arr" orient="auto" markerWidth="11" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0,1 L10,6 0,11Z" fill="#163951"/></marker></defs>
+<rect width="100%" height="100%" fill="#fcfdfc"/><g font-family="PingFang TC,Microsoft JhengHei,Arial,sans-serif">
+<text x="32" y="43" text-anchor="start" font-weight="650" font-size="23" fill="#163951">圖 9-1　同樣先核准，再讓資料庫寫入失敗</text>
+<path d="M32 64L968 64" fill="none" stroke="#b5cfcf" stroke-dasharray="none" stroke-width="2" marker-end="none"/>
+<text x="39" y="140" text-anchor="start" font-weight="650" font-size="24" fill="#163951">TX-2</text>
+<rect x="120" y="90" width="500" height="96" fill="#f7fcfb" stroke="#086b66" stroke-width="1.7" rx="10"/>
+<rect x="132" y="100" width="202" height="76" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="233.0" y="133.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">完成核保</text>
+<text x="233.0" y="160.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#086b66">紀錄決定與 Job</text>
+<rect x="405" y="100" width="202" height="76" fill="#fff0e2" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="506.0" y="133.0" text-anchor="middle" font-weight="630" font-size="21" fill="#a24825">後續寫入失敗</text>
+<text x="506.0" y="160.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#a24825">分公司欄位為空</text>
+<path d="M347 138L395 138" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M626 138L695 138" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="705" y="90" width="260" height="96" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="835.0" y="133.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">整筆回滾</text>
+<text x="835.0" y="160.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#086b66">原核保待辦仍在</text>
+<text x="370" y="213" text-anchor="middle" font-weight="500" font-size="19" fill="#086b66">同一筆交易，尚未提交</text>
+<text x="39" y="293" text-anchor="start" font-weight="650" font-size="24" fill="#163951">TX-3</text>
+<rect x="120" y="243" width="226" height="96" fill="#f7fcfb" stroke="#086b66" stroke-width="1.7" rx="10"/>
+<rect x="132" y="253" width="202" height="76" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="233.0" y="286.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">完成核保</text>
+<text x="233.0" y="313.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#086b66">紀錄決定與 Job</text>
+<rect x="405" y="253" width="202" height="76" fill="#fff0e2" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="506.0" y="286.0" text-anchor="middle" font-weight="630" font-size="21" fill="#a24825">後續寫入失敗</text>
+<text x="506.0" y="313.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#a24825">分公司欄位為空</text>
+<path d="M347 291L395 291" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M626 291L695 291" fill="none" stroke="#163951" stroke-dasharray="none" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="705" y="243" width="260" height="96" fill="#fff0e2" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="835.0" y="286.0" text-anchor="middle" font-weight="630" font-size="21" fill="#a24825">僅後續寫入失敗</text>
+<text x="835.0" y="313.0" text-anchor="middle" font-weight="500" font-size="17.5" fill="#a24825">原核准及 Job 已保留</text>
+<text x="233" y="366" text-anchor="middle" font-weight="500" font-size="19" fill="#086b66">先提交</text>
+<text x="506" y="366" text-anchor="middle" font-weight="500" font-size="19" fill="#a24825">另一次寫入</text>
+<path d="M370 239L370 342" fill="none" stroke="#a24825" stroke-dasharray="6 5" stroke-width="2" marker-end="none"/>
+</g></svg>

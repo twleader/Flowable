@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/CMMN/20151109/MODEL"
+             targetNamespace="https://example.org/nb/cmmn">
+  <case id="financeCase" name="財務疑義查核">
+    <casePlanModel id="financePlan" autoComplete="true" name="財務特案">
+      <planItem id="piCheck" definitionRef="check"/>
+      <planItem id="piInterview" definitionRef="interview">
+        <entryCriterion id="startInterview" sentryRef="needMore"/>
+      </planItem>
+      <planItem id="piExpert" definitionRef="expert">
+        <entryCriterion id="startExpert" sentryRef="needMore"/>
+      </planItem>
+      <planItem id="piReady" definitionRef="ready">
+        <entryCriterion id="directReady" sentryRef="alreadyClear"/>
+        <entryCriterion id="investigatedReady" sentryRef="bothDone"/>
+      </planItem>
+      <planItem id="piReport" definitionRef="report">
+        <itemControl>
+          <requiredRule><condition>${true}</condition></requiredRule>
+        </itemControl>
+        <entryCriterion id="startReport" sentryRef="readyReached"/>
+      </planItem>
+
+      <sentry id="needMore">
+        <planItemOnPart id="checkedGap" sourceRef="piCheck">
+          <standardEvent>complete</standardEvent>
+        </planItemOnPart>
+        <ifPart><condition>${assessment == 'INVESTIGATE'}</condition></ifPart>
+      </sentry>
+      <sentry id="alreadyClear">
+        <planItemOnPart id="checkedClear" sourceRef="piCheck">
+          <standardEvent>complete</standardEvent>
+        </planItemOnPart>
+        <ifPart><condition>${assessment == 'CLEAR'}</condition></ifPart>
+      </sentry>
+      <sentry id="bothDone">
+        <planItemOnPart id="interviewDone" sourceRef="piInterview">
+          <standardEvent>complete</standardEvent>
+        </planItemOnPart>
+        <planItemOnPart id="expertDone" sourceRef="piExpert">
+          <standardEvent>complete</standardEvent>
+        </planItemOnPart>
+      </sentry>
+      <sentry id="readyReached">
+        <planItemOnPart id="readyEvent" sourceRef="piReady">
+          <standardEvent>occur</standardEvent>
+        </planItemOnPart>
+      </sentry>
+
+      <humanTask id="check" name="核對補交證明"/>
+      <humanTask id="interview" name="訪談"/>
+      <humanTask id="expert" name="專家審查"/>
+      <milestone id="ready" name="證據已備齊"/>
+      <humanTask id="report" name="提交財務意見"/>
+    </casePlanModel>
+  </case>
+</definitions>

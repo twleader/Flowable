@@ -1,0 +1,4 @@
+# 只在本機使用。此模式完全沒有驗證密碼。
+spring:
+  datasource:
+    url: jdbc:h2:mem:nb_demo

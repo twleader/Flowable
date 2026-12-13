@@ -1,0 +1,369 @@
+{
+  "realm": "nb",
+  "enabled": true,
+  "displayName": "新契約教學環境",
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "roles": {
+    "client": {
+      "nb-api": [
+        {
+          "name": "submit",
+          "description": "受理進件"
+        },
+        {
+          "name": "uw",
+          "description": "人工核保"
+        },
+        {
+          "name": "chief",
+          "description": "主管覆核"
+        },
+        {
+          "name": "med",
+          "description": "醫務意見"
+        },
+        {
+          "name": "fin",
+          "description": "財務意見"
+        },
+        {
+          "name": "ops",
+          "description": "補件與核對"
+        },
+        {
+          "name": "audit",
+          "description": "查核紀錄"
+        },
+        {
+          "name": "receive",
+          "description": "文件平台收件"
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "north"
+    },
+    {
+      "name": "south"
+    }
+  ],
+  "clients": [
+    {
+      "enabled": true,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "clientId": "nb-api",
+      "name": "新契約 API",
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "fullScopeAllowed": false
+    },
+    {
+      "enabled": true,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "clientId": "nb-desk",
+      "name": "新契約工作台",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "http://127.0.0.1:8181/"
+      ],
+      "webOrigins": [
+        "http://127.0.0.1:8181"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:8181/"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "profile"
+      ],
+      "protocolMappers": [
+        {
+          "name": "nb-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "nb-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "branch groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "full.path": "true",
+            "claim.name": "branches",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "docs-service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "Book-Lab-Only-Do-Not-Reuse-25",
+      "clientAuthenticatorType": "client-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "roles"
+      ],
+      "protocolMappers": [
+        {
+          "name": "nb-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "nb-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clientScopeMappings": {
+    "nb-api": [
+      {
+        "client": "nb-desk",
+        "roles": [
+          "submit",
+          "ops",
+          "med",
+          "fin",
+          "uw",
+          "chief",
+          "audit"
+        ]
+      },
+      {
+        "client": "docs-service",
+        "roles": [
+          "receive"
+        ]
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "amy",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "amy@example.invalid",
+      "firstName": "Amy",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "submit",
+          "ops"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "ben",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "ben@example.invalid",
+      "firstName": "Ben",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "uw",
+          "chief"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "cara",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "cara@example.invalid",
+      "firstName": "Cara",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "chief"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dan",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "dan@example.invalid",
+      "firstName": "Dan",
+      "lastName": "Lab",
+      "groups": [
+        "/south"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "uw"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "eve",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "eve@example.invalid",
+      "firstName": "Eve",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "med"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "finn",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "finn@example.invalid",
+      "firstName": "Finn",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "fin"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "gina",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "gina@example.invalid",
+      "firstName": "Gina",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "uw"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "helen",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "helen@example.invalid",
+      "firstName": "Helen",
+      "lastName": "Lab",
+      "groups": [
+        "/north"
+      ],
+      "clientRoles": {
+        "nb-api": [
+          "audit"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-NB-25!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-docs-service",
+      "enabled": true,
+      "serviceAccountClientId": "docs-service",
+      "clientRoles": {
+        "nb-api": [
+          "receive"
+        ]
+      }
+    }
+  ]
+}

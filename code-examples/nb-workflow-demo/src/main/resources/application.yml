@@ -1,0 +1,27 @@
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    url: jdbc:h2:mem:nb
+    username: sa
+    password: ""
+flowable:
+  database-schema-update: "true"
+  history-level: audit
+  async-executor-activate: true
+logging:
+  level:
+    root: WARN
+---
+spring:
+  config:
+    activate:
+      on-profile: "demo | keycloak"
+  main:
+    web-application-type: servlet
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  address: 127.0.0.1
+  port: 8181

@@ -1,0 +1,8 @@
+# 只供本機逐步示範使用，避免工作者在列印狀態前完成出單。
+spring:
+  datasource:
+    url: jdbc:h2:mem:nb_walkthrough
+  main:
+    banner-mode: "off"
+flowable:
+  async-executor-activate: false

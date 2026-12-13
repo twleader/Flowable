@@ -1,0 +1,10 @@
+build/
+.gradle/
+.idea/
+*.iml
+ui/node_modules/
+ui/dist/
+ui/test-results/
+ui/playwright-report/
+.lab/
+__pycache__/

@@ -1,0 +1,3 @@
+nb:
+  issuer: http://127.0.0.1:8180/realms/nb
+  jwks: ${nb.issuer}/protocol/openid-connect/certs

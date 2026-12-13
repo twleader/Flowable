@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="https://example.org/nb/gateways">
+  <!-- 附錄 B 實驗，僅供測試。XOR 與 OR 沒有命中時，都直接交給人工核保。 -->
+
+  <process id="labXor" isExecutable="true">
+    <startEvent id="labXorStart"/>
+    <sequenceFlow id="labXorEnter" sourceRef="labXorStart" targetRef="labXorSplit"/>
+    <exclusiveGateway id="labXorSplit" default="labXorOtherwise"/>
+    <sequenceFlow id="labXorMedIn" sourceRef="labXorSplit" targetRef="labXorMed">
+      <conditionExpression xsi:type="tFormalExpression">${needMed}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="labXorMed" name="Med"/>
+    <sequenceFlow id="labXorMedOut" sourceRef="labXorMed" targetRef="labXorJoin"/>
+    <sequenceFlow id="labXorFinIn" sourceRef="labXorSplit" targetRef="labXorFin">
+      <conditionExpression xsi:type="tFormalExpression">${needFin}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="labXorFin" name="Fin"/>
+    <sequenceFlow id="labXorFinOut" sourceRef="labXorFin" targetRef="labXorJoin"/>
+    <sequenceFlow id="labXorOtherwise" sourceRef="labXorSplit" targetRef="labXorReview"/>
+    <exclusiveGateway id="labXorJoin"/>
+    <sequenceFlow id="labXorDone" sourceRef="labXorJoin" targetRef="labXorReview"/>
+    <userTask id="labXorReview" name="Review"/>
+    <sequenceFlow id="labXorExit" sourceRef="labXorReview" targetRef="labXorEnd"/>
+    <endEvent id="labXorEnd"/>
+  </process>
+
+  <process id="labAnd" isExecutable="true">
+    <startEvent id="labAndStart"/>
+    <sequenceFlow id="labAndEnter" sourceRef="labAndStart" targetRef="labAndSplit"/>
+    <parallelGateway id="labAndSplit"/>
+    <sequenceFlow id="labAndMedIn" sourceRef="labAndSplit" targetRef="labAndMed"/>
+    <userTask id="labAndMed" name="Med"/>
+    <sequenceFlow id="labAndMedOut" sourceRef="labAndMed" targetRef="labAndJoin"/>
+    <sequenceFlow id="labAndFinIn" sourceRef="labAndSplit" targetRef="labAndFin"/>
+    <userTask id="labAndFin" name="Fin"/>
+    <sequenceFlow id="labAndFinOut" sourceRef="labAndFin" targetRef="labAndJoin"/>
+    <parallelGateway id="labAndJoin"/>
+    <sequenceFlow id="labAndDone" sourceRef="labAndJoin" targetRef="labAndReview"/>
+    <userTask id="labAndReview" name="Review"/>
+    <sequenceFlow id="labAndExit" sourceRef="labAndReview" targetRef="labAndEnd"/>
+    <endEvent id="labAndEnd"/>
+  </process>
+
+  <process id="labOr" isExecutable="true">
+    <startEvent id="labOrStart"/>
+    <sequenceFlow id="labOrEnter" sourceRef="labOrStart" targetRef="labOrSplit"/>
+    <inclusiveGateway id="labOrSplit" default="labOrOtherwise"/>
+    <sequenceFlow id="labOrMedIn" sourceRef="labOrSplit" targetRef="labOrMed">
+      <conditionExpression xsi:type="tFormalExpression">${needMed}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="labOrMed" name="Med"/>
+    <sequenceFlow id="labOrMedOut" sourceRef="labOrMed" targetRef="labOrJoin"/>
+    <sequenceFlow id="labOrFinIn" sourceRef="labOrSplit" targetRef="labOrFin">
+      <conditionExpression xsi:type="tFormalExpression">${needFin}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="labOrFin" name="Fin"/>
+    <sequenceFlow id="labOrFinOut" sourceRef="labOrFin" targetRef="labOrJoin"/>
+    <sequenceFlow id="labOrOtherwise" sourceRef="labOrSplit" targetRef="labOrReview"/>
+    <inclusiveGateway id="labOrJoin"/>
+    <sequenceFlow id="labOrDone" sourceRef="labOrJoin" targetRef="labOrReview"/>
+    <userTask id="labOrReview" name="Review"/>
+    <sequenceFlow id="labOrExit" sourceRef="labOrReview" targetRef="labOrEnd"/>
+    <endEvent id="labOrEnd"/>
+  </process>
+
+  <!-- 故意接錯。兩路都啟動，排他匯合無法同步，將產生兩份 Review。 -->
+
+  <process id="labWrong" isExecutable="true">
+    <startEvent id="labWrongStart"/>
+    <sequenceFlow id="labWrongEnter" sourceRef="labWrongStart" targetRef="labWrongSplit"/>
+    <parallelGateway id="labWrongSplit"/>
+    <sequenceFlow id="labWrongMedIn" sourceRef="labWrongSplit" targetRef="labWrongMed"/>
+    <userTask id="labWrongMed" name="Med"/>
+    <sequenceFlow id="labWrongMedOut" sourceRef="labWrongMed" targetRef="labWrongJoin"/>
+    <sequenceFlow id="labWrongFinIn" sourceRef="labWrongSplit" targetRef="labWrongFin"/>
+    <userTask id="labWrongFin" name="Fin"/>
+    <sequenceFlow id="labWrongFinOut" sourceRef="labWrongFin" targetRef="labWrongJoin"/>
+    <exclusiveGateway id="labWrongJoin"/>
+    <sequenceFlow id="labWrongDone" sourceRef="labWrongJoin" targetRef="labWrongReview"/>
+    <userTask id="labWrongReview" name="Review"/>
+    <sequenceFlow id="labWrongExit" sourceRef="labWrongReview" targetRef="labWrongEnd"/>
+    <endEvent id="labWrongEnd"/>
+  </process>
+</definitions>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://www.example.org/insurance/nb">
+
+    <process id="simpleNbUnderwriting" name="簡易新契約人工核保流程" isExecutable="true">
+
+        <!-- 1. 開始事件 -->
+        <startEvent id="startEvent" name="要保書進件" />
+
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="uwReviewTask" />
+
+        <!-- 2. 人工任務：指定給核保人員 uw_alice -->
+        <userTask id="uwReviewTask" name="人工核保審核" flowable:assignee="uw_alice" />
+
+        <sequenceFlow id="flow2" sourceRef="uwReviewTask" targetRef="endEvent" />
+
+        <!-- 3. 結束事件 -->
+        <endEvent id="endEvent" name="核保完成" />
+
+    </process>
+
+    <bpmndi:BPMNDiagram id="simpleDiagram">
+        <bpmndi:BPMNPlane id="simplePlane" bpmnElement="simpleNbUnderwriting">
+            <bpmndi:BPMNShape id="s1" bpmnElement="startEvent">
+                <dc:Bounds x="100" y="132" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="s2" bpmnElement="uwReviewTask">
+                <dc:Bounds x="210" y="110" width="130" height="80"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="s3" bpmnElement="endEvent">
+                <dc:Bounds x="414" y="132" width="36" height="36"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNEdge id="e1" bpmnElement="flow1">
+                <di:waypoint x="136" y="150"/><di:waypoint x="210" y="150"/>
+            </bpmndi:BPMNEdge>
+            <bpmndi:BPMNEdge id="e2" bpmnElement="flow2">
+                <di:waypoint x="340" y="150"/><di:waypoint x="414" y="150"/>
+            </bpmndi:BPMNEdge>
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+</definitions>

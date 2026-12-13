@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 414" width="960" height="414" role="img"><title>圖 8-1　同一張要保書的角色、任務與職務分離</title>
+<defs>
+ <marker id="arrow" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6"><path d="M0 1L10 6L0 11Z" fill="#153956"/></marker>
+ <marker id="open" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="14" refX="11" refY="7"><path d="M1 1L11 7L1 13" fill="none" stroke="#086b68" stroke-width="2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#fbfcfc"/>
+<g font-family="PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<rect x="24" y="20" width="912" height="54" rx="8" fill="#153956" stroke="#153956" stroke-width="2"/>
+<text x="164" y="54" font-size="19" fill="white" font-weight="650" text-anchor="middle">執行者</text>
+<text x="460" y="54" font-size="19" fill="white" font-weight="650" text-anchor="middle">本次操作</text>
+<text x="791" y="54" font-size="19" fill="white" font-weight="650" text-anchor="middle">後端的判斷</text>
+<rect x="24" y="74" width="912" height="52" rx="0" fill="#edf6f5" stroke="none" stroke-width="2"/>
+<text x="47" y="107" font-size="17" fill="#153956" font-weight="550" text-anchor="start">amy　受理</text>
+<text x="460" y="107" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">送入 2,000 萬元的要保書</text>
+<text x="791" y="107" font-size="17" fill="#086b68" font-weight="650" text-anchor="middle">201　建立流程</text>
+<path d="M24 126 H936" fill="none" stroke="#dae6e4" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<rect x="24" y="126" width="912" height="52" rx="0" fill="#edf6f5" stroke="none" stroke-width="2"/>
+<text x="47" y="159" font-size="17" fill="#153956" font-weight="550" text-anchor="start">eve 與 finn　醫務、財務</text>
+<text x="460" y="159" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">分別提交兩份意見</text>
+<text x="791" y="159" font-size="17" fill="#086b68" font-weight="650" text-anchor="middle">204　進入核保</text>
+<path d="M24 178 H936" fill="none" stroke="#dae6e4" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<rect x="24" y="178" width="912" height="52" rx="0" fill="#fff5ed" stroke="none" stroke-width="2"/>
+<text x="47" y="211" font-size="17" fill="#153956" font-weight="550" text-anchor="start">dan　南區核保</text>
+<text x="460" y="211" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">嘗試核准北區的案件</text>
+<text x="791" y="211" font-size="17" fill="#a44721" font-weight="650" text-anchor="middle">403　分區不符</text>
+<path d="M24 230 H936" fill="none" stroke="#dae6e4" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<rect x="24" y="230" width="912" height="52" rx="0" fill="#edf6f5" stroke="none" stroke-width="2"/>
+<text x="47" y="263" font-size="17" fill="#153956" font-weight="550" text-anchor="start">ben　核保兼主管</text>
+<text x="460" y="263" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">以核保員身分建議核准</text>
+<text x="791" y="263" font-size="17" fill="#086b68" font-weight="650" text-anchor="middle">204　送主管覆核</text>
+<path d="M24 282 H936" fill="none" stroke="#dae6e4" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<rect x="24" y="282" width="912" height="52" rx="0" fill="#fff5ed" stroke="none" stroke-width="2"/>
+<text x="47" y="315" font-size="17" fill="#153956" font-weight="550" text-anchor="start">ben　核保兼主管</text>
+<text x="460" y="315" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">改以主管身分覆核同一案</text>
+<text x="791" y="315" font-size="17" fill="#a44721" font-weight="650" text-anchor="middle">403　曾參與核保</text>
+<path d="M24 334 H936" fill="none" stroke="#dae6e4" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+<rect x="24" y="334" width="912" height="52" rx="0" fill="#edf6f5" stroke="none" stroke-width="2"/>
+<text x="47" y="367" font-size="17" fill="#153956" font-weight="550" text-anchor="start">cara　另一位主管</text>
+<text x="460" y="367" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">核准後交由背景工作出單</text>
+<text x="791" y="367" font-size="17" fill="#086b68" font-weight="650" text-anchor="middle">204　完成覆核</text>
+<path d="M24 386 H936" fill="none" stroke="#dae6e4" stroke-width="1" stroke-dasharray="none" marker-end="none"/>
+</g></svg>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             id="nbRules" name="新契約規則" namespace="https://example.org/nb/dmn">
+  <decision id="nbRouting" name="決定審查方式">
+    <decisionTable id="routeTable" hitPolicy="UNIQUE">
+      <input id="amountColumn" label="保額（元）">
+        <inputExpression id="amountInput" typeRef="number"><text>amount</text></inputExpression>
+      </input>
+      <input id="flagColumn" label="告知需人工檢視">
+        <inputExpression id="flagInput" typeRef="boolean"><text>disclosureFlag</text></inputExpression>
+      </input>
+      <output id="routeOutput" name="route" typeRef="string"/>
+      <output id="reasonOutput" name="reason" typeRef="string"/>
+      <rule id="R1">
+        <inputEntry id="a1"><text><![CDATA[${amount > 0 && amount <= 5000000}]]></text></inputEntry>
+        <inputEntry id="b1"><text>false</text></inputEntry>
+        <outputEntry id="c1"><text>"STP"</text></outputEntry>
+        <outputEntry id="d1"><text>"LOW_CLEAR"</text></outputEntry>
+      </rule>
+      <rule id="R2">
+        <inputEntry id="a2"><text><![CDATA[${amount > 0 && amount <= 5000000}]]></text></inputEntry>
+        <inputEntry id="b2"><text>true</text></inputEntry>
+        <outputEntry id="c2"><text>"MANUAL"</text></outputEntry>
+        <outputEntry id="d2"><text>"DISCLOSURE"</text></outputEntry>
+      </rule>
+      <rule id="R3">
+        <inputEntry id="a3"><text><![CDATA[${amount > 5000000 && amount < 20000000}]]></text></inputEntry>
+        <inputEntry id="b3"><text></text></inputEntry>
+        <outputEntry id="c3"><text>"MANUAL"</text></outputEntry>
+        <outputEntry id="d3"><text>"MID_RANGE"</text></outputEntry>
+      </rule>
+      <rule id="R4">
+        <inputEntry id="a4"><text>&gt;= 20000000</text></inputEntry>
+        <inputEntry id="b4"><text></text></inputEntry>
+        <outputEntry id="c4"><text>"DUAL"</text></outputEntry>
+        <outputEntry id="d4"><text>"HIGH_AMOUNT"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

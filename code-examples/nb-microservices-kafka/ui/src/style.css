@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,"PingFang TC",sans-serif;color:#16394b;background:#f1f5f4}
+header{background:#113446;color:#fff}.bar,main{max-width:1040px;margin:auto;padding:0 24px}
+.bar,.identity,.row,form,.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{padding-block:18px}.bar b{font-size:20px;letter-spacing:.08em}.mark{color:#9fd6cb;font-size:13px}
+.spacer{flex:1}.identity,.row{justify-content:space-between}.identity{margin:32px 0 24px}
+h1,h2,h3{margin:0;line-height:1.5}h1{font-size:32px}h2{font-size:20px;margin-bottom:18px}h2 span{display:inline-block;border-radius:6px;background:#dcefe9;padding:0 9px;color:#0c6862;font-size:16px}
+h3{margin:24px 0 8px;font-size:16px}.row{padding:16px 0;border-top:1px solid #dbe6e6}
+section{padding:26px;background:white;border:1px solid #dce6e6;border-radius:12px;margin-bottom:20px}
+small,footer{display:block;color:#486377;font-size:14px;overflow-wrap:anywhere}footer{margin:28px 0}
+button,input,select{font:inherit;color:#16394b;border-radius:6px;padding:8px 13px;border:1px solid #abbfc3;max-width:100%}
+button{background:#086b68;color:white;border-color:transparent;cursor:pointer;font-weight:600}
+button:disabled{opacity:.55;cursor:progress}button:hover{background:#104c50}.outline{border-color:#acc8c6;background:transparent}
+.danger{background:#fff;color:#a44721;border-color:#d8b29e}.danger:hover{background:#fff3ed}
+form{align-items:end;gap:18px}label{font-size:15px;font-weight:500}input:not([type=checkbox]){display:block;margin-top:4px;width:230px}
+label:has([type=checkbox]){padding:10px 0}input[type=checkbox]{accent-color:#086b68}p{padding:12px 18px;color:#075650;border-left:4px solid #086b68;background:#ddf4ed;overflow-wrap:anywhere}
+.failed{color:#813512;background:#ffede6;border-color:#a44721}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.mark{display:none}section{padding:18px}.bar,main{padding-inline:16px}.actions{gap:8px}.identity{margin:18px 0}form label,input:not([type=checkbox]){width:100%}}

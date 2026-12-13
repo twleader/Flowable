@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="https://example.org/nb">
+  <error id="coreRefusal" errorCode="ISSUE_REFUSED" />
+  <process id="nbMasterProcess" name="個人壽險新契約教學流程" isExecutable="true">
+    <startEvent id="start" name="進件"/>
+    <sequenceFlow id="enter" sourceRef="start" targetRef="routing"/>
+    <exclusiveGateway id="routing" name="進件分流" default="unknownRoute"/>
+    <sequenceFlow id="stp" sourceRef="routing" targetRef="issue">
+      <conditionExpression xsi:type="tFormalExpression">${route == 'STP'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="large" sourceRef="routing" targetRef="fork">
+      <conditionExpression xsi:type="tFormalExpression">${route == 'DUAL'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="ordinary" sourceRef="routing" targetRef="review">
+      <conditionExpression xsi:type="tFormalExpression">${route == 'MANUAL'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="unknownRoute" sourceRef="routing" targetRef="hold"/>
+
+    <!-- 兩份意見都要到齊。一般人工件不進入 join。 -->
+    <parallelGateway id="fork"/>
+    <sequenceFlow id="toMed" sourceRef="fork" targetRef="medical"/>
+    <sequenceFlow id="toFin" sourceRef="fork" targetRef="financial"/>
+    <userTask id="medical" name="醫務意見" flowable:candidateGroups="med"/>
+    <userTask id="financial" name="財務意見" flowable:candidateGroups="fin"/>
+    <sequenceFlow id="medDone" sourceRef="medical" targetRef="join"/>
+    <sequenceFlow id="finDone" sourceRef="financial" targetRef="join"/>
+    <parallelGateway id="join"/>
+    <sequenceFlow id="bothDone" sourceRef="join" targetRef="review"/>
+
+    <userTask id="review" name="人工核保" flowable:candidateGroups="uw"/>
+    <sequenceFlow id="decided" sourceRef="review" targetRef="decision"/>
+    <exclusiveGateway id="decision" name="核保決定" default="unknownDecision"/>
+    <sequenceFlow id="needDocs" sourceRef="decision" targetRef="waitDocs">
+      <conditionExpression xsi:type="tFormalExpression">${uwDecision == 'NEED_DOCS'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="decline" sourceRef="decision" targetRef="declined">
+      <conditionExpression xsi:type="tFormalExpression">${uwDecision == 'REJECTED'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toChief" sourceRef="decision" targetRef="chief">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${uwDecision == 'ESCALATE' || (uwDecision == 'APPROVED' && route == 'DUAL')}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="approved" sourceRef="decision" targetRef="issue">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${uwDecision == 'APPROVED' && route == 'MANUAL'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="unknownDecision" sourceRef="decision" targetRef="hold"/>
+
+    <userTask id="waitDocs" name="補件收訖確認" flowable:candidateGroups="ops"/>
+    <sequenceFlow id="docsReceived" sourceRef="waitDocs" targetRef="review"/>
+    <boundaryEvent id="day3" attachedToRef="waitDocs" cancelActivity="false">
+      <timerEventDefinition><timeDate>${remindAt}</timeDate></timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="reminderDue" sourceRef="day3" targetRef="remind"/>
+    <serviceTask id="remind" name="登記提醒" flowable:delegateExpression="${reminderDelegate}"/>
+    <sequenceFlow id="reminderLogged" sourceRef="remind" targetRef="reminderEnd"/>
+    <endEvent id="reminderEnd" name="提醒分支結束"/>
+    <boundaryEvent id="day7" attachedToRef="waitDocs" cancelActivity="true">
+      <timerEventDefinition><timeDate>${dueAt}</timeDate></timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="due" sourceRef="day7" targetRef="expired"/>
+    <endEvent id="expired" name="照會逾期結案"/>
+
+    <userTask id="chief" name="主管覆核" flowable:candidateGroups="chief"/>
+    <sequenceFlow id="chiefDone" sourceRef="chief" targetRef="chiefDecision"/>
+    <exclusiveGateway id="chiefDecision" default="unknownChief"/>
+    <sequenceFlow id="chiefApproved" sourceRef="chiefDecision" targetRef="issue">
+      <conditionExpression xsi:type="tFormalExpression">${chiefResult == 'APPROVED'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="chiefDeclined" sourceRef="chiefDecision" targetRef="declined">
+      <conditionExpression xsi:type="tFormalExpression">${chiefResult == 'REJECTED'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="unknownChief" sourceRef="chiefDecision" targetRef="hold"/>
+    <endEvent id="declined" name="拒保"/>
+
+    <serviceTask id="issue" name="模擬核心出單" flowable:async="true"
+                 flowable:delegateExpression="${issueDelegate}">
+      <extensionElements>
+        <flowable:failedJobRetryTimeCycle>R3/PT1M</flowable:failedJobRetryTimeCycle>
+      </extensionElements>
+    </serviceTask>
+    <sequenceFlow id="success" sourceRef="issue" targetRef="issued"/>
+    <endEvent id="issued" name="已出單"/>
+    <boundaryEvent id="refused" attachedToRef="issue">
+      <errorEventDefinition errorRef="coreRefusal"/>
+    </boundaryEvent>
+    <sequenceFlow id="check" sourceRef="refused" targetRef="reconcile"/>
+    <userTask id="reconcile" name="確認核心拒絕且未出單" flowable:candidateGroups="ops"/>
+    <sequenceFlow id="checked" sourceRef="reconcile" targetRef="notIssued"/>
+    <endEvent id="notIssued" name="未出單結案"/>
+
+    <!-- 未知代碼僅能隔離。復原須經個案審查，不開放一般簽核。 -->
+    <userTask id="hold" name="資料異常待查" flowable:candidateGroups="control"/>
+    <sequenceFlow id="stop" sourceRef="hold" targetRef="stopped"/>
+    <endEvent id="stopped" name="異常終止"/>
+  </process>
+</definitions>

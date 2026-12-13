@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 402" width="960" height="402" role="img"><title>圖 B-3　文件平台與壽險公司的訊息往來</title>
+<defs>
+ <marker id="arrow" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6"><path d="M0 1L10 6L0 11Z" fill="#153956"/></marker>
+ <marker id="open" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="14" refX="11" refY="7"><path d="M1 1L11 7L1 13" fill="none" stroke="#086b68" stroke-width="2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#fbfcfc"/>
+<g font-family="PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<rect x="20" y="18" width="920" height="75" rx="0" fill="#eef3f6" stroke="#153956" stroke-width="2"/>
+<text x="480" y="64" font-size="20" fill="#153956" font-weight="600" text-anchor="middle">文件平台（外部參與者）</text>
+<rect x="20" y="191" width="920" height="188" rx="0" fill="white" stroke="#153956" stroke-width="2"/>
+<rect x="20" y="191" width="58" height="188" rx="0" fill="#eef3f6" stroke="#153956" stroke-width="2"/>
+<text x="49" y="251" font-size="19" fill="#153956" font-weight="500" text-anchor="middle">壽</text>
+<text x="49" y="278" font-size="19" fill="#153956" font-weight="500" text-anchor="middle">險</text>
+<text x="49" y="305" font-size="19" fill="#153956" font-weight="500" text-anchor="middle">公</text>
+<text x="49" y="332" font-size="19" fill="#153956" font-weight="500" text-anchor="middle">司</text>
+<circle cx="143" cy="275" r="23" stroke="#153956" stroke-width="2" fill="white" stroke-dasharray="none"/>
+<path d="M166 275 H232" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="232" y="235" width="162" height="80" rx="10" fill="#edf7f5" stroke="#153956" stroke-width="2"/>
+<circle cx="249" cy="246" r="4" stroke="#153956" stroke-width="1.4" fill="white" stroke-dasharray="none"/>
+<path d="M241 258 q0 -8 8 -8 q8 0 8 8 z" fill="none" stroke="#153956" stroke-width="1.4" stroke-dasharray="none" marker-end="none"/>
+<text x="313.0" y="285.0" font-size="18" fill="#153956" font-weight="600" text-anchor="middle">確認已發照會</text>
+<path d="M394 275 H485" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<circle cx="508" cy="275" r="23" stroke="#086b68" stroke-width="2" fill="white" stroke-dasharray="none"/>
+<circle cx="508" cy="275" r="19" stroke="#086b68" stroke-width="1.6" fill="white" stroke-dasharray="none"/>
+<rect x="496" y="267" width="24" height="16" rx="0" fill="white" stroke="#086b68" stroke-width="1.5"/>
+<path d="M496 267 l12 10 l12 -10" fill="none" stroke="#086b68" stroke-width="1.5" stroke-dasharray="none" marker-end="none"/>
+<text x="508" y="331" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">等待文件通知</text>
+<path d="M508 93 V251" fill="none" stroke="#086b68" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#open)"/>
+<circle cx="508" cy="93" r="4" stroke="#086b68" stroke-width="2" fill="white" stroke-dasharray="none"/>
+<text x="527" y="142" font-size="17" fill="#086b68" font-weight="600" text-anchor="start">NB_DOCS_READY_V1</text>
+<text x="527" y="167" font-size="17" fill="#086b68" font-weight="500" text-anchor="start">以照會識別碼關聯</text>
+<path d="M531 275 H611" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="611" y="235" width="166" height="80" rx="10" fill="#edf7f5" stroke="#153956" stroke-width="2"/>
+<circle cx="628" cy="246" r="4" stroke="#153956" stroke-width="1.4" fill="white" stroke-dasharray="none"/>
+<path d="M620 258 q0 -8 8 -8 q8 0 8 8 z" fill="none" stroke="#153956" stroke-width="1.4" stroke-dasharray="none" marker-end="none"/>
+<text x="694.0" y="285.0" font-size="18" fill="#153956" font-weight="600" text-anchor="middle">檢查文件齊全性</text>
+<path d="M777 275 H855" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<circle cx="880" cy="275" r="23" stroke="#153956" stroke-width="4.7" fill="white" stroke-dasharray="none"/>
+</g></svg>

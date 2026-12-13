@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8184
+spring:
+  application:
+    name: policy
+  config:
+    import: classpath:lab.yml
+  datasource:
+    url: jdbc:h2:file:./policy-db;WRITE_DELAY=0;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always

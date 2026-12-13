@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img">
+<title>圖 13-1　一次本地提交，留下下一次傳遞的依據</title>
+<defs><marker id="arr" orient="auto" markerWidth="11" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0,1 L10,6 0,11Z" fill="#163951"/></marker></defs>
+<rect width="100%" height="100%" fill="#fcfdfc"/><g font-family="PingFang TC,Microsoft JhengHei,Arial,sans-serif">
+<text x="32" y="43" text-anchor="start" font-weight="650" font-size="23" fill="#163951">圖 13-1　一次本地提交，留下下一次傳遞的依據</text>
+<path d="M32 64L968 64" fill="none" stroke="#b5cfcf" stroke-dasharray="none" stroke-width="2" marker-end="none"/>
+<rect x="30" y="92" width="940" height="98" fill="#f5faf9" stroke="#81b9b3" stroke-width="1.7" rx="10"/>
+<text x="120" y="149" text-anchor="middle" font-weight="660" font-size="22" fill="#086b66">流程資料庫</text>
+<rect x="230" y="110" width="220" height="62" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="340.0" y="148.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">流程訂閱</text>
+<rect x="474" y="110" width="220" height="62" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="584.0" y="148.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">操作紀錄</text>
+<rect x="718" y="110" width="220" height="62" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="828.0" y="148.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">命令 Outbox</text>
+<rect x="30" y="248" width="940" height="98" fill="#f5faf9" stroke="#81b9b3" stroke-width="1.7" rx="10"/>
+<text x="120" y="305" text-anchor="middle" font-weight="660" font-size="22" fill="#086b66">保單資料庫</text>
+<rect x="230" y="266" width="220" height="62" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="340.0" y="304.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">命令 Inbox</text>
+<rect x="474" y="266" width="220" height="62" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="584.0" y="304.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">建立保單</text>
+<rect x="718" y="266" width="220" height="62" fill="#e1f3ef" stroke="none" stroke-width="1.7" rx="10"/>
+<text x="828.0" y="304.0" text-anchor="middle" font-weight="630" font-size="21" fill="#086b66">結果 Outbox</text>
+<path d="M828 191 V219 H340 V244" fill="none" stroke="#163951" stroke-dasharray="6 5" stroke-width="2" marker-end="url(#arr)"/>
+<text x="598" y="210" text-anchor="middle" font-weight="500" font-size="18" fill="#506879">經 Kafka 送命令</text>
+<path d="M828 347 V390 H340" fill="none" stroke="#163951" stroke-dasharray="6 5" stroke-width="2" marker-end="url(#arr)"/>
+<text x="588" y="382" text-anchor="middle" font-weight="500" font-size="18" fill="#506879">經 Kafka 送結果</text>
+<text x="186" y="398" text-anchor="middle" font-weight="600" font-size="21" fill="#086b66">流程端 Inbox 與喚醒</text>
+</g></svg>

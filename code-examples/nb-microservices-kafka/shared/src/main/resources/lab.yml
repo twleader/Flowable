@@ -1,0 +1,25 @@
+logging:
+  level:
+    root: WARN
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  sql:
+    init:
+      schema-locations: classpath:schema.sql,classpath:bus.sql
+  kafka:
+    bootstrap-servers: 127.0.0.1:${KAFKA_PORT:19092}
+    consumer:
+      group-id: ${LAB_ID}.${spring.application.name}
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+    listener:
+      ack-mode: record
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
