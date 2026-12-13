@@ -920,7 +920,7 @@ e.setVariable("policyNo", policy);
 
 ## 5.7 主管登出之後，誰還能執行出單工作？
 
-把電腦的時間順序寫在紙上。主管 Cara 核准，業務交易提交，瀏覽器關閉，背景執行器稍後才取到工作。若出單服務一定要拿到 Cara 當時的 Access Token，隔天重試時，這張保單可能永遠出不了。
+把電腦的時間順序寫在紙上。主管 Cara 核准，業務交易提交，瀏覽器關閉，背景執行器稍後才取到工作。若出單服務一定要拿到 Cara 當時的 Access Token，隔天重試時權杖早已過期，這張保單可能永遠出不了。
 
 本例分開留下兩種證據。`nb_decision` 記下誰在什麼任務做了哪個決定。背景執行器從已提交的工作繼續，`IssueDelegate` 用業務鍵呼叫本機的 `SimulatedCore`。工作不保存使用者密碼、BFF Session ID 或權杖。即使主管送出核准後立刻登出，已提交的出單工作仍可繼續。
 
@@ -956,7 +956,7 @@ e.setVariable("policyNo", policy);
 
 這只證明流程實例綁定定義，以及已建立的任務沒有被改寫。**舊流程仍可能執行今天部署的 Java 程式。** 假設第一版與第二版都引用 `${issueDelegate}`，升級 Spring Bean 後，第一版明天才到達出單節點，也可能呼叫新版 Bean。
 
-因此把一張要保書拆成幾個可獨立查核的版本。
+因此要把一張要保書所用的版本，拆成幾個可獨立查核的層次。
 
 | 層次 | 要保留什麼 | 缺少時會發生什麼 |
 |---|---|---|
@@ -1202,7 +1202,7 @@ keycloak cases 403
 
 四列各有用意。第一列模擬通知先到，API 已保存但還沒有對應的流程。第二列用完全相同的事件重試，不增加資料列。第三列保留事件 ID 卻換了照會參照，應報衝突。最後讓文件平台嘗試啟動新契約，應被拒絕。換成 `demo`，只有第一欄的模式名稱不同。
 
-**再往下追一步**　腳本沒有替內勤完成 `prepare`，所以預期停在 `PENDING`。執行下列測試，先透過 HTTP 儲存通知，再用 Java 建立收件流程、完成 `prepare`，重送後得到 `APPLIED`。第三次重送查到原本的 `verify`，只建立過一張待辦。
+**再往下追一步**　腳本沒有替內勤完成 `prepare`，所以預期停在 `PENDING`。執行下列測試，先透過 HTTP 儲存通知，再用 Java 建立收件流程、完成 `prepare`，重送後得到 `APPLIED`。第三次送出時查到原本的 `verify`，證明只建立過一張待辦。
 
 ```bash
 ./gradlew test --tests '*ApiTest.receiptReplayedAfterSubscriptionWakesOnce'
@@ -1389,7 +1389,7 @@ HTTP → Spring 代理 → CaseDesk.start
     → 返回代理，嘗試提交
 ```
 
-**同一台資料庫主機** 無法保證同一筆交易。兩個 schema 可以透過同一條具備權限的連線更新，兩個指向同一個 schema 的連線池也可能各自提交。先查實際使用的 DataSource、交易管理員與呼叫路徑，再看資料表放在哪裡。參考 [Flowable 的 Spring 整合](https://www.flowable.com/open-source/docs/bpmn/ch05-Spring)及 [Spring 交易傳播](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)。
+**同一台資料庫主機**無法保證同一筆交易。兩個 schema 可以透過同一條具備權限的連線更新，兩個指向同一個 schema 的連線池也可能各自提交。先查實際使用的 DataSource、交易管理員與呼叫路徑，再看資料表放在哪裡。參考 [Flowable 的 Spring 整合](https://www.flowable.com/open-source/docs/bpmn/ch05-Spring)及 [Spring 交易傳播](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)。
 
 ## 9.3 實驗一　已經取得流程 ID，最後一行 SQL 卻失敗
 
@@ -1619,7 +1619,7 @@ python3 lab.py keycloak
 
 ## 10.7 基本訓練結業題
 
-**情境**　保單服務離線 30 分鐘。已經核准的案件共有 3,000 件。維運同事打算把三千件全部改回核保待辦，讓業務明天重新簽核。你會如何處理？
+**情境**　保單服務離線 30 分鐘。已經核准的案件共有 3,000 件。維運同事打算把三千件全部改回核保待辦，讓核保人員明天重新簽核。你會如何處理？
 
 先區分已核准的業務事實和仍未完成的出單工作。保留原簽核結果，按操作 ID 查保單服務及工作狀態。核對已成功的案件，修復回覆或補登。對尚未出單、可以安全重試的案件分批恢復，監看對方負載。結果相互矛盾的案子交人工查核。不要直接修改引擎資料表。
 
@@ -1863,7 +1863,7 @@ runtime.messageEventReceived(name, waiting.getId(), vars);
 
 ## 12.6 權限從哪裡來？
 
-用 Ctrl+C 停止工作台後，依附錄 E 執行 `./scripts/start-keycloak.sh` 啟動或沿用教學 Realm，再執行 `python3 lab.py keycloak`。以 Ben 進入工作台，試著看自己剛簽過的主管覆核待辦。人工授權與第 8 章相同，切換訊息傳遞方式不會讓 Ben 取得新的權限。
+用 Ctrl+C 停止工作台後，依附錄 E 執行 `./scripts/start-keycloak.sh` 啟動或沿用教學 Realm，再執行 `python3 lab.py keycloak`。以 Ben 進入工作台，試著尋找自己剛核准那一件的主管覆核待辦，應該看不到。人工授權與第 8 章相同，切換訊息傳遞方式不會讓 Ben 取得新的權限。
 
 檢視 [Note](code-examples/nb-microservices-kafka/shared/src/main/java/com/example/insurance/nb/Note.java)，訊息中只有案件、動作、金額、分流、主管結果與識別欄位。BFF 的 Session ID、access token 與 refresh token 都不會寫進 Outbox 或 Kafka。人的權限在接受決定時驗證，之後由服務負責把已核准的命令送到指定位置。稽核時才能分開回答「誰核准」和「哪個服務執行」。
 
@@ -1931,7 +1931,7 @@ db.update("update bus_outbox set sent_at=current_timestamp where message_id=?", 
 
 這條線就是重複投遞的可能來源。送出確認和資料庫註記分屬兩個系統。允許重送之後，接收端也要能辨認相同的訊息。
 
-第 4 章另有 `nb_outbox`，那是補件提醒的教學登記表，有有效期限。本章實際輪詢的是 [bus_outbox](code-examples/nb-microservices-kafka/shared/src/main/resources/bus.sql)。兩個表的語意和發布機制不同，不能把出單命令當成過期提醒直接丟棄。
+第 4 章另有 `nb_outbox`，那是補件提醒的教學登記表，每筆提醒都有時效。本章實際輪詢的是 [bus_outbox](code-examples/nb-microservices-kafka/shared/src/main/resources/bus.sql)。兩個表的語意和發布機制不同，不能把出單命令當成過期提醒直接丟棄。
 
 ## 13.3 Inbox 把「看過這一筆」和業務結果一起提交
 
@@ -2051,7 +2051,7 @@ Saga 把跨服務的業務拆成多個各自提交的本地交易。後續無法
 - 保單號碼符合這一件預期的 `LAB-` 編號，流程到達 `issued`。
 - `REFUSED` 表示保單服務已確認這次操作沒有建立保單，流程要求釋回額度。
 
-另外有一條預設路徑到 `hold`。它保護未預期的流程變數。若收到格式錯誤或前後內容不一致的訊息，可能在進入閘道前就被 Listener 拒絕，最後落到 DLT，這兩種異常需要分開查。
+另外有一條預設路徑到 `hold`。它保護未預期的流程變數。若收到格式錯誤或前後內容不一致的訊息，可能在進入閘道前就被 Listener 拒絕，最後落到 DLT。這兩種異常需要分開查。
 
 ```xml
 <sequenceFlow id="refusal" sourceRef="issueResult" targetRef="release">
@@ -2099,7 +2099,7 @@ where app_no=? and amount=? and state='HELD'
 1. 複製流程 ID。Helen 查詢 `dispatch`，應看見 `CHECK=OK`、`RESERVE=HELD`、`ISSUE=REFUSED` 和 `RELEASE=RELEASED`。
 2. 先別急著結案。`RESERVE` 那列為何仍是 `HELD`？那是當時保留成功的歷史回覆。新契約服務裡當前的 `reservation.state` 已經改為 `RELEASED`。
 3. 切回 Amy，在「確認核心拒絕且未出單」待辦查核後送出「確認未出單」。Helen 再查同一個流程 ID，會多一筆 `CONFIRMED_NO_POLICY`。
-4. 以第 15 章的測試 10 補上工作台看不到的證據。直接向測試用的內部查詢端點確認保單零張、占用已釋回，才完成內勤作業。
+4. 以第 15 章的測試 10 補上工作台看不到的證據。這項測試會先向內部查詢端點確認保單零張、占用已釋回，再完成內勤作業。
 
 這一章最重要的設計判斷，是哪一個事實足以授權下一個動作。`REFUSED` 可以啟動特定補償。`WAIT`、`UNKNOWN`、HTTP 逾時或 DLT 有一筆訊息，都不足以作同樣的決定。
 
@@ -2176,7 +2176,7 @@ PW_CHANNEL=chrome python3 lab.py browser-keycloak
 python3 lab.py verify
 ```
 
-[啟動程式](code-examples/nb-microservices-kafka/lab.py) 會建立新的暫存資料夾、隨機命名的 Compose 專案與專用 Kafka 測試卷。測試 Broker 使用 29092，平常練習用的 19092 不受停機測試影響。故障演練只會停止自己開出的 Java 子程序與測試 Broker。請保留它列出的暫存路徑，結束時測試 Broker 與測試卷會移除，服務日誌與 H2 檔案留在該路徑供查核。
+[啟動程式](code-examples/nb-microservices-kafka/lab.py) 會建立新的暫存資料夾、隨機命名的 Compose 專案與專用 Kafka 測試磁碟區（volume）。測試 Broker 使用 29092，平常練習用的 19092 不受停機測試影響。故障演練只會停止自己開出的 Java 子程序與測試 Broker。請保留它列出的暫存路徑，結束時測試 Broker 與測試磁碟區會移除，服務日誌與 H2 檔案留在該路徑供查核。
 
 [scenarios.py](code-examples/nb-microservices-kafka/scenarios.py) 透過 HTTP 建立 300 萬元、無人工檢視旗標的案件。它刻意等待觀察到某個狀態才進行下一步。實際所需時間視電腦與容器狀態而定。
 
@@ -2788,7 +2788,7 @@ return engine.getDmnDecisionService().createExecuteDecisionBuilder()
 
 **情境 B**　補交後仍有疑義。作業人員安排訪談，另一位專家檢視財務資料。訪談可能先結束，專家也可能先交報告。兩份資料都到齊才足以提出意見。
 
-兩次調查有相同的目標，實際做的工作卻不同。本附錄用 **Flowable 8.0.0 CMMN 引擎**執行同一份個案計畫，觀察工作何時出現、證據何時備齊，以及一個很容易誤判的情況，為什麼明明已經沒有待辦，個案仍然開著？
+兩次調查有相同的目標，實際做的工作卻不同。本附錄用 **Flowable 8.0.0 CMMN 引擎**執行同一份個案計畫，觀察工作何時出現、證據何時備齊。另外還要解開一個很容易誤判的情況。為什麼明明已經沒有待辦，個案仍然開著？
 
 ## D.1 什麼情況值得引進個案管理？
 
@@ -3101,7 +3101,7 @@ docker compose ps
 
 **第一次啟動發生了什麼？**　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 `.config/nb-book-bff/`。目錄權限為 700，檔案為 600。`bff.properties` 保存 `NB_BFF_SECRET`，`docs.properties` 保存 `DOCS_SECRET`。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。ZIP 只附變數名稱與啟動腳本。不要把機密放進 `VITE_` 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 `docker compose config --quiet`，避免輸出展開後的值。
 
-**隔天怎麼繼續？**　執行 `docker compose stop keycloak` 暫停，回來後重跑啟動腳本即可。三套專案共用 `nb-book-bff`，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有持久化資料卷，`docker compose down` 會移除這個容器與裡面的練習資料。詳見 [Keycloak 匯入規則](https://www.keycloak.org/server/importExport)。
+**隔天怎麼繼續？**　執行 `docker compose stop keycloak` 暫停，回來後重跑啟動腳本即可。三套專案共用 `nb-book-bff`，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有掛載持久化磁碟區（volume），`docker compose down` 會移除這個容器與裡面的練習資料。詳見 [Keycloak 匯入規則](https://www.keycloak.org/server/importExport)。
 
 ### 方式 B　直接使用 JDK 25
 
@@ -3445,7 +3445,7 @@ npm run test:e2e
 | 現象 | 先看哪裡 | 預期的修法 |
 |---|---|---|
 | 首頁沒有工作台，API 卻正常 | `ui/dist/index.html`、JAR 的 `static` | 建置前端後重新執行 Gradle |
-| Keycloak 顯示回呼網址無效 | 瀏覽器主機、連接埠、末尾斜線與 Client 設定 | 核對 E.5 的完整登入回呼和獨立的登出回址 |
+| Keycloak 顯示回呼網址無效 | 瀏覽器主機、連接埠、末尾斜線與 Client 設定 | 核對 E.5 的完整登入回呼網址，以及另外登記的登出後返回網址 |
 | 更改匯入檔卻沒有效果 | 日誌中是否略過已存在的 Realm | 在專用練習環境重新匯入乾淨副本 |
 | `400` | JSON 欄位或決定代碼 | 移除角色、任意變數等多餘欄位，依 `choices` 送出 |
 | `401` | 首次 `/api/csrf` 是否尚未登入、Cookie 是否有效、BFF 機密、發行者與受眾 | 核對發行與驗證設定。不要停用驗章 |
@@ -3523,7 +3523,7 @@ docker compose -f kafka.yml exec -T broker \
 
 第一次列出空清單也可以，前提是命令成功結束。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 `docker compose -f kafka.yml logs --tail=60 broker`。
 
-[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。記錄存放在 Docker 命名卷的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
+[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。紀錄存放在 Docker 具名磁碟區（volume）的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
 
 **為什麼連得上 bootstrap，後面卻連不到？** 用戶端先透過初始位址取得叢集資訊，再連向 Broker 公告的位址。`listeners` 描述在哪裡接聽，`advertised.listeners` 描述用戶端接下來該連哪裡。本書的 JVM 都在主機上，所以公告 `127.0.0.1:19092`。如果把 Java 也放進另一個容器，該容器的 `127.0.0.1` 就指向它自己，需另規劃內外部 Listener 與名稱解析。
 
@@ -3577,7 +3577,7 @@ docker compose -f kafka.yml exec -T broker \
 
 假設尾端為 325，已提交位置為 300，差距是 25。這是位移差，不能直接當成「還有 25 張不同保單」。同件重送、查詢命令和位移間隙都會影響解讀。若從未提交，欄位可能尚無數值。若群組沒有活躍成員，仍可能查到先前提交的進度。
 
-`auto-offset-reset: earliest` 處理沒有有效已提交位置的情況。原群組已有可用進度時，重啟會依該進度接續。不能只靠改成 earliest 來重播指定案件。參考 [Kafka 消費者設定](https://kafka.apache.org/42/configuration/consumer-configs/)。
+`auto-offset-reset: earliest` 用於找不到有效提交位置的情況。原群組已有可用進度時，重啟會依該進度接續。不能只靠改成 earliest 來重播指定案件。參考 [Kafka 消費者設定](https://kafka.apache.org/42/configuration/consumer-configs/)。
 
 ## F.5 讀者常遇到的操作問題
 
@@ -3590,7 +3590,7 @@ docker compose -f kafka.yml exec -T broker \
 | 看得到 Topic，卻一直找不到案件 | 對照 `.lab/demo/namespace` 或 `.lab/keycloak/namespace`，確認使用同一個模式 |
 | H2 檔案已鎖定 | 檢查是否已有 JVM 使用該資料目錄。不要移除鎖定檔來強行開啟 |
 | 重跑同一編號回 409 | 同模式會保留案件。先查既有案件，新的練習改用新編號 |
-| 容器日誌顯示 AccessDeniedException | 確認命名卷掛載位置與服務帳號的寫入權限，避免任意放寬整個主機目錄權限 |
+| 容器日誌顯示 AccessDeniedException | 確認具名磁碟區的掛載位置與服務帳號的寫入權限，避免任意放寬整個主機目錄權限 |
 
 平常停止練習時，先用 Ctrl+C 關閉 JVM，再依需要停止練習 Broker。`kafka.yml` 與 Keycloak 的 `compose.yml` 分屬兩組服務。
 
@@ -3694,7 +3694,7 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 
 1. 先確認業務版本。把要保書編號與再保送審輪次組成關聯依據，保存送審快照。相同輪次的技術重試沿用同一操作 ID。
 2. 以 User Task 或規則決定何時送審，將命令與等待狀態一起提交。每次回覆核對案件、動作、輪次、來源和內容。
-3. 若第 1 輪在第 2 輪送出後才到，留下可查核的過期結果，不得喚醒第 2 輪。若兩輪都還有有效訂閱，模型必須明確決定何時取消或結束舊輪。
+3. 若第 1 輪在第 2 輪送出後才到，留下可查核的過期結果，不得喚醒第 2 輪。若兩輪的訂閱都仍然有效，模型必須明確決定何時取消或結束舊輪。
 4. 計時器到期先催辦或查詢。只有明確拒絕才走相應業務分支，是否需要補償取決於已經占用了哪些資源。
 5. 至少測試正常、重複、延遲、亂序、服務重啟、同 ID 不同內容與跨區越權。每項都先寫出預期等待點、資料表狀態與允許的下一個動作。
 
