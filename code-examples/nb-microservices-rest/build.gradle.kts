@@ -23,6 +23,7 @@ subprojects {
         "implementation"("org.springframework.boot:spring-boot-starter-webmvc")
         "runtimeOnly"("com.h2database:h2")
         if (project.name == "workflow-service") {
+            "implementation"("org.springframework.boot:spring-boot-starter-security-oauth2-client")
             "implementation"("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
             "implementation"("org.flowable:flowable-spring-boot-starter-process:8.0.0")
         }

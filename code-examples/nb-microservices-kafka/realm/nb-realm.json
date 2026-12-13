@@ -71,20 +71,19 @@
       "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
-      "clientId": "nb-desk",
+      "clientId": "nb-bff",
       "name": "新契約工作台",
-      "publicClient": true,
+      "publicClient": false,
       "standardFlowEnabled": true,
       "fullScopeAllowed": false,
       "redirectUris": [
-        "http://127.0.0.1:8181/"
+        "http://127.0.0.1:8181/login/oauth2/code/keycloak"
       ],
-      "webOrigins": [
-        "http://127.0.0.1:8181"
-      ],
+      "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://127.0.0.1:8181/"
+        "post.logout.redirect.uris": "http://127.0.0.1:8181/",
+        "access.token.lifespan": "60"
       },
       "defaultClientScopes": [
         "basic",
@@ -114,14 +113,16 @@
             "userinfo.token.claim": "false"
           }
         }
-      ]
+      ],
+      "secret": "${NB_BFF_SECRET}",
+      "clientAuthenticatorType": "client-secret"
     },
     {
       "clientId": "docs-service",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
-      "secret": "Book-Lab-Only-Do-Not-Reuse-25",
+      "secret": "${DOCS_SECRET}",
       "clientAuthenticatorType": "client-secret",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
@@ -149,7 +150,7 @@
   "clientScopeMappings": {
     "nb-api": [
       {
-        "client": "nb-desk",
+        "client": "nb-bff",
         "roles": [
           "submit",
           "ops",

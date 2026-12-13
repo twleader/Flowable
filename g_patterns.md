@@ -19,6 +19,8 @@
 
 **關聯（Correlation）** 回答該找哪一件、哪一輪、哪個等待點。**因果關係（Causation）** 回答是哪一個命令或事件引發這次結果。本書能從 `:RESULT` 找到對應的命令。複雜系統常另外保存 `correlationId`、`causationId` 與獨立的事件 ID，方便串起一對多的處理。
 
+**BFF（Backend for Frontend）**　工作台專用的後端。本書的 BFF 在 `workflow-service` 內，接收瀏覽器的 Session Cookie，向 Keycloak 換取、保存與更新人員權杖。Session ID 隨登入變動，不能作為案件、訊息或出單的冪等鍵。使用者登出後，已提交的出單命令仍由服務自行處理。
+
 ## G.2 交易與一致性
 
 | 名詞 | 解釋 | 本書的反例或界線 |

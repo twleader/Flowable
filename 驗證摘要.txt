@@ -1,23 +1,8 @@
-Flowable 8 實戰入門　｜　2026-12-13 本機驗證
+Flowable 8 實戰入門　｜　2026-12-13　BFF 版實測
 
-------------------------------------------------------------
-Gradle 9.3.1
-------------------------------------------------------------
-
-Build time:    2026-01-29 14:15:01 UTC
-Revision:      44f4e8d3122ee6e7cbf5a248d7e20b4ca666bda3
-
-Kotlin:        2.2.21
-Groovy:        4.0.29
-Ant:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024
-Launcher JVM:  25.0.3 (Eclipse Adoptium 25.0.3+9-LTS)
-Daemon JVM:    /Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home (no Daemon JVM specified, using current Java home)
-OS:            Mac OS X 26.7.3 aarch64
-
-執行 ./gradlew clean build
-Compiling with toolchain '/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home'.
-Compiling with toolchain '/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home'.
-BUILD SUCCESSFUL in 6s
+從隨書原始碼壓縮檔解出三個專案，另在書稿目錄重建各專案。
+Temurin 25.0.3，Gradle 9.3.1，Spring Boot 4.1.3，Spring Security 7.1.3，Flowable 8.0.0。
+基礎專案 ./gradlew clean build　BUILD SUCCESSFUL
 
 CmmnFinanceTest　6 項通過
 DmnRoutingTest　12 項通過
@@ -33,38 +18,12 @@ TimerTest　5 項通過
 VersionTest　1 項通過
 WalkthroughTest　1 項通過
 DemoApiTest　8 項通過
-KeycloakApiTest　15 項通過
-總計 90 項通過，0 項失敗，0 項略過。
+KeycloakApiTest　19 項通過
+合計 94 項通過，0 項失敗，0 項略過。
+應用與測試共 45 個 class，major version 69。
+執行用 JAR 內含 45 個 Flowable 8.0.0 套件，DMN、CMMN 測試引擎未包入。
 
-全部 41 個應用與測試類別的 class major version 均為 69。
-打包的 45 個 Flowable JAR 皆為 8.0.0。
-
-Gradle testRuntimeClasspath 中附錄 C、D 的測試引擎
-+--- org.flowable:flowable-dmn-engine:8.0.0
-+--- org.flowable:flowable-cmmn-engine:8.0.0
-這兩個引擎與附錄測試模型均未包入執行用 JAR。
-
-Gradle runtimeClasspath 摘要
-org.flowable:flowable-engine:8.0.0
-  Variant runtime:
-    | Attribute Name                 | Provided     | Requested    |
-    |--------------------------------|--------------|--------------|
-    | org.gradle.status              | release      |              |
-    | org.gradle.category            | library      | library      |
-    | org.gradle.libraryelements     | jar          | jar          |
-    | org.gradle.usage               | java-runtime | java-runtime |
-    | org.gradle.dependency.bundling |              | external     |
-    | org.gradle.jvm.environment     |              | standard-jvm |
-    | org.gradle.jvm.version         |              | 25           |
-
-org.flowable:flowable-engine:8.0.0
-+--- org.flowable:flowable-spring:8.0.0
-|    \--- org.flowable:flowable-spring-boot-starter-process:8.0.0
-|         \--- runtimeClasspath
-\--- org.flowable:flowable-spring-boot-starter-process:8.0.0 (*)
-
-
-bootRun 和 java -jar 的 walkthrough 輸出相同。
+命令列 walkthrough 與前版結果逐行相符。
 進件 | 待辦=[financial, medical] | 計時=0 | 可執行=0
 medical CLEAR | 待辦=[financial] | 計時=0 | 可執行=0
 financial CONCERN | 待辦=[review] | 計時=0 | 可執行=0
@@ -75,145 +34,46 @@ chief APPROVED | 待辦=[] | 計時=0 | 可執行=1
 出單回覆 | 待辦=[] | 計時=0 | 可執行=0
 NB-800 | 終點=issued | 模擬保單=LAB-1
 
-JAR 中的 Flowable 模組
-flowable-batch-service-8.0.0.jar
-flowable-batch-service-api-8.0.0.jar
-flowable-bpmn-converter-8.0.0.jar
-flowable-bpmn-model-8.0.0.jar
-flowable-cmmn-api-8.0.0.jar
-flowable-cmmn-model-8.0.0.jar
-flowable-content-api-8.0.0.jar
-flowable-dmn-api-8.0.0.jar
-flowable-dmn-model-8.0.0.jar
-flowable-engine-8.0.0.jar
-flowable-engine-common-8.0.0.jar
-flowable-engine-common-api-8.0.0.jar
-flowable-entitylink-service-8.0.0.jar
-flowable-entitylink-service-api-8.0.0.jar
-flowable-event-registry-8.0.0.jar
-flowable-event-registry-api-8.0.0.jar
-flowable-event-registry-configurator-8.0.0.jar
-flowable-event-registry-json-converter-8.0.0.jar
-flowable-event-registry-model-8.0.0.jar
-flowable-event-registry-spring-8.0.0.jar
-flowable-event-registry-spring-configurator-8.0.0.jar
-flowable-eventsubscription-service-8.0.0.jar
-flowable-eventsubscription-service-api-8.0.0.jar
-flowable-form-api-8.0.0.jar
-flowable-form-model-8.0.0.jar
-flowable-http-common-8.0.0.jar
-flowable-identitylink-service-8.0.0.jar
-flowable-identitylink-service-api-8.0.0.jar
-flowable-idm-api-8.0.0.jar
-flowable-idm-engine-8.0.0.jar
-flowable-idm-engine-configurator-8.0.0.jar
-flowable-image-generator-8.0.0.jar
-flowable-job-service-8.0.0.jar
-flowable-job-service-api-8.0.0.jar
-flowable-job-spring-service-8.0.0.jar
-flowable-mail-8.0.0.jar
-flowable-process-validation-8.0.0.jar
-flowable-spring-8.0.0.jar
-flowable-spring-boot-autoconfigure-8.0.0.jar
-flowable-spring-common-8.0.0.jar
-flowable-spring-security-8.0.0.jar
-flowable-task-service-8.0.0.jar
-flowable-task-service-api-8.0.0.jar
-flowable-variable-service-8.0.0.jar
-flowable-variable-service-api-8.0.0.jar
+身分驗證與登入
+JUnit 使用本機暫用 RSA、OIDC 權杖與公鑰端點，涵蓋換碼、驗章、主體、權限及 Session 隔離。
+不同 Session 的 CSRF 防護值不可共用，拒絕更新後舊 Session 失效，人員 Bearer 無法直接呼叫 API。
+混用 demo,keycloak 或 keycloak,walkthrough 均無法啟動，缺少 BFF 用戶端機密也無法啟動。
+兩套微服務另對 WebMode 各驗證 14 種 Profile 與位址組合，皆符合預期，不列入 JUnit。
+Docker Keycloak 26.8.2　nb-book-bff-keycloak-1　http://localhost:8280/realms/nb
+nb-bff 以機密用戶端、授權碼和 PKCE S256 登入，後端保留權杖。文件服務使用 docs-service。
+Chrome 與 Playwright　七人劇本、跨區拒絕、禁止自行覆核、補件、出單、查核及登出。
+三套工作台各跑兩種 Profile。Keycloak 劇本檢查 API 回應、網址、請求標頭與儲存區，
+未觀察到瀏覽器要求權杖端點或傳送人員 Bearer。已登入時缺少或錯誤的 CSRF 值均為 403。
+登出確認後重用先前的 Session Cookie 得到 401。基礎版另設 CHECK_RENEWAL=1，
+等待 63 秒後查詢 /api/me 仍為 Amy，伺服器留下 BFF_REFRESH_OK，沒有紀錄權杖內容。
+附錄 E 方式 B　以 JDK 25 啟動獨立 Keycloak 26.8.2，七人登入與文件平台驗證均通過。
 
-附錄 E　Keycloak 與 Vue 工作台
-
-Keycloak 26.8.2，先驗證獨立發行套件，再用 Docker Compose 與全新 nb Realm 重驗。
-Node.js 22.21.0 / npm 11.19.1 / Vue 3.5.47 / keycloak-js 26.2.5 / Vite 8.4.2。
-npm ci、npm run build 成功，工作台靜態檔已包入本次驗證用的 JAR。
-Docker Engine 29.9.3 / Compose 5.7.1 / linux/arm64
-docker compose config --quiet、docker compose up -d keycloak 成功。
-映像檔 quay.io/keycloak/keycloak:26.8.2
-quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
-容器 nb-book-keycloak-1，127.0.0.1:8180 轉到容器 8080。
-Keycloak 映像檔自帶 OpenJDK 21.0.13.1。Flowable 應用程式使用 JDK 25.0.3。
-Realm 'nb' imported
-OIDC issuer http://127.0.0.1:8180/realms/nb
-demo,keycloak 與 keycloak,walkthrough 啟動均失敗，訊息為 Choose only one workflow profile。
-
-八章版瀏覽器紀錄，Playwright 1.66.0 搭配 Google Chrome，執行 PW_CHANNEL=chrome npm run test:e2e。
-執行模式 demo
-✓  1 tests/desk.spec.js:3:1 › 新契約會審、補件、禁止自行覆核與模擬出單 (2.0s)
-1 passed (2.7s)
-執行模式 keycloak
-✓  1 tests/desk.spec.js:3:1 › 新契約會審、補件、禁止自行覆核與模擬出單 (3.7s)
-1 passed (4.2s)
-
-node scripts/receipt.mjs
-demo receipts 202 PENDING
-demo receipts 202 PENDING
-demo receipts 409
-demo cases 403
-keycloak receipts 202 PENDING
-keycloak receipts 202 PENDING
-keycloak receipts 409
-keycloak cases 403
-
-Docker 版額外驗收（獨立加測，不計入隨書七人劇本）
-八位教學人員均完成登入。首輪 Ben，複審 Gina，Ben 覆核被拒絕，Cara 覆核成功。
-取回六筆核決紀錄，兩輪核保與主管覆核共三位不同操作者。
-10,000,000 元直接核准後出單，10,000,001 元改送主管覆核後出單，兩者通過。
-docker compose stop keycloak 和 docker compose start keycloak 後，Realm 'nb' already exists. Import skipped。
-重啟後 OIDC 探索資料一致，隨書七人劇本再次通過，文件平台回應與先前一致。
-
-上列瀏覽器與服務帳號實測不計入 90 項 JUnit。
-
-從 ZIP 解壓後的專案重驗
-未建置前端時先執行 ./gradlew clean build，15 個測試類別共 90 項全部通過。
-walkthrough 結果與原專案一致。建置 Vue 後另行執行 bootJar，兩個模式均通過上述瀏覽器與文件平台驗證。
-另以 bootRun 啟動兩個模式，demo 驗證第 2 章進件、重送、待辦和第 6 章稽核權限。
-keycloak 模式僅帶模擬身分要求 /api/me 和進件都收到 401。
-本次 Realm 將 Client 的 fullScopeAllowed 關閉，以 clientScopeMappings 限制角色範圍。
-
-十五章版實測　2026-12-13
-從乾淨的範例壓縮檔解出三套專案，逐一建置及驗收。
-基礎專案 90 項 JUnit 全數通過，應用程式與測試共 41 個 class，major version 69。
-三套專案的每一套均依序執行 demo 與 keycloak 的 Playwright 測試。
-僅 Kafka 版使用 Apache Kafka 4.2.2 容器，verify 使用另一個臨時 Broker。
-
-JAR 內實際套件查核
-nb-microservices-kafka/application-service/build/libs/app.jar　spring-kafka-4.1.3.jar / spring-boot-4.1.3.jar / kafka-clients-4.2.2.jar
-nb-microservices-kafka/policy-service/build/libs/app.jar　spring-kafka-4.1.3.jar / spring-boot-4.1.3.jar / kafka-clients-4.2.2.jar
-nb-microservices-kafka/underwriting-service/build/libs/app.jar　spring-kafka-4.1.3.jar / spring-boot-4.1.3.jar / kafka-clients-4.2.2.jar
-nb-microservices-kafka/workflow-service/build/libs/app.jar　flowable-engine-8.0.0.jar / spring-boot-4.1.3.jar / spring-kafka-4.1.3.jar / kafka-clients-4.2.2.jar
-nb-microservices-rest/application-service/build/libs/app.jar　spring-boot-4.1.3.jar
-nb-microservices-rest/policy-service/build/libs/app.jar　spring-boot-4.1.3.jar
-nb-microservices-rest/underwriting-service/build/libs/app.jar　spring-boot-4.1.3.jar
-nb-microservices-rest/workflow-service/build/libs/app.jar　flowable-engine-8.0.0.jar / spring-boot-4.1.3.jar
-nb-workflow-demo/build/libs/nb-workflow-demo-1.0.0.jar　flowable-engine-8.0.0.jar / spring-boot-4.1.3.jar
-
-工作台、文件平台、REST 及 Kafka 情境驗收
+實際測試輸出摘錄。下列 REST 及 Kafka 的故障演練使用 demo，另以 keycloak 做瀏覽器驗證。
 verify nb-workflow-demo
 {"mode":"demo"}
 demo receipts 202 PENDING
 demo receipts 202 PENDING
-demo receipts 409 
-demo cases 403 
-  1 passed (2.9s)
+demo receipts 409
+demo cases 403
+  1 passed (2.7s)
 {"mode":"keycloak"}
 keycloak receipts 202 PENDING
 keycloak receipts 202 PENDING
-keycloak receipts 409 
-keycloak cases 403 
-  1 passed (3.7s)
+keycloak receipts 409
+keycloak cases 403
+  1 passed (1.1m)
 verify nb-microservices-rest
   1 passed (4.0s)
-  1 passed (4.9s)
+  1 passed (5.6s)
 PASS 01 出單完成，保單資料庫只有一張
 PASS 02 首次回覆逾時，流程本地異動回滾，重試沿用原保單
 PASS 03 同鍵同內容回原結果，改金額回 409
 PASS 04 拒絕出單，釋回保留額度，內勤確認未出單
 PASS 05 越權送件與稽核要求都被拒絕
 verify nb-microservices-kafka
-LESSON_OK topic=nb24211fe5f3.practice partition=0 offset=0 key=NB-1101 value=READY
-  1 passed (5.2s)
-  1 passed (5.0s)
+LESSON_OK topic=nb6b25c1d05d.practice partition=0 offset=0 key=NB-1101 value=READY
+  1 passed (3.9s)
+  1 passed (7.1s)
 PASS 01 出單完成，保單資料庫只有一張
 PASS 02 Kafka 停機後，自動重送未發布命令
 PASS 03 保單服務離線，恢復後接續處理
@@ -228,6 +88,7 @@ PASS 11 流程服務重啟，原訂閱仍能接收保單回覆
 PASS 12 越權送件與稽核要求都被拒絕
 RELEASE_OK
 
+下列為前版保留的獨立對帳與額外實驗，不列入本版重測數字。
 第 15 章　故障演練結束後的唯讀對帳
 使用 H2 Shell 的 ACCESS_MODE_DATA=r 逐一開啟已停止的測試資料庫。
 12 個情境會重用部分案件及訊息，故共完成 8 件流程。
@@ -238,19 +99,4 @@ ROLLBACK   訊息 ROLLBACK:ISSUE:1:RESULT 在流程 Inbox 有且只有一筆。
 TIMER      ISSUE 與 QUERY 分別留下 LAB-TIMER。
 REFUSE-TEST  ISSUE=REFUSED，RELEASE=RELEASED，新契約服務的占用狀態為 RELEASED。
 
-第三次查核　2026-12-13
-將三套範例的原始碼複製到全新目錄，不沿用先前的 build、node_modules 或資料庫。
-Temurin 25.0.3 / Gradle 9.3.1 / Node.js 22.21.0 / Docker Engine 29.9.3 / Compose 5.7.1
-
-基礎專案　clean build，90 項通過，0 項失敗，0 項略過。正文列出的各組 --tests 指令逐一重跑，均為 BUILD SUCCESSFUL。
-walkthrough　bootRun 與書中輸出逐行相符，java -jar 終點同為 issued。
-第 2、6 章 curl　403、201、409，稽核查詢 Cara 403、Helen 200。
-文件平台腳本　demo 與 keycloak 均為 202、202、409、403。
-瀏覽器劇本　三套專案各跑 demo 與 keycloak，共六次，均為 1 passed。
-REST verify　PASS 01 至 05。
-Kafka lesson　LESSON_OK，另以主控台消費者讀回同一筆。
-Kafka verify　PASS 01 至 12。
-第 10、12、14 章的工作台練習改由 HTTP 重做，REST-2000、SLOW-300、REFUSE-300、NB-1201、REFUSE-1401 的結果與正文相符。
-附錄 E　另以拋棄式容器重新匯入 Realm，服務權杖的 aud、azp、typ、角色與 300 秒效期相符，重啟後顯示 Import skipped。
-附錄 F　Topic 與消費者群組指令可執行，LAG 為 0。
-本次未重做　附錄 E 方式 B（直接執行 Keycloak 發行套件）、Windows 指令、npx playwright install chromium。瀏覽器劇本使用已安裝的 Google Chrome。
+歷次查核涵蓋範圍詳見校訂與驗證紀錄。此教材未驗證正式身分平台、叢集、TLS 終止或公司資安合規。

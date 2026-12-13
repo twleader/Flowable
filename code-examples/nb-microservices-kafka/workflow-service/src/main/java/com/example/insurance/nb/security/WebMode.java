@@ -13,15 +13,17 @@ public class WebMode {
     public WebMode(Environment env) {
         var active = Set.of("demo", "keycloak", "walkthrough").stream()
                 .filter(env::matchesProfiles).toList();
-        if (active.size() != 1 || env.matchesProfiles("walkthrough")) throw new IllegalStateException("Choose only one workflow profile");
-        mode = active.isEmpty() ? "none" : active.getFirst();
-        if ("demo".equals(mode) && !"127.0.0.1".equals(env.getProperty("server.address")))
-            throw new IllegalStateException("demo requires 127.0.0.1");
+        // 微服務必須指定且只能指定一種網頁模式；walkthrough 只在基礎專案提供。
+        if (active.size() != 1 || env.matchesProfiles("walkthrough"))
+            throw new IllegalStateException("Choose only one workflow profile");
+        mode = active.getFirst();
+        if (!"127.0.0.1".equals(env.getProperty("server.address")))
+            throw new IllegalStateException(mode + " requires 127.0.0.1");
     }
 
     String name() { return mode; }
 
-    // 僅示範不使用 Cookie 驗證的 API。改用 Session/Cookie 時必須重設 CSRF 防護。
+    // 僅供 demo 與獨立的服務帳號驗證鏈使用。BFF 人員登入保留 Spring Security 的 CSRF 防護。
     static HttpSecurity stateless(HttpSecurity http) {
         return http.csrf(c -> c.disable())
                 .requestCache(c -> c.disable())

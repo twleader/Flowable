@@ -1,37 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 553" width="960" height="553" role="img"><title>圖 E-1　從授權碼到完成一項核保任務</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" width="1000" height="650" role="img" aria-labelledby="title desc">
+<title id="title">圖 E-1　人員登入與要保書送件</title>
+<desc id="desc">瀏覽器導向 Keycloak 登入，授權碼回到 BFF。BFF 交換、更新及保存權杖。後續瀏覽器以 Session Cookie 和 CSRF 防護值送件。</desc>
 <defs>
- <marker id="arrow" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6"><path d="M0 1L10 6L0 11Z" fill="#153956"/></marker>
- <marker id="open" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="14" refX="11" refY="7"><path d="M1 1L11 7L1 13" fill="none" stroke="#086b68" stroke-width="2"/></marker>
+  <marker id="navy" markerWidth="11" markerHeight="11" orient="auto" refX="10" refY="5.5" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5L0 11Z" fill="#163c56"/></marker>
+  <marker id="green" markerWidth="11" markerHeight="11" orient="auto" refX="10" refY="5.5" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5L0 11Z" fill="#08756b"/></marker>
 </defs>
-<rect width="100%" height="100%" fill="#fbfcfc"/>
-<g font-family="PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
-<rect x="19" y="20" width="202" height="52" rx="7" fill="#153956" stroke="#153956" stroke-width="2"/>
-<text x="120" y="53" font-size="19" fill="white" font-weight="600" text-anchor="middle">Vue 3 工作台</text>
-<path d="M120 73 V480" fill="none" stroke="#85a8b0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="none"/>
-<rect x="361" y="20" width="202" height="52" rx="7" fill="#153956" stroke="#153956" stroke-width="2"/>
-<text x="462" y="53" font-size="19" fill="white" font-weight="600" text-anchor="middle">Keycloak</text>
-<path d="M462 73 V480" fill="none" stroke="#85a8b0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="none"/>
-<rect x="726" y="20" width="202" height="52" rx="7" fill="#153956" stroke="#153956" stroke-width="2"/>
-<text x="827" y="53" font-size="19" fill="white" font-weight="600" text-anchor="middle">新契約 API</text>
-<path d="M827 73 V480" fill="none" stroke="#85a8b0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="none"/>
-<path d="M120 121 H462" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="291" y="109" font-size="17" fill="#153956" font-weight="550" text-anchor="middle">① 要求登入，送出 code_challenge</text>
-<path d="M462 177 H120" fill="none" stroke="#086b68" stroke-width="2" stroke-dasharray="none" marker-end="url(#open)"/>
-<text x="291" y="165" font-size="17" fill="#086b68" font-weight="550" text-anchor="middle">② 驗證身分，經瀏覽器帶回授權碼</text>
-<path d="M120 233 H462" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="291" y="221" font-size="17" fill="#153956" font-weight="550" text-anchor="middle">③ 以授權碼與 code_verifier 換權杖</text>
-<path d="M462 289 H120" fill="none" stroke="#086b68" stroke-width="2" stroke-dasharray="none" marker-end="url(#open)"/>
-<text x="291" y="277" font-size="17" fill="#086b68" font-weight="550" text-anchor="middle">④ 取得 Access Token 等權杖</text>
-<rect x="545" y="111" width="338" height="140" rx="9" fill="#eef6f6" stroke="#c5d9d9" stroke-width="1"/>
-<text x="714" y="145" font-size="19" fill="#086b68" font-weight="650" text-anchor="middle">API 先驗證權杖</text>
-<text x="714" y="181" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">簽章、發行者、受眾與時效</text>
-<text x="714" y="212" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">用戶端、權杖類別與主體</text>
-<path d="M120 344 H827" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="473" y="332" font-size="17" fill="#153956" font-weight="550" text-anchor="middle">⑤ 送出 Bearer 權杖、流程與任務 ID、核保決定</text>
-<path d="M827 399 H462" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="644" y="387" font-size="17" fill="#153956" font-weight="550" text-anchor="middle">⑥ 需要時取得驗章公鑰（JWKS）</text>
-<path d="M827 464 H120" fill="none" stroke="#086b68" stroke-width="2" stroke-dasharray="none" marker-end="url(#open)"/>
-<text x="473" y="452" font-size="17" fill="#086b68" font-weight="550" text-anchor="middle">⑦ 檢查本案權限並執行，成功回應 204</text>
-<rect x="28" y="488" width="904" height="44" rx="6" fill="#fff4e9" stroke="#eedbc9" stroke-width="1"/>
-<text x="480" y="516" font-size="17" fill="#a44721" font-weight="550" text-anchor="middle">同一張要保書換主管覆核時，會以主管自己的權杖再做一次權限檢查。</text>
-</g></svg>
+<rect width="1000" height="650" fill="white"/>
+<g font-family="PingFang TC,Microsoft JhengHei,Noto Sans CJK TC,sans-serif" text-anchor="middle" font-size="20" fill="#163c56">
+  <rect x="12" y="10" width="220" height="56" rx="9" fill="#163c56"/>
+  <rect x="350" y="10" width="300" height="56" rx="9" fill="#086b68"/>
+  <rect x="768" y="10" width="220" height="56" rx="9" fill="#163c56"/>
+  <g fill="white" font-size="23" font-weight="600">
+    <text x="122" y="46">瀏覽器與 Vue 3</text>
+    <text x="500" y="46">Spring Boot BFF</text>
+    <text x="878" y="46">Keycloak</text>
+  </g>
+  <rect x="407" y="304" width="570" height="127" rx="13" fill="#e4f5f1"/>
+  <path d="M122 66V581 M500 66V581 M878 66V581" stroke="#9fb6c5" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+  <g stroke="#163c56" fill="none" stroke-width="2.2" marker-end="url(#navy)">
+    <path d="M122 116H498"/><path d="M500 161H124"/><path d="M122 207H876"/>
+    <path d="M878 255H124"/><path d="M122 300H498"/>
+    <path d="M500 467H124"/><path d="M122 518H498"/><path d="M500 569H124"/>
+  </g>
+  <text x="310" y="105">① 啟動登入</text>
+  <text x="310" y="151">② 導向授權端點</text>
+  <rect x="278" y="174" width="444" height="28" fill="white"/>
+  <text x="500" y="195">③ 傳送 PKCE 摘要，在 Keycloak 登入</text>
+  <rect x="247" y="220" width="506" height="28" fill="white"/>
+  <text x="500" y="243">④ 帶著授權碼與 state 導回 BFF</text>
+  <text x="266" y="289">⑤ 請求登入回呼網址</text>
+  <g fill="#086b68">
+    <text x="690" y="291" font-weight="650">以下兩步僅限後端</text>
+    <path d="M500 340H876 M878 387H502" stroke="#08756b" stroke-width="2.4" fill="none" marker-end="url(#green)"/>
+    <text x="690" y="330">⑥ 驗證用戶端，交付授權碼與驗證值</text>
+    <text x="690" y="376">⑦ 回傳權杖，存入後端 Session</text>
+    <text x="690" y="418" font-size="18">需要更新時也只在這兩端交換權杖</text>
+  </g>
+  <text x="310" y="456">⑧ 更新 Session Cookie，回首頁</text>
+  <text x="310" y="507">⑨ 帶 Cookie 與 CSRF 防護值送件</text>
+  <text x="310" y="558">⑩ 回傳 201 與流程實例 ID</text>
+  <rect x="12" y="590" width="976" height="50" rx="8" fill="#edf3f7"/>
+  <text x="500" y="622" font-size="20" font-weight="600">BFF 驗證權杖、角色及案件權限後，才由業務服務呼叫 Flowable。</text>
+</g>
+</svg>
