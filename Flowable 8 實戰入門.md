@@ -58,7 +58,7 @@ cd code-examples/nb-workflow-demo
 ./gradlew clean build
 ```
 
-第一個 Gradle 命令以虛構案件 `NB-800` 跑完雙軌會審、補件、主管覆核與模擬出單。第二個執行建置和 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。
+第一個 Gradle 命令以虛構案件 `NB-800` 跑完雙軌會審、補件、主管覆核與模擬出單。第二個命令會建置專案並執行 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。
 
 ## 選一種身分來源，走同一個新契約流程
 
@@ -82,7 +82,7 @@ cd code-examples/nb-workflow-demo
 
 第 1 至 8 章的主流程以 Java 分流、BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 `./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'` 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起每個服務使用獨立 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。
 
-[範例專案](code-examples/nb-workflow-demo/) · [校訂與驗證紀錄](校訂與驗證紀錄.md)
+[範例專案](code-examples/nb-workflow-demo/) · [測試範圍與重現方法](#checks)
 
 ---
 
@@ -900,7 +900,7 @@ e.setVariable("policyNo", policy);
 
 先讀 [IssueTest.lostReplyUsesSamePolicy](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/IssueTest.java)。`loseReplyOnce` 是故障注入。核心先把號碼保存在記憶體，再丟出 `reply lost after issue`。測試確認本地 `policy_no` 仍空白、原核保任務已完成、核心已有號碼。把引擎時鐘推進一分鐘，執行重試後，本地和核心都要等於**第一次產生的號碼**。
 
-接著看 `deadLetterAndControlledReplay`。在此版引擎、這個 `R3/PT1M` 設定與這種一般例外下，實測軌跡如下。這是測試控制的到期時間，不代表實際背景輪詢保證準時。
+接著看 `deadLetterAndControlledReplay`。使用 Flowable 8.0.0、`R3/PT1M` 設定與一般例外時，工作依下表重試。這是測試控制的到期時間，不代表實際背景輪詢保證準時。
 
 | 第幾次執行失敗 | 下一筆工作 | 剩餘次數 |
 |---|---|---|
@@ -1228,7 +1228,7 @@ keycloak cases 403
 ./gradlew -q bootRun --args='--spring.profiles.active=walkthrough'
 ```
 
-下面是 [Walkthrough.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/Walkthrough.java) 在本書版本的執行結果。待辦依節點鍵排序，方便前後比較。第一行的順序不代表財務必須先於醫務。
+下面是 [Walkthrough.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/Walkthrough.java) 的執行結果。待辦依節點鍵排序，方便前後比較。第一行的順序不代表財務必須先於醫務。
 
 ```text
 進件 | 待辦=[financial, medical] | 計時=0 | 可執行=0
@@ -1493,7 +1493,7 @@ public void recordDecision(String taskId) throws IOException {
 
 保單服務花了 200 毫秒建立保單，回覆卻卡了三秒。流程服務只等兩秒就放棄。這時候，你會讓系統重試嗎？
 
-如果下一次呼叫一定建立新保單，重試有風險。若保單服務認得這是上一次操作，還能交回原來的保單號碼，復原就有了著力點。這章我們把這兩秒攤開來看。
+如果下一次呼叫一定建立新保單，重試有風險。若保單服務認得這是上一次操作，還能交回原來的保單號碼，復原就有了著力點。本章會把這兩秒拆開來看。
 
 ## 10.1 先決定誰有權回答哪個問題
 
@@ -3699,3 +3699,27 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 5. 至少測試正常、重複、延遲、亂序、服務重啟、同 ID 不同內容與跨區越權。每項都先寫出預期等待點、資料表狀態與允許的下一個動作。
 
 這是設計練習。隨書的單次出單模型只有一輪，不能直接拿第 12 章固定的 `:1` 去處理多輪再保。請把第 7 章的照會關聯、第 9 章的本地交易和第 13 章的可靠傳遞放在一起思考。
+
+---
+
+<a id="checks"></a>
+
+# 測試範圍與重現方法
+
+本書範例使用 JDK 25、Gradle 9.3.1、Spring Boot 4.1.3 與 Flowable 8.0.0。Kafka、Keycloak 與前端版本分別為 4.2.2、26.8.2、Vue 3.5.47 和 Node.js 22.21.0。所有案件、人員、保額、期限、核保規則及保單號碼均為教學資料。
+
+## 重現範例
+
+請依各章指示選擇專案和身分模式。以下命令從 `code-examples` 下的對應專案根目錄執行。
+
+| 專案 | 命令 | 涵蓋內容 |
+|---|---|---|
+| `nb-workflow-demo` | `./gradlew clean build` | 94 個 JUnit 案例，涵蓋 BPMN、DMN、CMMN、權限、交易、時間、訊息收件及出單 |
+| `nb-microservices-rest` | `./gradlew clean bootJar`，再執行 `python3 lab.py verify` | 五個端對端情境，涵蓋正常出單、逾時重試、冪等、明確拒絕及權限 |
+| `nb-microservices-kafka` | `./gradlew clean bootJar`，再執行 `python3 lab.py verify` | 十二個故障情境，涵蓋待送、重複、延遲、交易回滾、DLT、重啟及補償 |
+
+第 8 章與第 15 章另提供瀏覽器劇本，可用 `demo` 或 Keycloak 登入模式演練七個人員帳號、職務分離、跨區限制、決策紀錄與模擬出單。Keycloak 登入和文件平台服務帳號的操作方式見[附錄 E](#appendix-e)。Kafka 環境需求與啟動方式見[附錄 F](#appendix-f)。
+
+## 驗證邊界
+
+範例以 H2、本機單節點 Kafka、教學用 Keycloak Realm、模擬文件平台和模擬保單核心執行。測試可重現書中列出的流程與故障，不代表已驗證公司的正式資料庫、身分平台、Kafka 叢集、保單核心、負載、災難復原、核保規則或法規遵循。投入實際環境前，須以公司的資料、授權、容量和復原要求另行驗收。
