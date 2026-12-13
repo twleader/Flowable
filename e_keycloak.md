@@ -2,7 +2,7 @@
 
 Ben 是核保員，也兼任主管。他以核保員身分核准一件兩千萬元的要保書。下一站正好要找主管。Keycloak 回答「Ben 有主管角色」，Flowable 也確實建立了主管任務。為什麼工作台要拒絕他？
 
-因為公司問的其實是「**Ben 有沒有資格覆核這一件？**」登入系統知道他是誰，流程引擎知道目前等哪一站，業務系統才有這件要保書的簽核紀錄。本附錄用同一套程式把三份資訊接起來，最後親手送出一個應該被拒絕的要求。
+因為公司問的其實是「**Ben 有沒有資格覆核這一件？**」登入系統知道他是誰，流程引擎知道目前等哪一站，業務系統才有這件要保書的簽核紀錄。本附錄用同一套程式把三份資訊接起來，最後透過測試送出一個應該被拒絕的請求。
 
 - 想先操作，讀 E.1、E.4 至 E.6，再走[第 8 章](8.md)的多人演練。
 - 想理解程式，先看 E.2、E.3 和 E.7 至 E.12。開著 [CaseDesk.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CaseDesk.java) 對照每一項判斷。
@@ -54,9 +54,9 @@ Amy 第一次打開工作台，伺服器還不知道她是誰。她在 Keycloak 
 | 名稱 | 放在哪裡 | 能做什麼 |
 |---|---|---|
 | 授權碼（code） | 短暫經由瀏覽器回到後端回呼網址 | BFF 搭配用戶端機密與 PKCE 驗證值交換權杖，不能拿來核保 |
-| ID token | 後端 OIDC 登入資料 | BFF 確認登入者的 `sub`，不當作 API 存取憑證 |
-| Access token | 後端 Session | 供後端驗證 `nb-api` 受眾及業務角色 |
-| Refresh token | 後端 Session | 由 BFF 送往 Keycloak 更新權杖 |
+| 身分權杖（ID token） | 後端 OIDC 登入資料 | BFF 確認登入者的 `sub`，不當作 API 存取憑證 |
+| 存取權杖（Access token） | 後端 Session | 供後端驗證 `nb-api` 受眾及業務角色 |
+| 更新權杖（Refresh token） | 後端 Session | 由 BFF 送往 Keycloak 更新權杖 |
 | `NBSESSION` | 瀏覽器的 HttpOnly Cookie | 隨要求送回 Spring Boot，對應伺服器上的工作階段 |
 | CSRF 防護值 | Vue 記憶體 | 搭配同一個 Session 的寫入要求，單獨使用沒有登入權限 |
 
@@ -72,9 +72,9 @@ OAuth 2.0 允許多種存取權杖格式。本例使用簽章 JWT。簽章能驗
 2. **啟動登入**　Spring Security 建立這次授權要求，保留 `state`、`nonce` 的驗證資料及 PKCE 的 `code_verifier`，經瀏覽器把 `code_challenge` 送往 Keycloak。Amy 的密碼只填在 Keycloak 的登入頁。
 3. **接收回呼**　Keycloak 請瀏覽器把短效授權碼送回 `/login/oauth2/code/keycloak`。這個網址由 Spring Security 處理。`state` 將回呼與本次要求配對。BFF 使用機密用戶端身分、授權碼和 `code_verifier` 呼叫權杖端點。Keycloak 依 S256 核對先前收到的摘要。
 4. **建立登入狀態**　後端驗證 ID token 的簽章、發行者、受眾和 `nonce` 等資訊，更新 Session ID，把登入身分和授權資料留在伺服器。瀏覽器回到乾淨的首頁，Vue 取得 CSRF 防護值，再以 `GET /api/me` 讀取顯示所需欄位。
-5. **送出要保書**　Amy 按下「啟動流程」。瀏覽器帶上 Session Cookie，Vue 加入 `X-CSRF-TOKEN`。後端取出並驗證這次登入的 access token，核對 `submit` 與業務條件，才建立流程並回傳 `201` 和流程實例 ID。
+5. **送出要保書**　Amy 按下「啟動流程」。瀏覽器帶上 Session Cookie，Vue 加入 `X-CSRF-TOKEN`。後端取出並驗證這次登入的存取權杖，核對 `submit` 與業務條件，才建立流程並回傳 `201` 和流程實例 ID。
 
-`state`、`nonce`、PKCE 和業務 API 的 CSRF 防護各有工作。前三項保護登入與換碼過程。Amy 登入後，瀏覽器仍可能自動帶上 Cookie，後續寫入要求另須驗證 CSRF 防護值。可對照 [OAuth 2.0 安全最佳實務](https://www.rfc-editor.org/rfc/rfc9700.html) 和 [Spring Security 用戶端設定](https://docs.spring.io/spring-security/reference/servlet/oauth2/client/core.html)。
+`state` 用來比對授權請求與回呼。`nonce` 將 ID token 與這次登入關聯起來，降低重播風險。PKCE（Proof Key for Code Exchange）則要求換碼的一方提出與原始 `code_challenge` 相符的 `code_verifier`。Amy 登入後，瀏覽器仍可能自動帶上 Cookie，後續寫入要求另須驗證 CSRF 防護值。可對照 [OAuth 2.0 安全最佳實務](https://www.rfc-editor.org/rfc/rfc9700.html) 和 [Spring Security 用戶端設定](https://docs.spring.io/spring-security/reference/servlet/oauth2/client/core.html)。
 
 ## E.4 建置工作台與啟動本機 Keycloak
 
@@ -87,11 +87,11 @@ npm --version
 (cd ui && npm ci && npm run build)
 ```
 
-Vue 3.5.47 的建置結果放在 `ui/dist`。Gradle 會在 `processResources` 把檔案放進應用程式。使用同一個網址供應畫面和 API，不必另開 Vite 開發伺服器。若從舊版升級，請重建前端和 JAR，使用新版 Realm。舊版 8180 的公開用戶端與新版的機密用戶端設定不同。
+Vue 3.5.47 的建置結果放在 `ui/dist`。Gradle 會在 `processResources` 把檔案放進應用程式。畫面和 API 由同一個來源提供，不必另開 Vite 開發伺服器。若從舊版升級，請重建前端和 JAR，使用新版 Realm。舊版 8180 的公開用戶端與新版的機密用戶端設定不同。
 
 ### 方式 A　用 Docker Compose 啟動
 
-先啟動 Docker，再執行 [start-keycloak.sh](code-examples/nb-workflow-demo/scripts/start-keycloak.sh)。第一次會下載映像檔，指令會等待 Realm 的探索端點就緒。
+先啟動 Docker，再執行 [start-keycloak.sh](code-examples/nb-workflow-demo/scripts/start-keycloak.sh)。本機若沒有映像檔，Compose 會先下載。腳本會等到 Realm 的探索端點就緒才返回。
 
 ```bash
 ./scripts/start-keycloak.sh
@@ -100,7 +100,7 @@ docker compose ps
 
 [compose.yml](code-examples/nb-workflow-demo/compose.yml) 將容器內的 8080 對應到 `127.0.0.1:8280`。使用 `quay.io/keycloak/keycloak:26.8.2`，容器有自己的 Java 執行環境。Spring Boot、Flowable 與 Gradle 用主機的 JDK 25。
 
-**第一次啟動發生了什麼？**　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 `.config/nb-book-bff/`。目錄權限為 700，檔案為 600。`bff.properties` 保存 `NB_BFF_SECRET`，`docs.properties` 保存 `DOCS_SECRET`。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。ZIP 只附變數名稱與啟動腳本。不要把機密放進 `VITE_` 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 `docker compose config --quiet`，避免輸出展開後的值。
+**第一次啟動發生了什麼？**　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 `.config/nb-book-bff/`。目錄權限為 700，檔案為 600。`bff.properties` 保存 `NB_BFF_SECRET`，`docs.properties` 保存 `DOCS_SECRET`。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。這兩組機密不隨 ZIP 散布。不要把機密放進 `VITE_` 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 `docker compose config --quiet`，避免輸出展開後的值。
 
 **隔天怎麼繼續？**　執行 `docker compose stop keycloak` 暫停，回來後重跑啟動腳本即可。三套專案共用 `nb-book-bff`，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有掛載持久化磁碟區（volume），`docker compose down` 會移除這個容器與裡面的練習資料。詳見 [Keycloak 匯入規則](https://www.keycloak.org/server/importExport)。
 
@@ -125,26 +125,26 @@ curl -fsS http://localhost:8280/realms/nb/.well-known/openid-configuration
 
 ## E.5 讀懂匯入檔，才能與公司的設定對接
 
-打開 [nb-realm.json](code-examples/nb-workflow-demo/realm/nb-realm.json)。Realm 可以想成有自己帳號、角色與登入設定的管理範圍。本書建一個 `nb`，裡面有三個 Client。使用匯入檔即可完成練習，無須額外建立管理員帳號。
+打開 [nb-realm.json](code-examples/nb-workflow-demo/realm/nb-realm.json)。Realm 可以想成有自己帳號、角色與登入設定的管理範圍。本書建一個 `nb`，另外設定三個教學用戶端（Client）。使用匯入檔即可完成練習，無須額外建立管理員帳號。
 
 | Client ID | 代表哪個程式 | 重要設定 |
 |---|---|---|
 | `nb-bff` | Spring Boot BFF | 機密用戶端、Standard Flow、PKCE S256。關閉 Implicit Flow 和 Direct Access Grants |
-| `nb-api` | Spring Boot 的受保護 API | 持有應用角色，作為 access token 的受眾，不需要互動式登入 |
+| `nb-api` | Spring Boot 的受保護 API | 持有應用角色，作為存取權杖的受眾，不需要互動式登入 |
 | `docs-service` | 第 7 章的文件平台 | 機密用戶端、啟用 Service Accounts、關閉互動登入，只有收件角色 |
 
-若要在獨立練習區手動設定，請先將 `nb-bff` 的 Client authentication 和 Standard flow 打開，要求 PKCE S256。將機密交給 BFF 的機密管理機制，並確認 `docs-service` 使用另一組機密。要重現 E.14 的逾期測試，將 `nb-bff` 的 Access Token Lifespan 設為 60 秒。已經匯入的讀者可直接在 JSON 對照粗體標示的欄位，其中 `roles.client` 指 `roles` 底下的 `client`。
+若要在獨立練習區手動設定，先建立表中的三個用戶端，再開啟 `nb-bff` 的 Client authentication 和 Standard flow，要求 PKCE S256。將機密交給 BFF 的機密管理機制，並確認 `docs-service` 使用另一組機密。要重現 E.14 的逾期測試，將 `nb-bff` 的 Access Token Lifespan 設為 60 秒。已經匯入的讀者可直接在 JSON 對照粗體標示的欄位，其中 `roles.client` 指 `roles` 底下的 `client`。
 
-1. **roles.client**　先建立 `nb-api` 及八個 Client Roles。人員角色有 `submit`、`ops`、`med`、`fin`、`uw`、`chief`、`audit`。服務角色只有 `receive`。
+1. **roles.client**　在 `nb-api` 建立八個用戶端角色（Client Roles）。人員角色有 `submit`、`ops`、`med`、`fin`、`uw`、`chief`、`audit`。服務角色只有 `receive`。
 2. **groups**　建立 `north`、`south`。使用者加入其中一區。教學模型規定每人只屬一區。角色在使用者的 Client Role Mapping 另行授予。
-3. **redirectUris 與 webOrigins**　登入回呼只登記 `http://127.0.0.1:8181/login/oauth2/code/keycloak`，登出後只回 `http://127.0.0.1:8181/`。Vue 不向 Keycloak 發出跨來源的換碼要求，`webOrigins` 留空。避免以全域萬用字元解決回呼錯誤。
-4. **protocolMappers**　替 `nb-bff` 和 `docs-service` 各加一個 Audience Mapper，將 `nb-api` 放入存取權杖受眾。工作台另加 Group Membership Mapper，保留完整路徑，將結果存入 `branches`。兩個 Mapper 都不需要把這些欄位加到 ID token。
+3. **redirectUris、post.logout.redirect.uris 與 webOrigins**　登入回呼只登記 `http://127.0.0.1:8181/login/oauth2/code/keycloak`，登出後只回 `http://127.0.0.1:8181/`。Vue 不向 Keycloak 發出跨來源的換碼要求，`webOrigins` 留空。避免以全域萬用字元解決回呼錯誤。
+4. **protocolMappers**　替 `nb-bff` 和 `docs-service` 各加一個 Audience Mapper，將 `nb-api` 放入存取權杖受眾。工作台另加 Group Membership Mapper，保留完整群組路徑，將結果存入 `branches`。這些業務欄位放在存取權杖即可，無須另外寫入 ID token。
 5. **defaultClientScopes**　工作台使用 `basic`、`roles` 和 `profile`。檢查 `sub`、`resource_access` 與顯示用帳號是否存在。本例關閉 `fullScopeAllowed`，在 `clientScopeMappings` 指定工作台最多可帶出七個人員角色，文件平台只可帶出 `receive`。這是用戶端的角色上限，還要與該使用者或服務帳號實際取得的角色取交集。例如 Amy 只得到 `submit`、`ops`，不會得到其餘五個角色。
 6. **serviceAccountClientId**　將文件平台的服務帳號連到 `docs-service`，只授予 `nb-api` 的 `receive`。若只建立角色，忘了指派給服務帳號，取得權杖仍可能在收件時得到 `403`。
 
 角色預設會依 Realm 或 Client 分別出現在不同聲明。確認自家公司是否使用自訂 Mapper。參考 [Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html) 的 Client Roles、Audience、Client Scopes 及 Service Accounts 說明。
 
-## E.6 建立一份可重播的授權名單
+## E.6 用八個帳號驗證分區與角色
 
 工作台的八個人員帳號共用本機練習密碼 `Local-NB-25!`。這些是假資料，匯入檔已公開密碼。第 8 章用其中七個人，Gina 留給換人複審的實驗。
 
@@ -214,13 +214,13 @@ var client = ClientRegistration.withRegistrationId("keycloak")
 
 [BffSession](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/BffSession.java) 把 [HttpSessionOAuth2AuthorizedClientRepository](https://docs.spring.io/spring-security/site/docs/current/api/org/springframework/security/oauth2/client/web/HttpSessionOAuth2AuthorizedClientRepository.html) 指定給登入流程。它按 Session 保存授權資料。Amy 用兩個獨立的瀏覽器設定檔登入，就會有兩份資料。伺服器不以帳號作為全域快取的唯一鍵。
 
-假設 Amy 在 09:00:00 登入。這個實驗將 `nb-bff` 的 access token 效期設為 60 秒，更新提前量設為 30 秒。09:00:10 查詢待辦時沿用原權杖。09:00:35 再查詢時，`RefreshTokenOAuth2AuthorizedClientProvider` 會嘗試向 Keycloak 更新。若一直沒有操作，就不會有背景更新。伺服器把閒置 Session 逾時設為 15 分鐘。
+假設 Amy 在 09:00:00 登入。這個實驗將 `nb-bff` 的存取權杖效期設為 60 秒，更新提前量設為 30 秒。09:00:10 查詢待辦時沿用原權杖。09:00:35 再查詢時，`RefreshTokenOAuth2AuthorizedClientProvider` 會嘗試向 Keycloak 更新。若一直沒有操作，就不會有背景更新。伺服器把閒置 Session 逾時設為 15 分鐘。
 
-在單一 JVM 內，同一個瀏覽器設定檔的兩個分頁共用 Session。BFF 會依序讀取、判斷及更新。先完成的要求保存新授權資料，後來的要求重新讀取，避免重複使用同一枚 refresh token。鎖的範圍只到權杖驗證完成，不包含核保交易。每次人員 API 要求都重新驗證 access token，確認 `sub` 與登入者相同，依這一次的角色建立暫時的安全上下文。操作結束即還原原本的登入身分。
+在單一 JVM 內，同一個瀏覽器設定檔的兩個分頁共用 Session。BFF 會依序讀取、判斷及更新。先完成的要求保存新授權資料，後來的要求重新讀取，避免重複使用同一枚更新權杖。`synchronized (session)` 的範圍包括重新讀取、更新、驗證與儲存授權資料，不包含後續的核保交易。進入這個篩選器的人員 API 請求都會重新驗證存取權杖，確認 `sub` 與登入者相同，依權杖中的角色建立本次請求專用的 `SecurityContext`。操作結束即還原原本的登入身分。
 
 若 Keycloak 拒絕更新，或驗證發行者、簽章或主體失敗，BFF 會結束該 Session 並回 `401`。Vue 不會自動重送進件或核決。登入後先查要保書和目前待辦，確認先前的寫入結果。權杖效期、Session 閒置時間與補件的七天期限分別由不同機制控管。
 
-## E.8 BFF 如何驗證一枚 access token？
+## E.8 BFF 如何驗證一枚存取權杖？
 
 以下是為解說而縮短的聲明範例。數值與識別碼都是虛構的，不能拿去呼叫 API。`typ` 在這裡指權杖內容的欄位，與 JOSE 標頭的 `typ` 分開看。
 
@@ -272,7 +272,7 @@ sub 44444444-1111-4222-8333-000000000002
 
 Spring Security 可依 Scope 建立權限，但本例的角色在巢狀聲明，須明確轉換。程式使用 `SimpleGrantedAuthority("submit")` 配 `hasAuthority("submit")` 的形式。若改採預設 `hasRole("submit")`，要把預期的 `ROLE_` 前綴也納入設計。API 不能因別的 Client 恰好有同名 `submit` 就放行。
 
-這裡假定單一 Realm 和 UUID 形式的 `sub`，所以移除連字號可無損地存入原本 `Actor` 的英數欄位。使用者名稱只用來顯示。分區的規則則是「必須恰好有一個可辨識的分區」。缺少、同時出現兩區，或出現未知區域，一律拒絕。企業若另有專案等非分區群組，應配置專屬群組路徑或 Mapper，不宜直接取陣列第一項。
+這裡假定單一 Realm 和 UUID 形式的 `sub`，所以移除連字號可無損地存入原本 `Actor` 的英數欄位。在 `keycloak` 模式下，`preferred_username` 只用來顯示。分區的規則則是「必須恰好有一個可辨識的分區」。缺少、同時出現兩區，或出現未知區域，一律拒絕。企業若另有專案等非分區群組，應配置專屬群組路徑或 Mapper，不宜直接取陣列第一項。
 
 **小實驗**　Dan 的權杖有 `uw`，呼叫 `GET /api/tasks` 可成功，結果卻不含北區案件。若有人只看 HTTP 狀態就把 `200` 當成所有案件皆可見，會漏掉這一層。測試須一併核對清單內容，並直接嘗試提交北區任務。
 
@@ -280,7 +280,7 @@ Spring Security 可依 Scope 建立權限，但本例的角色在巢狀聲明，
 
 假設開放 `POST /processes/{key}/start`，由瀏覽器傳入流程鍵和變數。即使限制只有受理人員能呼叫，仍得逐一回答，他能啟動哪些鍵？能否傳入 `chiefResult=APPROVED`？能否自行指定 `route=STP`？
 
-本書把這層選擇留在伺服器。`POST /api/cases` 只接受以下形狀的本文。
+本書把這層選擇留在伺服器。`POST /api/cases` 只接受要保書編號、保額和告知旗標三個欄位。以下是一份有效的請求本文。
 
 ```json
 {"no":"NB-E02","amount":12000000,"disclosureFlag":true}
@@ -298,7 +298,7 @@ db.update("insert into nb_scope(process_id,branch,amount,started_by) values(?,?,
 return id;
 ```
 
-先確認是人員與受理角色，再呼叫固定的 `nbMasterProcess`。`nb_case` 記錄編號與分流，`nb_scope` 另存進件當時的金額、分區和操作者。外層 `@Transactional` 使兩份資料與嵌入式 Flowable 一起提交。權限檢查失敗時根本不會啟動流程。若寫入範圍資料時才失敗，整筆本地交易也要回滾。
+先確認操作者是具備受理角色的人員，再呼叫固定的 `nbMasterProcess`。`nb_case` 記錄編號與分流，`nb_scope` 另存進件當時的金額、分區和操作者。外層 `@Transactional` 使兩份資料與嵌入式 Flowable 一起提交。權限檢查失敗時根本不會啟動流程。若寫入範圍資料時才失敗，整筆本地交易也要回滾。
 
 本例只有一種能由人員公開啟動的流程。若公司另有契約變更、理賠或撤件，建議逐一設計命令、角色和資料驗證，每個命令在後端明確對應允許的流程鍵。`simpleNbUnderwriting` 等測試流程並未獲得公開啟動端點。使用者也沒有任意變更流程變數的介面。
 
@@ -321,7 +321,7 @@ Ben 的角色同時符合這兩行。若只依 `taskCandidateGroupIn` 查詢，�
 | 執行核決 | 核對群組、節點、額度與本案所有核保紀錄 | 阻擋修改要求、跨區及自行覆核 |
 | 認領並完成 | `claim`、時間檢查、寫入 `nb_decision`、`complete` | 任一失敗都應回滾，避免留下半筆決定 |
 
-工作台在 `GET /api/tasks` 回傳每列的 `id`、`taskId`、`step` 和 `choices`。例如一千兩百萬元的普通人工件，Ben 得到 `ESCALATE`、`NEED_DOCS`、`REJECTED`。他若自行傳入 `APPROVED`，額度檢查回 `403`。若選擇送主管，新的主管待辦也不能由 Ben 完成。
+工作台在 `GET /api/tasks` 回傳每列的 `id`、`taskId`、`step` 和 `choices`。例如一千兩百萬元的一般人工件，Ben 得到 `ESCALATE`、`NEED_DOCS`、`REJECTED`。他若自行傳入 `APPROVED`，額度檢查回 `403`。若選擇送主管，新的主管待辦也不能由 Ben 完成。
 
 檢查職務分離時使用[業務服務](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NewBusinessWorkflow.java)內的查詢。條件中沒有「最後一次」。
 
@@ -330,7 +330,7 @@ select count(*) from nb_decision
 where process_id=? and step='review' and actor=?
 ```
 
-第一次核保由 Ben 要求補件，第二次由 Gina 同意。主管候選人仍然不能包含 Ben，因為他參加了第一輪。看到零筆核保紀錄只能說「沒查到此人簽過」，尚須核對歷史是否完整。正式資料遷移時若舊紀錄缺漏，應先隔離案件再核對，避免讓資料缺口產生授權。
+以兩千萬元的雙軌件為例，第一次核保由 Ben 要求補件，第二次由 Gina 核准。Ben 仍屬於 `chief` 候選群組，但工作台會排除這份待辦。即使他直接提交覆核決定，後端也會因他參與過第一輪核保而拒絕。看到零筆核保紀錄只能說「沒查到此人簽過」，尚須核對歷史是否完整。正式資料遷移時若舊紀錄缺漏，應先隔離案件再核對，避免讓資料缺口產生授權。
 
 **關於預先認領**　本書採短交易，不提供把工作鎖在某人名下一整天的 API。若公司需要先認領，應另訂認領、退回、轉派和提交規則。提交時要核對現在的負責人與目前有效的權限。主管轉派也要記錄原負責人、目標人員、執行者及原因。工作清單的逐案查詢適合小型教材，正式大量待辦須改成具分區條件、分頁與適當索引的查詢，寫入時仍要重查。
 
@@ -360,7 +360,7 @@ const response = await fetch('/api/' + path, {
 | 端點 | 允許的操作 | 正常回應 |
 |---|---|---|
 | `GET /mode` | 讀取本機目前的工作台模式，不含使用者資料 | `200` |
-| `GET /api/csrf` | 已登入的人員取得本次寫入所需的防護值 | `200` |
+| `GET /api/csrf` | 僅 `keycloak` 模式，由已登入的人員取得 CSRF 防護值 | `200` |
 | `GET /api/me` | 取得自己的教學帳號、區域及權限 | `200` |
 | `POST /api/cases` | 受理人員進件 | `201` 與流程實例 ID |
 | `GET /api/cases` | 受理人員查同區、自己送出的案件 | `200` 與清單 |
@@ -384,7 +384,7 @@ Amy 離職後，保戶上傳的文件仍須送達。若平台共用 Amy 的帳�
 [第 7 章](7.md)的 [receipt.mjs](code-examples/nb-workflow-demo/scripts/receipt.mjs) 模擬獨立後端程式，使用 `docs-service` 自己的憑證。打開程式，沿著要求讀一次。
 
 1. 文件平台向 `/realms/nb/protocol/openid-connect/token` 送出 `grant_type=client_credentials`，以 HTTP Basic 提供本機教學用戶端的識別與密鑰。Basic 的編碼不提供加密，正式服務須走 HTTPS。
-2. Keycloak 根據服務帳號授權核發 access token。它的 `azp` 是 `docs-service`，受眾包含 `nb-api`，角色為 `receive`。
+2. Keycloak 根據服務帳號授權核發存取權杖。它的 `azp` 是 `docs-service`，受眾包含 `nb-api`，角色為 `receive`。
 3. `KeycloakSecurity.convert` 把服務帳號可使用的能力限在 `receive`。即使權杖又帶了 `submit` 也不會轉成進件權。反過來，人員用戶端拿到 `receive` 也不會變成文件平台。
 4. `DeskApi.receive` 再檢查機器身分與角色，驗證事件編號、照會參照，再交給 `ReceiptLab` 存入 inbox。這一步沒有任何人工核保決定。
 
@@ -406,10 +406,10 @@ Amy 離職後，保戶上傳的文件仍須送達。若平台共用 Amy 的帳�
 
 | 案例 | 預期看到的證據 |
 |---|---|
-| 進件授權、冒填身分、重複編號 | 被拒絕後案件數仍為零，合法重送只有一個實例 |
+| 進件授權、冒填身分、重複編號 | 被拒絕時未建案。合法送件回 `201`，再送相同編號回 `409`，仍只有一個實例 |
 | 候選群組、跨區、過期任務 | 未授權者查不到也不能送出，原任務仍未被認領 |
-| 一千萬元與多一元 | 前者能直接進出單，後者要另一位主管，覆核前工作數為零 |
-| 雙軌、換人複審、查核與出單 | 首輪核保員不能覆核，六筆決定，只有一筆模擬保單 |
+| 一千萬元與多一元 | 前者核准後直接排入出單工作，後者要另一位主管，覆核前工作數為零 |
+| 雙軌、換人複審、查核與出單 | 首輪核保員不能覆核。稽核頁列出六筆決定，該流程在 `nb_case` 有一筆已填入保單號碼的紀錄 |
 | 文件服務的權限邊界 | 重複通知只存一列，換照會參照被拒，不能啟動新契約 |
 | 先通知再建立訂閱 | 重送只喚醒一次，`verify` 的任務 ID 不變 |
 
@@ -429,17 +429,17 @@ npm run test:e2e
 
 [desk.spec.js](code-examples/nb-workflow-demo/ui/tests/desk.spec.js) 開啟七個獨立的瀏覽器環境，用實際帳號登入。核對輸出的 `執行模式 keycloak`，以及最後的 `1 passed`。測試直接以登入身分向 API 重送畫面沒有提供的操作。如果只靠隱藏按鈕，這裡就會失敗。測試也檢查稽核頁的決定筆數、不同操作者、模擬保單與登出。可換成 `demo` 再執行一次比較兩條路。
 
-**驗證後端更新**　在 `ui` 目錄執行 `CHECK_RENEWAL=1 PW_CHANNEL=chrome npm run test:e2e`。腳本在 Amy 登入後等 63 秒，再以原 Session 直接要求 `GET /api/me`，禁止自動跟隨重新導向。預期仍是 `200` 與 `amy`。若啟動 Spring Boot 時另加 `--logging.level.nb.bff=INFO`，可在後端看到 `BFF_REFRESH_OK`。這個記號只在成功保存更新結果後寫出，不含憑證。
+**驗證後端更新**　在 `ui` 目錄執行 `CHECK_RENEWAL=1 PW_CHANNEL=chrome npm run test:e2e`。腳本在 Amy 登入後等 63 秒，再以原 Session 直接要求 `GET /api/me`，禁止自動跟隨重新導向。預期仍是 `200` 與 `amy`。若以 `./gradlew bootRun --args='--spring.profiles.active=keycloak --logging.level.nb.bff=INFO'` 啟動後端，可在後端看到 `BFF_REFRESH_OK`。這個記號只在成功保存更新結果後寫出，不含憑證。
 
 **自己驗收一次**　開啟瀏覽器開發工具，網路面板保留跨頁紀錄，只檢查名稱，不複製登入資料。登入時看得到 `code` 與 `state` 的回呼，應看不到由瀏覽器呼叫 Keycloak 的 `/token`。送件時會帶 Cookie 和 `X-CSRF-TOKEN`，沒有 `Authorization: Bearer`。檢查 `/api/me` 和 `/api/csrf`，前者只有工作台所需的身分資訊，後者只有防護值。不要匯出含憑證的 HAR 檔。
 
-`desk.spec.js` 也檢查工作台回應、網址、瀏覽器儲存區、Cookie 屬性、缺少或錯誤的 CSRF 值、未授權登出，以及重用登出前 Cookie 得到 `401`。這些檢查涵蓋本劇本走過的路徑，還要搭配程式碼審查。
+`desk.spec.js` 也查驗工作台回應、網址、瀏覽器儲存區、Cookie 屬性、CSRF 值缺漏或錯誤、未授權登出，以及重用登出前 Cookie 是否得到 `401`。劇本以外的路徑仍須審查。
 
 **加做一次換人複審**　另建一件兩千萬元的案件，依第 8.5 節做到 Amy 確認收訖。第二輪改由 Gina 核准，再換 Ben 查看主管待辦。Ben 只參與第一輪，依然不能覆核。換 Cara 完成後，請 Helen 核對兩次核保和一次主管覆核的操作者，應看到三個不同的識別碼。這項額外演練可檢查系統是否只比對最後一位核保員。
 
 ### 第三層　服務帳號與設定隔離
 
-從專案根目錄執行 `node scripts/receipt.mjs`。再用 E.7 節的反例確認模擬帳號不能混入 Keycloak。最後停止工作台，執行 `./gradlew clean build`，應有 94 項 JUnit 通過。瀏覽器及服務帳號腳本另外驗收，不計入這個數量。
+從專案根目錄執行 `node scripts/receipt.mjs`。再用 E.7 節的 curl 指令確認只有模擬帳號標頭時，Keycloak 模式仍回 `401`。最後停止工作台，執行 `./gradlew clean build`，應有 94 項 JUnit 通過。瀏覽器及服務帳號腳本另外驗收，不計入這個數量。
 
 ### 按症狀查，不要先放寬權限
 

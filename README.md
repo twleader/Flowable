@@ -2,9 +2,9 @@
 
 **從壽險新契約流程設計到微服務與事件驅動架構**
 
-核保人員按下「核准」，案件就算完成了嗎？從還要等主管的高保額件，到核心已出單卻沒收到回覆的異常件，這本書帶你用流程圖、Java 程式和測試結果逐步回答。
+核保人員按下「核准」，案件就算完成了嗎？高保額案件可能還要等主管覆核。即使主管已同意，保單核心也可能已經出單，工作台卻還沒收到回覆。本書帶你沿著流程圖讀 Java 程式，用測試結果判斷案件究竟走到了哪一步。
 
-全書用 Flowable 8.0.0、Spring Boot 4.1.3、JDK 25、Gradle 9.3.1 與 Vue 3.5.47。第 1～4 章學基礎，第 5～8 章做工作台，第 9～10 章練企業交易。**讀完第 10 章即可完成基本訓練。** 第 11～15 章是 Kafka 進階選讀。
+本書範例採用 Flowable 8.0.0、Spring Boot 4.1.3、JDK 25、Gradle 9.3.1 與 Vue 3.5.47。第 1～4 章學基礎，第 5～8 章用工作台追蹤案件，第 9～10 章探討本地交易與跨服務呼叫。**讀完第 10 章即可完成基本訓練。** 第 11～15 章是 Kafka 進階選讀。
 
 ## 閱讀路線
 
@@ -24,7 +24,7 @@
 | [第 12 章　Flowable 與 Kafka 整合實戰](12.md) | 如何讓正確的等待點收到出單回覆？ |
 | [第 13 章　可靠訊息傳遞與資料一致性](13.md) | 當機前一刻已發送，為什麼重啟後還要再送一次？ |
 | [第 14 章　Saga 與分散式交易](14.md) | 哪些結果足以釋回已保留的額度？ |
-| [第 15 章　微服務架構下的壽險新契約完整實作](15.md) | 從七人會審到十二種故障與驗收情境，怎麼查證？ |
+| [第 15 章　微服務架構下的壽險新契約完整實作](15.md) | 從七人操作劇本到十二個驗收情境，怎麼查證？ |
 | [附錄 A　JDK 25、Gradle 與 Spring Boot 4.1.x 實作手冊](a_gradle_spring_boot_4_1_x.md) | 如何重現各章結果？ |
 | [附錄 B　BPMN 2.0 讀圖與建模實務](b_bpmn.md) | 圖上的圈、線、菱形與 XML 如何對照？ |
 | [附錄 C　DMN 決策建模與核保分流](c_dmn.md) | 如何把核保分流寫成決策表，找出規則重疊與漏判？ |
@@ -44,7 +44,7 @@
 | 第三篇　企業實務 | 9　沿用基礎專案，10　[REST 專案](code-examples/nb-microservices-rest/) | 先讓 SQL 失敗，再讓 HTTP 逾時 |
 | 第四篇　進階選讀 | 11～15　[Kafka 專案](code-examples/nb-microservices-kafka/) | 先送一筆訊息，再跑完整故障測試 |
 
-第 1～9 章的命令列與 JUnit 不需要外部伺服器。第 10 章開始用 Python 3.10 以上啟動多個 Java 程序。第 11 章才需要 Docker 執行 Kafka。三套工作台都可在本機模擬人員，也可選擇 Keycloak 26.8.2 實際登入。後者由 Spring Boot BFF 向 Keycloak 換取與更新權杖。Vue 只以同源 Session 操作，寫入時加上 CSRF 防護值。
+第 1～9 章的命令列與 JUnit 不需要外部伺服器。第 10 章開始用 Python 3.10 以上啟動多個 Java 程序。從第 11 章起，Kafka 實驗另需 Docker 與 Compose。三套工作台都可在本機模擬人員，也可選擇 Keycloak 26.8.2 實際登入。後者由 Spring Boot BFF 向 Keycloak 換取與更新權杖。瀏覽器會隨同源請求帶上工作階段（Session）Cookie。Vue 送出異動時，還會附上防止跨站請求偽造（CSRF）的驗證值。
 
 ## 先看一次執行結果
 
@@ -60,7 +60,7 @@ cd code-examples/nb-workflow-demo
 
 ## 選一種身分來源，走同一個新契約流程
 
-從 `nb-workflow-demo` 根目錄操作。只用第 2 章的 curl 可略過前端建置。要開啟 Vue 工作台，先安裝 Node.js 22.21.0，再執行下列指令。
+從 `nb-workflow-demo` 根目錄操作。只執行第 2 章的 curl 範例時，可略過前端建置。要開啟 Vue 工作台，先安裝 Node.js 22.21.0，再執行下列指令。
 
 ```bash
 (cd ui && npm ci && npm run build)
@@ -74,10 +74,10 @@ cd code-examples/nb-workflow-demo
 ./gradlew bootRun --args='--spring.profiles.active=keycloak'
 ```
 
-網址相同。使用 `amy` 與本機練習密碼 `Local-NB-25!` 登入。兩個模式共用流程和授權檢查，不能同時啟動。本段基礎專案重啟後端會重建 H2，請勿輸入真實資料。第 7 章另附 `node scripts/receipt.mjs`，可以從同一個專案測試文件平台身分。
+網址相同。使用 `amy` 與本機練習密碼 `Local-NB-25!` 登入。兩個模式共用流程和授權檢查，不能同時啟動。基礎專案的後端每次重新啟動都會重建 H2 記憶體資料庫，請勿輸入真實資料。第 7 章另附 `node scripts/receipt.mjs`，可以從同一個專案測試文件平台身分。
 
 ## 本書的範圍
 
-第 1 至 8 章的主流程以 Java 分流、BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 `./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'` 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起每個服務使用獨立 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。
+主流程以 Java 分流，由 BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 `./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'` 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起，各服務使用獨立的 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。
 
 [範例專案](code-examples/nb-workflow-demo/) · [測試範圍與重現方法](測試範圍與重現方法.md)

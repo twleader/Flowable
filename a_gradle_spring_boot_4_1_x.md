@@ -12,7 +12,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 java -version
 ```
 
-從書稿目錄進入專案，接著使用附在專案裡的 Wrapper。首次執行需能下載 Gradle、外掛與 Maven Central 依賴。Windows PowerShell 使用 `.\gradlew.bat` 取代 `./gradlew`。
+從書稿目錄進入專案，接著使用附在專案裡的 Wrapper。首次執行時，Wrapper 會下載指定版本的 Gradle，接著由 Gradle 下載外掛與 Maven Central 的相依套件。Windows PowerShell 使用 `.\gradlew.bat` 取代 `./gradlew`。
 
 ```bash
 cd code-examples/nb-workflow-demo
@@ -72,7 +72,7 @@ tasks.test {
 tasks.processResources { from("ui/dist") { into("static") } }
 ```
 
-`platform` 匯入 Boot 的依賴版本管理。這個專案用真實流程引擎和自行撰寫的核心替身，不需 Mockito，因此從測試依賴排除。這也避免在 JDK 25 下為本例載入不需要的 Java Agent。`tasks.test` 固定時區並停用 JUnit 平行執行，以免同一引擎中的測試互相更動時鐘。
+`platform` 匯入 Spring Boot 的相依套件版本清單（BOM）。這個專案用真實流程引擎和自行撰寫的核心替身，不需 Mockito，因此在測試相依套件中排除它。這也避免在 JDK 25 下為本例載入不需要的 Java Agent。`tasks.test` 固定時區並停用 JUnit 平行執行，以免同一引擎中的測試互相更動時鐘。
 
 要查 Gradle 解析出的實際版本，從專案目錄執行下列指令。
 
@@ -83,7 +83,9 @@ tasks.processResources { from("ui/dist") { into("static") } }
 ./gradlew test --tests '*VersionTest' --rerun-tasks
 ```
 
-判讀時分開看建置工具 JVM、Java toolchain、測試 JVM 和實際載入的引擎。只確認 `java -version` 無法證明其他三處一致。若想進一步確認編譯產物，可執行 `javap -verbose build/classes/java/main/com/example/insurance/nb/NbWorkflowApplication.class`。Java 25 產物的 `major version` 為 69，可對照 [Java 虛擬機器規格第 4 章](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html)。
+判讀時分開看建置工具 JVM、Java toolchain、測試 JVM 和實際載入的引擎。`java -version` 只顯示目前終端機找到的 Java 版本。用 `./gradlew --version` 看 Gradle 的 JVM，`./gradlew -q javaToolchains` 列出可用的 JDK，再以 `VersionTest` 確認測試 JVM 和實際載入的套件。
+
+若想進一步確認編譯產物，可執行 `javap -verbose build/classes/java/main/com/example/insurance/nb/NbWorkflowApplication.class`。以 Java 25 為目標版本編譯時，類別檔的 `major version` 為 69，可對照 [Java 虛擬機器規格第 4 章](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html)。
 
 ## A.3 執行方式與資料庫
 
@@ -121,7 +123,7 @@ server:
 
 | 執行方式 | 資料庫 | 誰執行工作 |
 |---|---|---|
-| `WorkflowLab` 衍生的整合測試、`QuickStartTest` | `nb` | 測試覆寫設定、關閉背景取件，主動快轉與執行 |
+| `WorkflowLab` 衍生的整合測試、`QuickStartTest` | `nb` | 兩者都關閉背景取件。`WorkflowLab` 另提供時鐘與工作控制方法，`QuickStartTest` 只處理人工任務 |
 | `ExecutorTest` | `nb_executor` | 啟用真正的背景執行器，等待非同步出單成功 |
 | `walkthrough` | `nb_walkthrough` | [專用設定](code-examples/nb-workflow-demo/src/main/resources/application-walkthrough.yml) 關閉背景取件，示範程式逐步列印再執行 |
 | `demo` | `nb_demo` | 本機工作台、模擬使用者、背景工作啟用 |
@@ -165,7 +167,7 @@ DMN、CMMN 兩個引擎使用 `testImplementation`，模型放在 `src/test/reso
 | [ReceiptTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/ReceiptTest.java) | 3 | 早到、晚到、重複與內容衝突 |
 | [WalkthroughTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/WalkthroughTest.java) | 1 | 雙軌件端到端，覆核後只執行一次出單活動 |
 | [GatewayTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/GatewayTest.java) | 13 | 三種閘道各四組輸入，另加錯用排他匯合的反例 |
-| [DmnRoutingTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/DmnRoutingTest.java) | 12 | 九筆路由與原因碼比對，另驗證缺值、零命中與重疊 |
+| [DmnRoutingTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/DmnRoutingTest.java) | 12 | 九組輸入各驗證路由與原因碼，另驗證缺值、零命中與重疊 |
 | [CmmnFinanceTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/CmmnFinanceTest.java) | 6 | 直接釐清、兩種調查順序、未知值、結案與撤回 |
 | [DemoApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/DemoApiTest.java) | 8 | 共用 HTTP 行為、無效模擬帳號與模式限制 |
 | [KeycloakApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/KeycloakApiTest.java) | 19 | 共用 HTTP 行為、換碼、JWT、Session 隔離、CSRF、更新失敗及禁止身分混用 |
@@ -184,6 +186,6 @@ DMN、CMMN 兩個引擎使用 `testImplementation`，模型放在 `src/test/reso
 | 測試偶爾抓不到工作 | 檢查背景執行器是否和手動取件競爭，以及是否查了其他測試的案件 |
 | 輸出含 `reply lost after issue` | 在 `IssueTest` 這是刻意模擬的失敗。還要看重試及號碼一致的斷言是否通過 |
 | 有歷史終點，卻沒有保單號碼 | 先分辨 `declined`、`expired`、`notIssued` 和 `issued`，並排除提醒分支的 `reminderEnd` |
-| 重啟之後原案件消失 | 本例採 H2 記憶體資料庫。持久化資料庫與真正跨重啟測試須另設環境 |
+| 重啟之後原案件消失 | 基礎專案使用 H2 記憶體資料庫。要觀察重啟後的案件，請用第 10 章或第 15 章的檔案資料庫，並沿用同一個身分模式與資料目錄 |
 
 [回到目錄](README.md) · [附錄 B　BPMN 2.0 讀圖與建模實務](b_bpmn.md) · [附錄 C　DMN](c_dmn.md) · [附錄 D　CMMN](d_cmmn.md) · [附錄 E　Keycloak 整合](e_keycloak.md)

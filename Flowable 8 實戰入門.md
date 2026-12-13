@@ -4,9 +4,9 @@
 
 **從壽險新契約流程設計到微服務與事件驅動架構**
 
-核保人員按下「核准」，案件就算完成了嗎？從還要等主管的高保額件，到核心已出單卻沒收到回覆的異常件，這本書帶你用流程圖、Java 程式和測試結果逐步回答。
+核保人員按下「核准」，案件就算完成了嗎？高保額案件可能還要等主管覆核。即使主管已同意，保單核心也可能已經出單，工作台卻還沒收到回覆。本書帶你沿著流程圖讀 Java 程式，用測試結果判斷案件究竟走到了哪一步。
 
-全書用 Flowable 8.0.0、Spring Boot 4.1.3、JDK 25、Gradle 9.3.1 與 Vue 3.5.47。第 1～4 章學基礎，第 5～8 章做工作台，第 9～10 章練企業交易。**讀完第 10 章即可完成基本訓練。** 第 11～15 章是 Kafka 進階選讀。
+本書範例採用 Flowable 8.0.0、Spring Boot 4.1.3、JDK 25、Gradle 9.3.1 與 Vue 3.5.47。第 1～4 章學基礎，第 5～8 章用工作台追蹤案件，第 9～10 章探討本地交易與跨服務呼叫。**讀完第 10 章即可完成基本訓練。** 第 11～15 章是 Kafka 進階選讀。
 
 ## 閱讀路線
 
@@ -26,7 +26,7 @@
 | [第 12 章　Flowable 與 Kafka 整合實戰](#chapter12) | 如何讓正確的等待點收到出單回覆？ |
 | [第 13 章　可靠訊息傳遞與資料一致性](#chapter13) | 當機前一刻已發送，為什麼重啟後還要再送一次？ |
 | [第 14 章　Saga 與分散式交易](#chapter14) | 哪些結果足以釋回已保留的額度？ |
-| [第 15 章　微服務架構下的壽險新契約完整實作](#chapter15) | 從七人會審到十二種故障與驗收情境，怎麼查證？ |
+| [第 15 章　微服務架構下的壽險新契約完整實作](#chapter15) | 從七人操作劇本到十二個驗收情境，怎麼查證？ |
 | [附錄 A　JDK 25、Gradle 與 Spring Boot 4.1.x 實作手冊](#appendix-a) | 如何重現各章結果？ |
 | [附錄 B　BPMN 2.0 讀圖與建模實務](#appendix-b) | 圖上的圈、線、菱形與 XML 如何對照？ |
 | [附錄 C　DMN 決策建模與核保分流](#appendix-c) | 如何把核保分流寫成決策表，找出規則重疊與漏判？ |
@@ -46,7 +46,7 @@
 | 第三篇　企業實務 | 9　沿用基礎專案，10　[REST 專案](code-examples/nb-microservices-rest/) | 先讓 SQL 失敗，再讓 HTTP 逾時 |
 | 第四篇　進階選讀 | 11～15　[Kafka 專案](code-examples/nb-microservices-kafka/) | 先送一筆訊息，再跑完整故障測試 |
 
-第 1～9 章的命令列與 JUnit 不需要外部伺服器。第 10 章開始用 Python 3.10 以上啟動多個 Java 程序。第 11 章才需要 Docker 執行 Kafka。三套工作台都可在本機模擬人員，也可選擇 Keycloak 26.8.2 實際登入。後者由 Spring Boot BFF 向 Keycloak 換取與更新權杖。Vue 只以同源 Session 操作，寫入時加上 CSRF 防護值。
+第 1～9 章的命令列與 JUnit 不需要外部伺服器。第 10 章開始用 Python 3.10 以上啟動多個 Java 程序。從第 11 章起，Kafka 實驗另需 Docker 與 Compose。三套工作台都可在本機模擬人員，也可選擇 Keycloak 26.8.2 實際登入。後者由 Spring Boot BFF 向 Keycloak 換取與更新權杖。瀏覽器會隨同源請求帶上工作階段（Session）Cookie。Vue 送出異動時，還會附上防止跨站請求偽造（CSRF）的驗證值。
 
 ## 先看一次執行結果
 
@@ -62,7 +62,7 @@ cd code-examples/nb-workflow-demo
 
 ## 選一種身分來源，走同一個新契約流程
 
-從 `nb-workflow-demo` 根目錄操作。只用第 2 章的 curl 可略過前端建置。要開啟 Vue 工作台，先安裝 Node.js 22.21.0，再執行下列指令。
+從 `nb-workflow-demo` 根目錄操作。只執行第 2 章的 curl 範例時，可略過前端建置。要開啟 Vue 工作台，先安裝 Node.js 22.21.0，再執行下列指令。
 
 ```bash
 (cd ui && npm ci && npm run build)
@@ -76,11 +76,11 @@ cd code-examples/nb-workflow-demo
 ./gradlew bootRun --args='--spring.profiles.active=keycloak'
 ```
 
-網址相同。使用 `amy` 與本機練習密碼 `Local-NB-25!` 登入。兩個模式共用流程和授權檢查，不能同時啟動。本段基礎專案重啟後端會重建 H2，請勿輸入真實資料。第 7 章另附 `node scripts/receipt.mjs`，可以從同一個專案測試文件平台身分。
+網址相同。使用 `amy` 與本機練習密碼 `Local-NB-25!` 登入。兩個模式共用流程和授權檢查，不能同時啟動。基礎專案的後端每次重新啟動都會重建 H2 記憶體資料庫，請勿輸入真實資料。第 7 章另附 `node scripts/receipt.mjs`，可以從同一個專案測試文件平台身分。
 
 ## 本書的範圍
 
-第 1 至 8 章的主流程以 Java 分流、BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 `./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'` 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起每個服務使用獨立 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。
+主流程以 Java 分流，由 BPMN 協調工作。附錄 C 和 D 另以 Flowable 8 的 DMN 與 CMMN 引擎執行獨立實驗，可用 `./gradlew test --tests '*DmnRoutingTest' --tests '*CmmnFinanceTest'` 單獨重現。這三個引擎實驗使用 H2 記憶體資料庫。第 10 章起，各服務使用獨立的 H2 檔案。所有身分、金額、時限、規則和案件都是教學設定。沒有連接真實保單核心、收費、文件平台或通知服務。
 
 [範例專案](code-examples/nb-workflow-demo/) · [測試範圍與重現方法](#checks)
 
@@ -90,7 +90,7 @@ cd code-examples/nb-workflow-demo
 
 # 第 1 章　從一張要保書認識 BPMN、DMN 與 CMMN
 
-假設你負責把壽險公司的新契約作業改成一套系統。訪談第一天，你拿到同一張要保書，保額新臺幣兩千萬元。作業主管、商品人員與資深核保員各說了一段話。
+假設你負責把壽險公司的新契約作業改成一套系統。訪談第一天，你拿到一張保額新臺幣兩千萬元的要保書。作業主管、商品人員與資深核保員各說了一段話。
 
 > **作業主管**　「這件要送醫務和財務兩邊看。順序隨他們，兩邊都交回來，核保員才能簽。核保員同意之後，還要送主管覆核。」
 >
@@ -98,14 +98,14 @@ cd code-examples/nb-workflow-demo
 >
 > **資深核保員**　「財務資料如果有疑義，要看疑義出在哪裡。有時補一份證明就夠，有時要再訪談，有時兩件事都得做。你要我現在就列出每件案子的固定順序，我列不出來。」
 
-這三段話可以分別畫成**流程模型、決策模型、個案模型**。它們描述同一件事的不同面向。Flowable 是能讀取這些模型並管理執行狀態的軟體。這本書先讓你學會區分三種需求，再用 Flowable 8 的流程引擎，把第一段話真的跑起來。
+這三段話可以分別畫成**流程模型、決策模型、個案模型**。它們描述同一件事的不同面向。Flowable 是能讀取這些模型並管理執行狀態的軟體。這本書先讓你學會區分三種需求，再用 Flowable 8 的流程引擎，實作作業主管描述的流程。
 
 ## 1.1 三種模型各自回答什麼？
 
 | 標準 | 中文與英文全名 | 從這張要保書提出的問題 | 會得到什麼 |
 |---|---|---|---|
 | **BPMN** | 業務流程模型與標記法，Business Process Model and Notation | 哪些工作要並行？何時才能覆核？ | 一張流程圖，描述工作、等待、分支與結束 |
-| **DMN** | 決策模型與標記法，Decision Model and Notation | 給定商品、保額與告知結果，這件該走哪種審查？ | 一個可求值的決策，例如輸出 `DUAL` |
+| **DMN** | 決策模型與標記法，Decision Model and Notation | 給定保額與告知旗標，這件該走哪種審查？ | 一個可求值的決策，例如輸出 `DUAL`（雙軌會審） |
 | **CMMN** | 個案管理模型與標記法，Case Management Model and Notation | 新資料進來之後，可以做哪些調查？還缺什麼才能結案？ | 一份個案計畫，列出工作、啟動條件與里程碑 |
 
 「模型」是人和系統共同理解的規格。「標記法」是表達規格的符號與規則。「引擎」負責依可執行模型建立任務、評估條件或記住目前進度。把三者分清楚，就知道一張圖可以拿來討論，也知道離真正上線還需要哪些程式。
@@ -114,11 +114,11 @@ cd code-examples/nb-workflow-demo
 
 ## 1.2 BPMN 從工作順序開始
 
-先把作業主管那段話拆成動作。收到要保書後，確認分流結果。雙軌件要同時開出兩份工作，必須全部完成才往下。一般人工件則直接交給核保員。試著用手指從左邊的細圓圈出發。
+先把作業主管那段話拆成動作。收到要保書後，確認分流結果。雙軌件要同時開出兩份工作，兩份都完成才能繼續。一般人工件則直接交給核保員。試著用手指從左邊的細圓圈出發。
 
 ![一般人工件走上方路徑，雙軌件分成醫務和財務，匯合後才交給核保員](figures/b04-join.svg)
 
-先記住四個符號就能讀這張圖。圓圈代表事件。圓角矩形代表工作。菱形內的 X 在這裡表示擇一。菱形內的加號，前一個負責分成兩路，後一個負責等待兩路到齊。實線箭頭指出流程往哪裡走。這張圖只畫了兩條需要人工處理的路，主管覆核和其他出口在後文展開。
+讀圖時，先辨認節點，再沿著箭頭往下走。圓圈代表事件。圓角矩形代表工作。菱形內的 X 在這裡表示擇一。菱形內的加號，前一個負責分成兩路，後一個負責等待兩路到齊。實線箭頭指出流程往哪裡走。這張圖只畫了兩條需要人工處理的路，主管覆核和其他出口在後文展開。
 
 把圖上的加號換成其他符號，意思就會改變。假如醫務和財務各有一個獨立的送審條件，三種符號的差異如下。
 
@@ -128,7 +128,7 @@ cd code-examples/nb-workflow-demo
 | **＋ 並行** | 所有出口都走 | 本例兩份都要到 | 每件固定要醫務與財務意見 |
 | **○ 包容** | 成立的條件都走 | 只等本次還可能抵達的分支 | 只需醫務就送醫務，兩者都需要就兩邊都送 |
 
-兩個條件都成立時，排他只會選第一條符合的路。並行和包容此時都會開兩份工作。要區分後兩者，把財務條件改成不成立。並行仍開兩份，包容只開醫務。若一個條件都不成立，排他與包容都要考慮預設出口。附錄 B 有完整的四組輸入實驗。
+兩個條件都成立時，Flowable 的排他閘道依 XML 中的連線順序，選擇第一條符合條件的路。並行和包容此時都會開兩份工作。要區分後兩者，把財務條件改成不成立。並行仍開兩份，包容只開醫務。若一個條件都不成立，排他與包容都要考慮預設出口。附錄 B 有完整的四組輸入實驗。
 
 現在讓財務先完成，醫務還沒交回來。財務那條路停在第二個加號，醫務仍有一份待辦。等醫務交回來，核保員才收到一份工作。**BPMN 要表達的是這種等待關係。** 若醫務與財務只需要任一方先完成，現在這張圖就不符合需求。
 
@@ -138,11 +138,11 @@ cd code-examples/nb-workflow-demo
 
 回到第一個菱形。它必須知道這張要保書屬於哪種審查。作業主管知道雙軌件該怎麼走，商品人員才知道哪一件算雙軌。把這項判斷獨立出來，可以先用一張表跟商品人員確認。
 
-DMN 將判斷表示為決策及其所需資訊。先看決策需求圖（Decision Requirements Diagram，DRD）的概念。下列箭頭代表「提供決策所需的資訊」，和 BPMN 的「工作完成後往下一步」含義不同。
+讀決策模型時，可以先找出要回答的問題，再列出回答所需的資料。先看決策需求圖（Decision Requirements Diagram，DRD）的概念。下列箭頭代表「提供決策所需的資訊」，和 BPMN 的「工作完成後往下一步」含義不同。
 
 ```text
 保額（新臺幣元） ──────┐
-                      ├─→ 決策「審查方式」─→ 結果 DUAL
+                      ├─→ 決策「審查方式」（本例結果為 DUAL）
 告知是否需要人工檢視 ──┘
 ```
 
@@ -150,10 +150,10 @@ DMN 將判斷表示為決策及其所需資訊。先看決策需求圖（Decisio
 
 | 規則 | 保額 | 需要人工檢視告知 | 審查方式 |
 |---|---|---|---|
-| R1 | 大於 0 且不超過 500 萬 | 否 | `STP`，自動直通 |
+| R1 | 大於 0 且不超過 500 萬 | 否 | `STP`，自動直通處理（Straight-Through Processing） |
 | R2 | 大於 0 且不超過 500 萬 | 是 | `MANUAL`，人工核保 |
 | R3 | 超過 500 萬且未達 2,000 萬 | 是或否 | `MANUAL`，人工核保 |
-| R4 | 達 2,000 萬以上 | 是或否 | `DUAL`，雙軌會審 |
+| R4 | 2,000 萬以上 | 是或否 | `DUAL`，雙軌會審 |
 
 用手指逐列比對兩千萬元，只會命中 R4。若把 R3 改成「不超過兩千萬元」，臨界值就同時命中 R3 與 R4。這帶出決策表一個重要觀念，叫做**命中原則（hit policy）**。
 
@@ -201,7 +201,7 @@ BPMN 新契約進件
 
 這是架構示意。真正串接時，要定義「問決策」所用的資料版本，以及「等個案」用哪個 ID 接回結果、多久未回應要處理、主流程撤回時子案如何結束。三種模型各自有清楚契約，才有辦法單獨改版與測試。
 
-**本書把三個引擎分開練習。** 第 1 至 8 章的 BPMN 主流程由 Java 決定分流，財務疑義由核保員閱讀意見後選擇補件或覆核。附錄 C 以 DMN 決策表重做相同的分流，附錄 D 以 CMMN 個案模型執行調查。後兩個實驗各有自己的測試資料庫，不會自動從第 8 章的示範啟動。
+**本書把三個引擎分開練習。** 第 1 至 8 章的 BPMN 主流程由 Java 決定分流，財務人員可提交「有疑慮」的意見，再由核保員決定是否要求補件、拒保或送主管覆核。附錄 C 以 DMN 決策表重做相同的分流，附錄 D 以 CMMN 個案模型執行調查。後兩個實驗各有自己的測試資料庫，不會自動從第 8 章的示範啟動。
 
 ## 1.6 核保員按下「完成」之後
 
@@ -223,8 +223,8 @@ BPMN 新契約進件
 |---|---|---|---|
 | 週一 09:00 進件 | 核保決定 | `review`，任務 A | 收到進件，有一個流程實例 |
 | 同一時刻要求補件 | 收件或到期 | `waitDocs`，任務 B | 任務 A 已完成，第一輪有兩個計時器 |
-| 週四 09:00 處理提醒 | 仍等收件或到期 | 仍是任務 B | 已寫入通知佇列，尚無送達證明 |
-| 週五 09:00 確認收訖 | 重新核保 | `review`，任務 C | 任務 B 已完成，第一輪逾時計時器取消 |
+| 週四 09:00 處理提醒 | 仍等收件或到期 | 仍是任務 B | 提醒已寫入待送資料表，尚無送達證明 |
+| 週五 09:00 確認收訖 | 重新核保 | `review`，任務 C | 任務 B 已完成，第一輪的逾時計時器已取消 |
 | 複審核准 | 背景出單工作 | 無 | 決定已提交，尚無出單結果 |
 | 出單工作成功 | 無 | 無 | 模擬核心回傳保單號碼，流程走到 `issued` |
 
@@ -242,12 +242,12 @@ BPMN 新契約進件
 | 流程定義 ID | 某次部署產生的 ID | 這個案件實際使用哪一版模型？ |
 | 業務鍵 `businessKey` | `T-1` | 這是業務系統的哪一張要保書？ |
 | 流程實例 ID | 本次進件的 `pi.getId()` | 這一次受理從哪裡開始，現在在哪裡？ |
-| 執行 ID `executionId` | 等待訊息的執行路徑 | 要喚醒哪一個訂閱？ |
+| 執行 ID `executionId` | 查詢訂閱後取得的 `waiting.getId()` | 哪一條執行路徑正在等這個訊息？ |
 | 任務定義鍵 `taskDefinitionKey` | `review` | 這是模型裡的哪道人工關卡？ |
 | 任務 ID `taskId` | 任務 A 或任務 C | 使用者看到、認領、提交的到底是哪一次任務？ |
 | 工作 ID `jobId` | 這次待執行的工作 | 要查看哪一筆失敗與剩餘次數？ |
 
-**流程定義**是部署後可執行的模型。**流程實例**是依其中一個定義啟動的一次執行。談到分支時，經常用「權杖」（token）描述流程圖上的位置。一個案件可以同時有兩個位置，例如醫務與財務各有一份待辦。引擎用 execution 管理位置和作用域，父層也可能有自己的 execution。別把圖上的權杖數直接當成資料表列數。
+**流程定義**是部署後可執行的模型。**流程實例**是依其中一個定義啟動的一次執行。讀流程圖時，可以用 token（執行標記）表示目前走到的位置。一個案件可以同時有兩個位置，例如醫務與財務各有一份待辦。引擎用 execution 管理位置和作用域，父層也可能有自己的 execution。別把圖上的 token 數直接當成資料表列數。
 
 把上表套到一個常見問題。使用者開了兩個分頁，第一頁已要求補件。補件收訖後，第二頁還停在第一次核保。若後端拿 `T-1 + review` 重新搜尋最新任務，就可能把舊畫面的核准套到任務 C。正確做法是送出任務 A 的 ID，後端同時比對案件、任務、身分及當前狀態。已失效就請使用者重讀案件。
 
@@ -282,13 +282,13 @@ BPMN 新契約進件
 
 ### 自我檢查
 
-同一案先出現 `reminderEnd`，後來又出現 `issued`，是不是出單兩次？先看兩筆的活動 ID，再查出單操作鍵和核心回傳的保單號碼。第一筆只結束提醒分支。若查到兩個不同保單號碼，才需要另外調查重複出單或合法的多單情境。
+同一案先出現 `reminderEnd`，後來又出現 `issued`，是不是出單兩次？先看兩筆的活動 ID，再查出單操作鍵和核心回傳的保單號碼。第一筆只結束提醒分支。若同一案件出現不同保單號碼，或本地紀錄與核心結果不符，就要查明是否重複出單、合法拆單或漏記回覆。
 
 ## 1.10 同一個人，為什麼前一站能簽、下一站不能簽？
 
 核保員 Ben 也是主管。他核准了一件雙軌案件，畫面上的待辦立即消失。當天另一件同樣保額的案件，Ben 卻看得到「主管覆核」。這是系統漏派工作嗎？
 
-把兩件要保書的核保紀錄攤開來看。前一件是 Ben 自己核保的，另一件的核保員是 Gina。公司規定任何一輪曾經參與核保的人都不能覆核同一案。Ben 登入兩次，職稱都一樣。真正改變答案的，是**這個人與這一張要保書的關係**。
+把兩件要保書的核保紀錄攤開來看。前一件是 Ben 自己核保的，另一件的核保員是 Gina。公司規定任何一輪曾經參與核保的人都不能覆核同一案。Ben 登入兩次，職稱都一樣。真正改變答案的，是**他是否曾以核保員身分處理這件申請**。
 
 在實際登入模式，瀏覽器與流程服務之間有一層專為工作台設計的後端，稱為 **BFF（Backend for Frontend）**。這一層由同一套 Spring Boot 程式提供。它向 Keycloak 取得及更新人員權杖，將權杖保留在後端。Vue 透過瀏覽器自動附帶的 Session Cookie 操作。注意這裡談的是登入憑證，和流程圖上用來說明案件走到哪裡的 token 是兩個概念。
 
@@ -296,7 +296,7 @@ BPMN 新契約進件
 |---|---|---|
 | 現在操作的人是誰？ | Keycloak 驗證使用者，BFF 驗證伺服器端的登入資料與權杖 | 對照權杖的發行者與主體識別碼 |
 | 他平常能辦哪些業務？ | Keycloak 提供角色，後端只接受本系統認得的角色 | Ben 有 `uw` 和 `chief`，分別代表核保和主管覆核 |
-| 他能辦這一件嗎？ | 新契約服務比對分區、核決額度與歷次決定 | 在 `nb_scope` 找分區和原保額，在 `nb_decision` 查是否曾核保 |
+| 他能辦這一件嗎？ | 工作台後端比對分區、核決額度與歷次決定 | 在 `nb_scope` 找分區和原保額，在 `nb_decision` 查是否曾核保 |
 | 流程真的走到這一步了嗎？ | Flowable 保存目前任務、候選群組與執行狀態 | 這一張待辦還有效嗎？目前是核保還是覆核？ |
 
 第一個問題屬於**身分驗證（Authentication）**，接著判斷允許哪些操作是**授權（Authorization）**。使用者是具體的人，群組描述組織歸屬，角色代表可執行的工作。不同公司可能用群組授予角色。本例刻意把北區、南區放在 Keycloak 群組，將核保、覆核放在應用程式角色。BPMN 所說的候選群組則用工作代碼，三者要靠後端明確對照。
@@ -305,7 +305,7 @@ BPMN 新契約進件
 
 ### 第一遍讀這本書，不用先架登入站
 
-先照第 2 章跑小型引擎測試，再選 `demo` 模式。你可以在同一個工作台切換教學帳號，觀察誰看得到哪些待辦。熟悉流程後，按[附錄 E](#appendix-e)設定 `keycloak`，再走第 8 章同一份劇本。第二次請留意，「我說我是 Ben」要換成「後端能驗證這次要求的確來自 Ben 的登入身分」。
+先照第 2 章跑小型引擎測試，再選 `demo` 模式。你可以在同一個工作台切換教學帳號，觀察誰看得到哪些待辦。熟悉流程後，按[附錄 E](#appendix-e)設定 `keycloak`，再走第 8 章同一份劇本。比較兩次操作。第一次，後端依請求標頭中的帳號查模擬名單。第二次，後端會驗證 Ben 的登入狀態與權杖。
 
 兩種模式只切換身分取得與驗證方式。測試和命令列也能直接從 Java 呼叫引擎，這些呼叫用來觀察引擎行為，不能拿來證明網路上的使用者已獲授權。
 
@@ -315,11 +315,11 @@ BPMN 新契約進件
 
 # 第 2 章　用 Flowable 8 跑完第一張要保書
 
-這一章的目標很小。讓引擎真的部署一張圖，啟動一件要保書，等一位核保員完成任務，再用另一個查詢證明它結束。先不做分流，才容易看懂多出來的每一步。
+這一章先讓引擎部署一個只有人工核保的流程。你會用一張要保書啟動流程，完成核保任務，再分別查詢執行狀態與歷史紀錄，確認這次流程已經結束。
 
 ## 2.1 用兩道檢查確認載入 Flowable 8
 
-請在 [nb-workflow-demo](code-examples/nb-workflow-demo/) 目錄下操作。已附 Gradle Wrapper，第一次執行需要連線取得發行檔與相依套件。專案指定 **JDK 25**。macOS 上若有多個版本，可以先執行 `export JAVA_HOME="$(/usr/libexec/java_home -v 25)"`。Windows 請用 `gradlew.bat`。
+請從書稿根目錄進入 [nb-workflow-demo](code-examples/nb-workflow-demo/) 目錄。專案已附 Gradle Wrapper，第一次執行需要連線取得發行檔與相依套件。專案指定 **JDK 25**。macOS 上若有多個版本，可以先執行 `export JAVA_HOME="$(/usr/libexec/java_home -v 25)"`。Windows 請用 `gradlew.bat`。
 
 ```bash
 cd code-examples/nb-workflow-demo
@@ -328,7 +328,7 @@ cd code-examples/nb-workflow-demo
 ./gradlew test --tests '*VersionTest' --tests '*QuickStartTest'
 ```
 
-第一個指令確認建置工具和 JVM。第二個列的是 Gradle 實際解析的依賴，找整行 `org.flowable:flowable-engine:8.0.0`，再看是由什麼引入。第三個會執行 [VersionTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/VersionTest.java)，在測試 JVM 檢查 Java 主版本、載入的引擎類別所屬套件的版本，以及 Spring Boot 的版本。
+第一個 Gradle 指令確認建置工具和 JVM。第二個列出 Gradle 實際解析的相依套件。先找出 `org.flowable:flowable-engine:8.0.0`，再看是由什麼引入。第三個會執行 [VersionTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/VersionTest.java)，在測試 JVM 檢查 Java 主版本、載入的引擎類別所屬套件的版本，以及 Spring Boot 的版本。
 
 ```java
 assertEquals(25, Runtime.version().feature());
@@ -336,12 +336,12 @@ assertEquals("8.0.0", ProcessEngine.class.getPackage().getImplementationVersion(
 assertEquals("4.1.3", SpringBootVersion.getVersion());
 ```
 
-第一層能抓到版本被其他依賴改寫，第二層能驗證測試 JVM 載入的 JAR。若日後刻意升版，應同時檢查變更說明、更新版本測試、重跑整套案例。別把斷言放寬成「只要版本有值」。
+這兩道檢查各有用途。`dependencyInsight` 能找出版本衝突與 Gradle 的選版結果，`VersionTest` 則確認測試 JVM 實際載入的 JAR。若日後刻意升版，應同時檢查變更說明、更新版本測試、重跑整套案例。別把斷言放寬成「只要版本有值」。
 
 | 元件 | 本書固定或實際解析的值 | 為什麼這樣選 |
 |---|---|---|
 | Flowable | `8.0.0` | 主程式使用 `flowable-spring-boot-starter-process` |
-| Spring Boot | `4.1.3` | 使用 4.1.x 的固定修補版，以 Boot BOM 管理共用依賴 |
+| Spring Boot | `4.1.3` | 使用 4.1.x 的固定修補版，以 Spring Boot 的版本清單（BOM）管理共用相依套件 |
 | Gradle | `9.3.1` | Wrapper 固定建置工具，Kotlin DSL 寫建置檔 |
 | JDK | `25` | 建置、編譯與測試都使用 JDK 25 |
 | JUnit Jupiter | `6.0.3` | 測試仍使用 `org.junit.jupiter.api.Test` |
@@ -349,11 +349,11 @@ assertEquals("4.1.3", SpringBootVersion.getVersion());
 
 Spring Boot 4.1.3 的最低需求是 Java 17，Gradle 支援範圍包括 8.14 以上的 8.x 和 9.x。這是 [Spring Boot 的需求](https://docs.spring.io/spring-boot/4.1/system-requirements.html)。還要再對照 [Gradle 與 Java 相容表](https://docs.gradle.org/current/userguide/compatibility.html)，以 Java 25 執行 Gradle 需要 9.1.0 以上。因此請使用專案附的 9.3.1 Wrapper，並把 IDE 的 Gradle JVM、專案 SDK 和測試 JVM 都設為 25。
 
-Flowable 8 升到 Spring Framework 7、Spring Boot 4 與 Jackson 3，另提供 Jackson 2 相容選項。看到部分 `com.fasterxml.jackson` 套件時，先辨認是 annotations、databind 還是相容模組。本專案解析的 `tools.jackson.core:jackson-databind` 是 `3.1.8`。版本依據見 [Flowable 8.0.0 發行說明](https://github.com/flowable/flowable-engine/releases/tag/flowable-8.0.0)。
+Flowable 8 升到 Spring Framework 7、Spring Boot 4 與 Jackson 3，並保留以 Jackson 2 處理 JSON 變數的選項。看到部分 `com.fasterxml.jackson` 套件時，先辨認是 annotations、databind 還是相容模組。本專案解析的 `tools.jackson.core:jackson-databind` 是 `3.1.8`。版本依據見 [Flowable 8.0.0 發行說明](https://github.com/flowable/flowable-engine/releases/tag/flowable-8.0.0)。
 
 ## 2.2 從哪裡開始讀專案？
 
-先開 [build.gradle.kts](code-examples/nb-workflow-demo/build.gradle.kts)，再開 [NbWorkflowApplication.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NbWorkflowApplication.java)。主程式只啟動 Spring Boot。以下是實際建置檔的依賴部分。
+先開 [build.gradle.kts](code-examples/nb-workflow-demo/build.gradle.kts)，再開 [NbWorkflowApplication.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NbWorkflowApplication.java)。主程式啟動 Spring Boot。使用 `walkthrough` 設定檔時，示範跑完就會關閉應用程式。以下節錄建置檔中的相依套件設定。
 
 ```kotlin
 dependencies {
@@ -377,7 +377,7 @@ dependencies {
 
 [application.yml](code-examples/nb-workflow-demo/src/main/resources/application.yml) 指向 H2 記憶體資料庫。Spring 讀取 [schema.sql](code-examples/nb-workflow-demo/src/main/resources/schema.sql) 建立業務表，Flowable 依 `database-schema-update` 管理自己的表。這兩套表共用資料來源。重新建立測試環境時資料會消失，不能拿來練習跨重啟復原。
 
-啟動時會搜尋 `classpath*:/processes/` 下符合設定的 `.bpmn20.xml` 與 `.bpmn` 資源。應用程式的三個流程一起部署，測試時另載入附錄 B 的四個對照模型，所以即使只執行本章的直線流程測試，另一份 XML 驗證失敗也可能讓整個 Spring Context 啟動失敗。遇到這種情況，先看錯誤訊息中的 `processDefinitionId` 及節點 ID。[Spring Boot 整合指南](https://www.flowable.com/open-source/docs/bpmn/ch05a-Spring-Boot) 說明了自動組態的運作方式。
+啟動時會搜尋 `classpath*:/processes/` 下符合設定的 `.bpmn20.xml` 與 `.bpmn` 資源。應用程式的三個流程一起部署，測試時另載入附錄 B 的四個對照模型，所以即使只執行本章的直線流程測試，另一份 XML 驗證失敗也可能讓整個 Spring Context 啟動失敗。遇到這種情況，先找出報錯的資源檔、行號與節點 ID。若在解析階段就失敗，可能還沒有流程定義 ID。[Spring Boot 整合指南](https://www.flowable.com/open-source/docs/bpmn/ch05a-Spring-Boot) 說明了自動組態的運作方式。
 
 ## 2.3 第一張圖只有一個等待點
 
@@ -466,16 +466,16 @@ done
 curl -sS -H 'X-Demo-User: ben' "$base/api/tasks"
 ```
 
-1. `/mode` 顯示 `demo`。Ben 的第一次要求收到 `403`，此時沒有建立流程，也沒有占用要保書編號。
-2. Amy 是受理人員，收到 `201` 和 `{"id":"…"}`。保留這個流程實例 ID，第 6 章會用到。
-3. 同一位 Ben 讀取待辦時，卻能看見 `NB-201` 的 `review`。這件有八百萬元保額，屬於人工核保。啟動流程和核保是兩種不同權限。
-4. 再讓 Amy 重送相同編號，應收到 `409`。此時身分正確，但這次異動與既有案件衝突。重做整段練習請換編號或重啟本機後端。
+1. `/mode` 顯示 `demo`。Ben 送件收到 `403`，沒有建立流程，也未占用要保書編號。
+2. 受理人員 Amy 送件收到 `201` 和 `{"id":"…"}`。做第 6 章稽核練習時，請保留流程實例 ID 並讓後端繼續執行。重啟後須重新送件，改用新 ID。
+3. Ben 能看到 `NB-201` 的 `review` 待辦，因為八百萬元的案件須人工核保。核保與送件各有權限。
+4. Amy 重送相同編號會收到 `409`，表示案件已存在。重做練習請換編號或重啟本機後端。
 
-如果已經依附錄 E 建置 Vue 工作台，切到 Amy 的畫面，應會看到下面的「我的送件」。這件由她送出，人工核保卻是 Ben 的工作。注意圖中的流程實例 ID 每次都會不同，不能複製書中的值當成自己環境的案件。
+若已建置 Vue 工作台，Amy 可在「我的送件」看到這件申請，Ben 和 Gina 等符合資格的北區核保員則能認領待辦。查案請用自己取得的流程實例 ID。
 
 ![圖 2-1　Amy 看得到自己送的 NB-201，待辦數仍然是零](figures/e04-desk.png)
 
-`X-Demo-User` 只供本機模擬，任何能連上這個模式的人都能選帳號。要改用真實驗證，先停止這個行程，依[附錄 E](#appendix-e)啟動 Keycloak 與工作台，再只帶這個標頭重試，會收到 `401`。請透過工作台登入 Amy 才能送件。這次瀏覽器帶上 Session Cookie，Vue 另外送出 `X-CSRF-TOKEN`。BFF 依伺服器保存的權杖確認她有 `submit`，讀者無須把 access token 複製到 curl。
+`X-Demo-User` 只供本機模擬，連得上就能選帳號。先停止後端，依[附錄 E](#appendix-e) 啟動 Keycloak 和工作台，再執行 `curl -i -H 'X-Demo-User: amy' http://127.0.0.1:8181/api/me`，應收到 `401`。請改用 Amy 的帳號登入工作台送件。瀏覽器帶上 Session Cookie，Vue 加入 `X-CSRF-TOKEN`，BFF 用伺服器保存的權杖檢查 `submit` 權限。
 
 Flowable 提供 `candidateStarterUsers` 和 `candidateStarterGroups` 描述候選啟動者，可用來篩選適合呈現的流程。本書用固定業務端點在呼叫引擎前執行授權，不讓使用者直接操作 `RuntimeService`。參考 [Flowable 流程啟動權限與任務指派](https://www.flowable.com/open-source/docs/bpmn/ch07b-BPMN-Constructs)。
 
@@ -485,7 +485,7 @@ Flowable 提供 `candidateStarterUsers` 和 `candidateStarterGroups` 描述候�
 
 # 第 3 章　分流、雙軌會審與核決權限
 
-保額兩千萬元的案件，財務人員先交出「有疑慮」，醫務人員稍後交出「無疑慮」。系統應該採用最後收到的意見嗎？如果兩次都寫 `approved` 這一個變數，就可能發生這件事。這一章要把三件事分開處理。
+保額兩千萬元的案件，財務人員先交出「有疑慮」，醫務人員稍後交出「無疑慮」。系統應該採用最後收到的意見嗎？如果兩人把結果寫進同一個流程變數 `approved`，後交的意見就可能覆蓋先前的意見。這一章要把三件事分開處理。
 
 - 哪些人需要提出意見，由進件分流決定。
 - 何時可以把意見交給核保員，由並行匯合決定。
@@ -493,9 +493,9 @@ Flowable 提供 `candidateStarterUsers` 和 `candidateStarterGroups` 描述候�
 
 對照 [主流程 XML](code-examples/nb-workflow-demo/src/main/resources/processes/nb-master-process.bpmn20.xml)、[業務服務](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NewBusinessWorkflow.java) 與 [RoutingTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/RoutingTest.java) 閱讀。
 
-## 3.1 先寫出可以找反例的規則
+## 3.1 先釐清分流規則的邊界
 
-本例只有單一商品與幣別。保額是新臺幣整數元，`disclosureFlag` 表示告知內容是否需要人工檢視。空值代表資料尚未備齊。決策表先排除無效值，再把完整輸入切成互不重疊的區間。
+本例只有單一商品與幣別。保額是新臺幣整數元，`disclosureFlag` 表示告知內容是否需要人工檢視。空值代表資料尚未備齊。分流函式先排除無效值，再把完整輸入切成互不重疊的區間。
 
 | 保額與前提 | 旗標 | 結果 | 後續 |
 |---|---|---|---|
@@ -516,13 +516,13 @@ static String route(long amount, Boolean disclosureFlag) {
 
 用包裝型別 `Boolean` 保留「未知」的可能。呼叫端若先把缺值轉為 `false`，後面再好的決策表也找不回這個差異。若上游傳來的是萬元或不同幣別，必須在進入這個函式前完成單位與適用匯率的確認。請先測 4,999,999、5,000,000、5,000,001，再測 19,999,999、20,000,000、20,000,001。等號放錯位置，正常案例很難察覺。
 
-這裡在啟動前就求出 `route`，同一筆交易在 `nb_case` 保存規則版號 `TRAINING-1` 與結果。流程引擎不必取得健康告知全文。這個簡化有代價，單靠範例資料表無法還原原始輸入。實務若要重現當時決策，須另保留經核准的輸入快照或不可變版本參照、商品版次、適用日及規則發行識別。
+`submit` 在啟動流程前先求出 `route`，把規則版本 `TRAINING-1` 與分流結果寫入 `nb_case`。這筆寫入和啟動流程共用一筆交易。流程引擎不必取得健康告知全文。這個簡化有代價，單靠範例資料表無法還原原始輸入。實務若要重現當時決策，須另保留經核准的輸入快照或不可變版本參照、商品版次、適用日及規則發行識別。
 
 ### 什麼時候值得改用 DMN？
 
 若決策開始按商品、投保年齡、累計保額與通路交叉分級，先整理輸入型別與命中原則。假設兩列分別寫「保額 ≥ 2,000 萬」和「有告知異常」。兩者可同時成立。要求唯一命中時，必須拆成互斥組合。若刻意採優先順序，則要把「同時命中時誰優先」列為驗收案例。
 
-移轉時可保留同一批邊界資料，同時執行舊函式和新表，逐筆比較路由、原因代碼與表版本。新表未命中時要能隔離案件。不要讓空結果成為直通的捷徑。[附錄 C](#appendix-c) 會在測試環境啟動 DMN 引擎，以九組輸入比對本章的 Java 路由，並刻意製造兩列同時命中的情境。
+移轉時可保留同一批邊界資料，同時執行舊函式和新表，逐筆比對兩者的路由。若新表另有原因碼，也要驗證該欄位並留下表版本。新表未命中時要能隔離案件。不要讓空結果成為直通的捷徑。[附錄 C](#appendix-c) 會在測試環境啟動 DMN 引擎，以九組輸入比對本章的 Java 路由，並刻意製造兩列同時命中的情境。
 
 ## 3.2 決定哪些資料跟著流程走
 
@@ -581,23 +581,25 @@ Flowable 8.0.0 在這個閘道比較已抵達的 execution 數與匯入線數。
 
 `flowable:assignee` 直接指派，`candidateUsers` 列出候選人，`candidateGroups` 列出候選群組。`claim` 讓人員成為負責人，遇到已由他人認領的任務會衝突。從 [Flowable 8 的 ClaimTaskCmd](https://github.com/flowable/flowable-engine/blob/flowable-8.0.0/modules/flowable-engine/src/main/java/org/flowable/engine/impl/cmd/ClaimTaskCmd.java) 可以看到，這個操作無法替應用程式判斷核決限額或職務分離。
 
-本書的 `decide` 將短時間認領和提交放在同一個交易中。
+`NewBusinessWorkflow.decide` 在同一筆交易中認領並完成任務。以下依照程式的執行順序說明。
 
 1. 用流程實例 ID、任務 ID 和 `active()` 重查。若任務已消失或已被認領，拒絕過期畫面。
 2. 從查得的 `taskDefinitionKey` 決定群組，核對操作者的群組與任務的候選群組。醫務的決定不能套到財務任務。
-3. 按節點檢查允許的決定。醫務與財務可填 `CLEAR` 或 `CONCERN`。它們是意見，主管仍需審閱，沒有直接否決權。
-4. 如果是主管覆核，查這張要保書**所有先前的核保決定**。即使同一人同時擁有 `uw` 與 `chief`，只要曾以核保員身分處理本案就不能覆核。
+3. 如果是主管覆核，查這個流程實例**所有先前的核保決定**。即使同一人同時擁有 `uw` 與 `chief`，只要曾以核保員身分處理本案就不能覆核。
+4. 按節點檢查允許的決定。醫務與財務可填 `CLEAR` 或 `CONCERN`。這兩項意見供核保員參考，不會直接導致拒保。
 5. 認領、檢查時間、寫入紀錄，再呼叫 `tasks.complete(taskId, actor.id(), vars)`。若有衝突，整筆交易回滾後再按案件現況回覆。
 
-底層測試自行建立 `Actor`。工作台透過 [CurrentUserProvider](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CurrentUserProvider.java) 取得操作者，實際登入模式由 BFF 從目前 Session 取得權杖，驗證後才把 `nb-api` 角色交給業務服務。兩種模式都檢查分區與授權額度。正式系統還需考量授權生效期間、商品與代理關係。若人員需要先認領再花半天查資料，請拆成「認領」與「提交」兩個交易，提交時再檢查負責人與最新權限。退回公用佇列也要有授權與原因，避免任意 `unclaim`。
+底層測試自行建立 `Actor`。工作台透過 [CurrentUserProvider](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CurrentUserProvider.java) 取得操作者，實際登入模式由 BFF 從目前 Session 取得權杖，驗證後才把 `nb-api` 角色交給業務服務。兩種工作台模式都會先由 `CaseDesk` 檢查分區與核決額度，再呼叫 `NewBusinessWorkflow.decide`。底層測試若直接呼叫後者，就不會經過工作台這兩項檢查。正式系統還需考量授權生效期間、商品與代理關係。若人員需要先認領再花半天查資料，請拆成「認領」與「提交」兩個交易，提交時再檢查負責人與最新權限。退回公用佇列也要有授權與原因，避免任意 `unclaim`。
 
 ## 3.5 讀一次雙軌案例的斷言
 
 ```bash
-./gradlew test --tests '*RoutingTest'
+./gradlew test --tests 'com.example.insurance.nb.RoutingTest'
 ```
 
-`parallelJoinAndCountersign` 用剛好兩千萬元的案件。財務先交「有疑慮」後，核保待辦數仍是零。醫務後交「無疑慮」，兩個意見都還在，核保員這時才可提出核准。此時檢查主管待辦，原核保員自行覆核失敗，換另一位主管核准才建立出單工作。
+這裡指定完整類別名稱，只執行 `RoutingTest`。若用 `*RoutingTest`，也會選到附錄 C 的 `DmnRoutingTest`。
+
+`parallelJoinAndCountersign` 使用一件保額剛好兩千萬元的申請。財務先交「有疑慮」後，核保待辦數仍是零。醫務後交「無疑慮」，兩個意見都還在，核保員這時才可提出核准。此時檢查主管待辦，原核保員自行覆核失敗，換另一位主管核准才建立出單工作。
 
 **練習**　把醫務與財務的提交順序對調。第一次提交之後，斷言應仍是零份核保待辦。再把兩邊的變數名改成同一個，預測哪個斷言會先失敗。兩次都是單執行緒測試，能證明先後順序的效果，無法取代兩名使用者同時提交的併發測試。
 
@@ -605,7 +607,7 @@ Flowable 8.0.0 在這個閘道比較已抵達的 execution 數與匯入線數。
 
 開啟[工作台的業務服務 CaseDesk](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CaseDesk.java)。前面的分流表先決定工作順序。工作台又多問了一題，核保員在這個節點可以直接讓案件進入出單嗎？
 
-本書在兩個 HTTP 模式都採用一條教學規定。一般人工件由核保員自行核准的上限是一千萬元，超額時要改送主管。**這個限額與兩千萬元的雙軌門檻各有用途。**
+本書在兩個 HTTP 模式都採用一條教學規定。一般人工件若要承保，核保員可自行核准的上限是一千萬元。保額為 10,000,001 至 19,999,999 元時，核保員若建議承保，就得改送主管覆核。這條規則只限制核准，不限制要求補件或拒保。**這個限額與兩千萬元的雙軌門檻各有用途。**
 
 | 已進人工核保的案件 | 節點 | Ben 想建議承保時如何做 | 後續 |
 |---|---|---|---|
@@ -646,7 +648,7 @@ Flowable 8.0.0 在這個閘道比較已抵達的 execution 數與匯入線數。
 
 | 事件 | 計算 | 案例時間 |
 |---|---|---|
-| 第一輪開始 | `t0` | 1 月 5 日週一 09:00 |
+| 第一輪開始 | `t0` | 2026 年 1 月 5 日週一 09:00 |
 | 可開始處理一次提醒 | `t0 + 72h` | 1 月 8 日週四 09:00 |
 | 正常收件範例 | `t0 + 96h` | 1 月 9 日週五 09:00 |
 | 不再接受這輪補件 | `t0 + 168h` | 1 月 12 日週一 09:00，含該瞬間 |
@@ -675,7 +677,7 @@ Flowable 8.0.0 在這個閘道比較已抵達的 execution 數與匯入線數。
 | `day7` 中斷 | 取消該輪任務 | 主線走到 `expired`，結果為照會逾期 |
 | `waitDocs` 正常完成 | 完成該輪任務 | 撤掉仍附著在任務上的計時器，建立新一筆 `review` |
 
-`timeDuration` 以期間表達，例如 `PT72H`。`timeDate` 指定時刻。`timeCycle` 用於週期性排程。這裡使用 `timeDate`，原因是收件、提醒與逾時三處都要看同一個截止值。[NewBusinessWorkflow.reviewVars](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NewBusinessWorkflow.java) 在進入等待前就建立兩個 `Date` 變數。
+`timeDuration` 以期間表達，例如 `PT72H`。`timeDate` 指定時刻。`timeCycle` 用於週期性排程。這裡用 `timeDate` 分別指定提醒時間 `remindAt` 和截止時間 `dueAt`。收件與提醒程式也會讀取 `dueAt`，以同一個截止時間判斷能否繼續。[NewBusinessWorkflow.reviewVars](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NewBusinessWorkflow.java) 在進入等待前就建立兩個 `Date` 變數。
 
 ```java
 return Map.of("uwDecision", choice, "round", round,
@@ -698,7 +700,7 @@ Date due = (Date) runtime.getVariable(id, "dueAt");
 if (!now.isBefore(due.toInstant())) throw new IllegalStateException("too late");
 ```
 
-這個例外往外傳，由 Spring 回滾認領。它沒有替排程器完成逾期處理，所以短時間仍可能看見一筆無人認領的任務。畫面可以顯示「已到期，待系統結案」。若計時器已先完成，則任務本身已不存在，服務應回報狀態已變更。
+這個例外往外傳，由 Spring 回滾認領。它沒有替排程器完成逾期處理，所以短時間仍可能看見一筆無人認領的任務。正式工作台可將這段時間標為「已到期，待系統結案」。隨書工作台沒有這個狀態欄位，逾期提交會收到 `409`。若計時器已先完成，則任務本身已不存在，服務應回報狀態已變更。
 
 ### 兩筆交易同時抵達時
 
@@ -713,7 +715,7 @@ if (!now.isBefore(due.toInstant())) throw new IllegalStateException("too late");
 
 ## 4.4 提醒分支結束，真的發出通知了嗎？
 
-[ReminderDelegate](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/ReminderDelegate.java) 先檢查是否已超過 `dueAt`，然後在同一筆交易寫入 `nb_outbox`。事件鍵為 `T-1:REMIND:1`，最後一碼代表輪次。第二輪是另一個事件。若只用要保書編號去重，第二輪合法提醒會被誤擋。
+[ReminderDelegate](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/ReminderDelegate.java) 先比對引擎時間與 `dueAt`。只要已到或超過截止時間，就直接返回。只有尚未到期時，才在處理提醒的同一筆交易中寫入 `nb_outbox`。以 `T-1` 第一輪照會為例，事件鍵為 `T-1:REMIND:1`，最後一段代表輪次。第二輪是另一個事件。若只用要保書編號去重，第二輪合法提醒會被誤擋。
 
 本例在寫入待送事件後就停止。若要接簡訊服務，派送程式還要做下列工作。
 
@@ -757,7 +759,7 @@ jobs.executeJob(ready.getId());
 
 ## 4.6 誰有權把「已上傳」改成「補件收訖」？
 
-Ben 看完文件，打電話請 Amy 幫忙確認收件。兩人都看得到業務系統中的案件摘要，是否都能完成 `waitDocs`？本例把這份責任交給 `ops`，只有 Amy 具備這個角色。文件平台的服務帳號另有 `receive` 權限，最多只能通知文件已到。
+Ben 看完文件，打電話請 Amy 幫忙確認收件。Ben 剛處理過核保，Amy 也能從「我的送件」查到這件申請。他們都能完成 `waitDocs` 嗎？本例把這份責任交給 `ops`，只有 Amy 具備這個角色。文件平台的服務帳號另有 `receive` 權限，最多只能通知文件已到。
 
 在 `demo` 切換帳號，或在 `keycloak` 登出後換人登入。用第 2 章的八百萬元人工件演練下列順序。
 
@@ -768,13 +770,13 @@ Ben 看完文件，打電話請 Amy 幫忙確認收件。兩人都看得到業�
 | Amy 在期限內確認收訖 | 收件任務和兩個計時工作消失，重新出現人工核保 | 人員、任務和時間都通過檢查 |
 | Ben 用上一輪核保的任務 ID 提交 | `409`，新一輪任務還在 | 授權成立也不能使用過期畫面 |
 
-第二步和最後一步刻意繞過畫面，使用[共用 API 測試](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/DeskContract.java)重現。命令也會跑前一節的時鐘測試。
+第二步和最後一步無法從正常畫面送出。可用[共用 API 測試](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/DeskContract.java)重現。該測試使用雙軌件，會審後的補件與複審步驟和上表相同。下列命令也會執行前一節的時鐘測試。
 
 ```bash
 ./gradlew test --tests '*ApiTest.dualReviewWithDocumentsAuditAndOnePolicy' --tests '*TimerTest'
 ```
 
-這裡還有一個很容易漏掉的時間差。Amy 開著待辦去開會，回來時 access token 可能已過期。若 Session 和更新授權仍有效，BFF 可以自行更新。Session 失效就得重新登入。此時若已超過七天，重新登入也不會延長補件期限。登入時效和業務時限分別由 Spring Security 及核保服務判斷。
+這裡還有一個很容易漏掉的時間差。Amy 開著待辦去開會，回來時存取權杖可能已過期。若 Session 和更新權杖仍有效，BFF 可以自行更新。Session 失效就得重新登入。此時若已超過七天，重新登入也不會延長補件期限。登入時效和業務時限分別由 Spring Security 及核保服務判斷。
 
 ---
 
@@ -788,7 +790,7 @@ Ben 看完文件，打電話請 Amy 幫忙確認收件。兩人都看得到業�
 
 ## 5.1 先讀完整主流程
 
-以下是 [nb-master-process.bpmn20.xml](code-examples/nb-workflow-demo/src/main/resources/processes/nb-master-process.bpmn20.xml) 的路徑索引。左右重複出現的 `review`、`chief` 與 `issue` 是同一張圖上的共用節點。英文代碼可直接在 XML 搜尋。
+以下是 [nb-master-process.bpmn20.xml](code-examples/nb-workflow-demo/src/main/resources/processes/nb-master-process.bpmn20.xml) 的路徑索引。下文重複出現的 `review`、`chief` 與 `issue` 是同一張圖上的共用節點。英文代碼可直接在 XML 搜尋。
 
 ```text
 進件 routing
@@ -823,7 +825,7 @@ Ben 看完文件，打電話請 Amy 幫忙確認收件。兩人都看得到業�
 
 ## 5.2 同步與非同步的差別，落在回滾範圍
 
-假設 `review` 核准之後立刻呼叫同步出單程式。若同一份 Spring 交易裡的出單程式拋出未處理例外，剛完成的任務、簽核紀錄、流程變數都有可能一起回滾。使用者再看到待辦，可能誤以為上一次從未要求出單。
+假設 `review` 核准之後立刻呼叫同步出單程式。若出單程式拋出未處理的執行期例外，並讓例外傳出 Spring 交易方法，剛完成的任務、簽核紀錄、流程變數都有可能一起回滾。使用者再看到待辦，可能誤以為上一次從未要求出單。
 
 本例把出單設成非同步。以下是主流程實際使用的服務任務。
 
@@ -838,16 +840,16 @@ Ben 看完文件，打電話請 Amy 幫忙確認收件。兩人都看得到業�
 
 | 時點 | 核保決定 | 出單工作 | 本地保單號碼 |
 |---|---|---|---|
-| 交易 A 尚未提交 | 可能回滾 | 和核保決定一起回滾 | 空 |
+| 交易 A 尚未提交 | 仍可能回滾 | 若回滾，工作也不會保留 | 空 |
 | 交易 A 已提交，尚未取件 | 已保存 | 可執行 | 空 |
 | 交易 B 核心已成功，回覆遺失 | 仍在 | 失敗後等待重試 | 空 |
 | 交易 C 同鍵重取結果並提交 | 仍在 | 成功移除 | 與核心相同 |
 
-`async` 在執行服務任務之前建立工作邊界。背景執行緒執行服務任務時仍然會占用資源，仍須設定連線、讀取和整體逾時。若外部處理需要數十分鐘，宜改成送出請求、持久化等待、收到回覆後再前進。第 7 章會示範如何接回覆。參考 [Flowable 的 Spring 交易整合](https://www.flowable.com/open-source/docs/bpmn/ch05-Spring) 與 [工作執行機制](https://www.flowable.com/open-source/docs/bpmn/ch18-Advanced)。
+`flowable:async="true"` 讓引擎先建立工作。提交後，背景執行器才會在另一筆交易中執行服務任務。背景執行緒執行服務任務時仍然會占用資源，仍須設定連線、讀取和整體逾時。若外部處理需要數十分鐘，宜改成送出請求、持久化等待、收到回覆後再前進。第 7 章會示範如何接回覆。參考 [Flowable 的 Spring 交易整合](https://www.flowable.com/open-source/docs/bpmn/ch05-Spring) 與 [工作執行機制](https://www.flowable.com/open-source/docs/bpmn/ch18-Advanced)。
 
 ## 5.3 把出單設計成可重送的業務操作
 
-[IssueDelegate](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/IssueDelegate.java) 從 `execution.getProcessInstanceBusinessKey()` 取得要保書編號，組成 `S-3:ISSUE:1`。這個鍵的三段代表案件、操作、操作版次。最後一碼固定為 1，因為本例每件只允許一次正式出單。**重試次數不能拿來當操作版次**，否則每一次重試都長得像全新的出單指令。
+[IssueDelegate](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/IssueDelegate.java) 從 `execution.getProcessInstanceBusinessKey()` 取得要保書編號，組成 `S-3:ISSUE:1`。這個鍵的三段代表案件、操作、操作版次。最後一段固定為 1，因為本例每件只允許一次正式出單。**重試次數不能拿來當操作版次**，否則每一次重試都長得像全新的出單指令。
 
 ```java
 String policy = core.issue(no + ":ISSUE:1");
@@ -916,11 +918,11 @@ e.setVariable("policyNo", policy);
 
 任務監聽器可在建立、指派、完成時準備待辦投影。執行監聽器可在特定節點進出時記錄狀態。監聽器被呼叫時，外層交易可能仍未提交。在監聽器直接寄信，後面若回滾，就會寄出一封指向不存在任務的通知。
 
-本例把出單確認寫在成功取得核心結果的 delegate，把通知寫進 outbox。若要改用監聽器，先指定事件、狀態和唯一鍵，例如只有 `issued` 且可查到一致的保單號碼，才把業務投影更新為已出單。不要讓每個普通結束事件都寫入同一個成功狀態，否則第 3 天的提醒分支就可能把案件提前標成已出單。
+本例由 `IssueDelegate` 在取得核心回覆後記錄保單號碼，補件提醒則由 `ReminderDelegate` 寫入 `nb_outbox`。若要改用監聽器，先指定事件、狀態和唯一鍵，例如只有 `issued` 且可查到一致的保單號碼，才把業務投影更新為已出單。不要讓每個普通結束事件都寫入同一個成功狀態，否則第 3 天的提醒分支就可能把案件提前標成已出單。
 
 ## 5.7 主管登出之後，誰還能執行出單工作？
 
-把電腦的時間順序寫在紙上。主管 Cara 核准，業務交易提交，瀏覽器關閉，背景執行器稍後才取到工作。若出單服務一定要拿到 Cara 當時的 Access Token，隔天重試時權杖早已過期，這張保單可能永遠出不了。
+假設主管 Cara 送出核准。交易提交後，她便登出並關閉瀏覽器，背景執行器稍後才取得出單工作。若出單服務一定要拿到 Cara 當時的存取權杖，隔天重試時權杖早已過期，出單作業就可能一直失敗。
 
 本例分開留下兩種證據。`nb_decision` 記下誰在什麼任務做了哪個決定。背景執行器從已提交的工作繼續，`IssueDelegate` 用業務鍵呼叫本機的 `SimulatedCore`。工作不保存使用者密碼、BFF Session ID 或權杖。即使主管送出核准後立刻登出，已提交的出單工作仍可繼續。
 
@@ -930,7 +932,7 @@ e.setVariable("policyNo", policy);
 | 誰呼叫出單服務？ | 本機引擎執行委派程式 | 另設只允許出單的機器身分，指定核心 API 為受眾 |
 | 重試能否多出一張？ | 同一個 `:ISSUE:1` 與模擬核心核對 | 對方須持久保存冪等鍵及原結果，換權杖不能換業務鍵 |
 
-**實驗**　在第 8 章由 Cara 完成覆核後登出，以 Amy 回到「我的送件」重新整理，直到看到 `LAB-` 開頭的模擬保單號碼。工作可能早在登出前就完成。要確定順序，執行 `./gradlew test --tests '*ApiTest.dualReviewWithDocumentsAuditAndOnePolicy'`。這個測試關閉自動取件，等覆核的 HTTP 要求結束，再從測試執行緒執行工作。可對照 `ExecutorTest` 的實際背景取件案例。
+**實驗**　在第 8 章由 Cara 完成覆核後登出，以 Amy 回到「我的送件」重新整理，直到看到 `LAB-` 開頭的模擬保單號碼。工作可能早在登出前就完成。若要單獨確認「覆核請求先結束，出單工作後執行」，請執行 `./gradlew test --tests '*ApiTest.dualReviewWithDocumentsAuditAndOnePolicy'`。這個測試關閉自動取件，等覆核的 HTTP 要求結束，再從測試執行緒執行工作。測試並未在兩步之間登出。可對照 `ExecutorTest` 的實際背景取件案例。
 
 第 7 章會真正用 Keycloak 核發文件平台的服務權杖。那個帳號只供收件，沒有代表主管核准或呼叫遠端保單核心的權限。
 
@@ -940,23 +942,23 @@ e.setVariable("policyNo", policy);
 
 # 第 6 章　改版、稽核與事故查核
 
-週五上線後，客服接到兩通電話。一位客戶想知道，為什麼剛收到的提醒仍寫七天，而新版流程已改成十天。另一位表示已收到保單，作業台卻顯示「出單處理中」。第一通要查版本與實際期限，第二通要查核心回覆與工作狀態。先把兩條查核路徑分開。
+週五上線後，客服接到兩通電話。一位客戶想知道，為什麼剛收到的提醒仍寫七天，而新版流程已改成十天。另一位表示已收到保單，工作台卻顯示「出單處理中」。第一通要查版本與實際期限，第二通要查核心回覆與工作狀態。先把兩條查核路徑分開。
 
 ## 6.1 在途案件到底固定了哪一版？
 
-同一個流程鍵成功部署新定義，通常會取得新的定義版本。按鍵啟動會選取對應範圍內的最新版。若部署策略略過重複資源，重啟服務未必產生新版本。若按規格需要特定版本，先選出符合生效條件的定義，再按 ID 啟動。詳見 [Flowable 部署與版本編號](https://www.flowable.com/open-source/docs/bpmn/ch06-Deployment)。
+同一個流程鍵成功部署新定義，通常會取得新的定義版本。以流程定義鍵啟動時，引擎會選取對應租戶範圍內的最新版本。若部署策略略過重複資源，重啟服務未必產生新版本。若按規格需要特定版本，先選出符合生效條件的定義，再按 ID 啟動。詳見 [Flowable 部署與版本編號](https://www.flowable.com/open-source/docs/bpmn/ch06-Deployment)。
 
 [GovernanceTest.oldInstanceRetainsDefinition](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/GovernanceTest.java) 用一個獨立的流程鍵做實驗。第一版指派給 Alice，第二版改給 Bob，兩份模型的任務鍵都叫 `uwReviewTask`。
 
 | 案件 | 啟動時機與方法 | 預期結果 |
 |---|---|---|
-| `V-1` | 只部署第一版時按鍵啟動 | 即使部署第二版，原待辦仍是 Alice |
-| `V-2` | 第二版部署後按鍵啟動 | 使用第二版，指派 Bob |
+| `V-1` | 只部署第一版時，以定義鍵啟動 | 即使部署第二版，原待辦仍是 Alice |
+| `V-2` | 第二版部署後，以定義鍵啟動 | 使用第二版，指派 Bob |
 | `V-3` | 第二版部署後，指定第一版的定義 ID | 仍能啟動第一版，指派 Alice |
 
 這只證明流程實例綁定定義，以及已建立的任務沒有被改寫。**舊流程仍可能執行今天部署的 Java 程式。** 假設第一版與第二版都引用 `${issueDelegate}`，升級 Spring Bean 後，第一版明天才到達出單節點，也可能呼叫新版 Bean。
 
-因此要把一張要保書所用的版本，拆成幾個可獨立查核的層次。
+因此要分開記錄每件申請使用的流程、規則與程式版本，並保留當時的時限與人員授權資料。
 
 | 層次 | 要保留什麼 | 缺少時會發生什麼 |
 |---|---|---|
@@ -968,7 +970,7 @@ e.setVariable("policyNo", policy);
 
 回到第一通電話。先查該輪 `dueAt` 與當時的核准規格，再查通知模板取的是實際截止值，還是今天的預設天數。若客戶收到的內容與已排定的工作不同，改流程圖未必能修好已發出的通知。
 
-## 6.2 如果真的要搬動在途案件
+## 6.2 如何將在途案件遷移到新版流程？
 
 先決定適用日用送件日、正式受理日還是其他基準。假設只影響生效日後的新進件，就沒有理由改動所有等待中的計時器。若舊版存在必須立即修正的問題，才需要比較保留舊版、相容修補及實例遷移的成本。
 
@@ -986,7 +988,7 @@ e.setVariable("policyNo", policy);
 
 - **引擎歷史**可以用 `HistoryService` 查流程、活動、任務與變數，具體能查到哪些內容，取決於引擎設定和資料是否已清理。
 - **業務決策紀錄**保留每次任務的決定與操作者。正式設計還要考慮適用規則、理由、身分證據、存取控制與完整性驗證。
-- **外部系統證據**包括供應商受理與回條、核心保單號碼和查詢結果。Flowable 節點完成，最多證明該節點的程式成功返回並提交。
+- **外部系統證據**包括供應商受理與回條、核心保單號碼和查詢結果。僅憑歷史活動有結束時間，無法判斷外部操作是否成功。還要查明活動是正常完成、被中斷，或走了錯誤處理路徑。
 
 ### Flowable 8 的歷史等級
 
@@ -1013,7 +1015,7 @@ where c.application_no = ?
 order by d.recorded_at, d.task_id;
 ```
 
-在 `auditKeepsCurrentValueButDecisionTableKeepsBothActions` 中，查 `TX-2` 可以看到先 `NEED_DOCS`、再 `RECEIVED`、最後 `REJECTED`。若只查 `uwDecision` 的歷史變數實例，得到的是最後的 `REJECTED`。一個欄位的最終值無法描述處理過程。若必須判斷同毫秒內的嚴格順序，還要設計每案序號或因果參照。
+在 `auditKeepsCurrentValueButDecisionTableKeepsBothActions` 中執行上面的查詢，代入 `TX-2` 會依序看到 `NEED_DOCS`、`RECEIVED` 和 `REJECTED`。測試本身加上 `step='review'`，只比對兩次核保決定，因此不含內勤收件的 `RECEIVED`。若只查 `uwDecision` 的歷史變數實例，得到的是最後的 `REJECTED`。一個欄位的最終值無法描述處理過程。若必須判斷同毫秒內的嚴格順序，還要設計每案序號或因果參照。
 
 ## 6.4 出單失敗的查核順序
 
@@ -1034,7 +1036,7 @@ var dead = jobs.createDeadLetterJobQuery().processInstanceId(id).list();
 | 核心查不到且結果不明 | 查詢延遲、通路受理紀錄、請求識別碼 | 保留待查狀態，暫緩重送 |
 | 無待辦也無工作 | 實例是否仍在、是否等待訊息、歷史終點 | 從實際等待點或結果查起 |
 
-若兩人搶同一張待辦，可能遇到已被認領、任務不存在、樂觀鎖或業務唯一鍵衝突。失敗交易回滾後再查，若原請求已成功且內容相同，可以回原結果。兩個不同決定不可合併為成功。可重現的輸入錯誤也不該由背景程式無限重試。
+若兩人同時認領一份待辦，可能遇到已被認領、任務不存在、樂觀鎖或業務唯一鍵衝突。失敗交易回滾後再查，如果系統能辨認是同一筆已成功的請求，且內容相同，就可以設計成回傳原結果。本書工作台對已失效的任務 ID 一律回覆 `409`。兩個不同決定不可合併為成功。可重現的輸入錯誤也不該由背景程式無限重試。
 
 ## 6.5 上線前帶著證據驗收
 
@@ -1043,7 +1045,7 @@ var dead = jobs.createDeadLetterJobQuery().processInstanceId(id).list();
 | 引擎與業務交易 | `businessAndEngineRollBackTogether` 在完成任務、建立工作後要求回滾。舊任務復原，決定與工作都消失 |
 | 資料庫結構 | 正式環境採受控 DDL，設定 `flowable.database-schema-update: "false"`，先在相同資料庫產品與版本演練升級、備份和還原 |
 | 停機恢復 | 用持久化資料庫模擬跨過提醒及逾期時間，檢查沒有過期通知，並量測工作消化速度 |
-| 查詢與容量 | 量測群組待辦查詢、最老到期工作延遲、死信數、外部結果未知時長及歷史表成長，依服務目標訂告警 |
+| 查詢與容量 | 量測群組待辦查詢、已到期工作中最長的等待時間、死信數、外部結果未知時長及歷史表成長，依服務目標訂告警 |
 | 封存與清理 | 依資料類型訂保留與停止刪除條件，先抽樣還原一件含補件和覆核的完整紀錄，再核准清除範圍 |
 | 敏感資料 | 抽查流程變數、歷史、工作錯誤訊息、堆疊與日誌，確認沒有意外留下健康資料或憑證 |
 
@@ -1057,7 +1059,7 @@ var dead = jobs.createDeadLetterJobQuery().processInstanceId(id).list();
 
 ## 6.6 有權覆核，就有權調閱所有人的決定嗎？
 
-稽核人員要求查明某張要保書為什麼送到主管手上。核保主管有權完成自己的待辦，能否順便把整個部門的簽核紀錄交給他？這是兩項不同的授權。本例讓北區稽核人員 Helen 逐案查閱，沒有給她核准或重送死信的能力。
+稽核人員要求查明某張要保書為什麼送到主管手上。核保主管有權完成自己的待辦，是否也有權調閱這件申請的所有簽核紀錄？這是兩項不同的授權。本例讓北區稽核人員 Helen 逐案查閱，沒有給她核准或重送死信的能力。
 
 在同一次啟動的工作台裡，用 Amy 複製「我的送件」列出的流程實例 ID。切換為 Helen，在「查核決策紀錄」貼上它。若使用第 2 章的 `demo` 後端，也可以直接比較回覆。請將第一行換成本次送件取得的 ID。
 
@@ -1081,7 +1083,7 @@ Cara 收到 `403`。Helen 收到 `200`，回覆中的 `submission` 記錄受理�
 
 # 第 7 章　文件比流程早到，怎麼接住回覆？
 
-核保員按下「發出照會」，外部文件平台很快就傳回受理通知。此時流程還沒有建立訊息訂閱。回覆程式查不到等待中的執行路徑，便把通知當成無效資料丟掉。幾天後，保戶明明已交齊文件，卻收到逾期提醒。
+核保員按下「發出照會」，外部文件平台很快就傳回文件到件通知。此時流程還沒有建立訊息訂閱。回覆程式查不到等待中的執行路徑，就誤把這份通知當成無效資料丟棄。幾天後，保戶明明已交齊文件，卻收到逾期提醒。
 
 這一章將收件改成一個可單獨執行的實驗。先練習**保存訊息、找到正確的一輪照會、只推進一次**，再討論如何併回第 4 章。主流程仍由內勤確認補件，這個實驗有自己的流程鍵 `receiptLab`。
 
@@ -1114,7 +1116,7 @@ XML 用 `messageRef` 指向訊息宣告的 `id`。Java API 使用的是 `name`�
 
 | 識別碼 | 範例 | 用途 |
 |---|---|---|
-| `event_id` | `E2` | 同一份通知傳了幾次？用來排除傳輸重複 |
+| `event_id` | `E2` | 是否已收過同一份通知？用來辨識重送 |
 | `request_ref` | `REF-B-1`、`REF-B-2` | 此通知屬於哪一輪照會？ |
 | `process_id` | 各輪內部流程 ID | 哪個 Flowable 實例在等這一輪？ |
 | `executionId` | 由訂閱查詢當場取得 | 此刻應該喚醒哪一條路徑？ |
@@ -1125,7 +1127,7 @@ XML 用 `messageRef` 指向訊息宣告的 `id`。Java API 使用的是 `name`�
 
 打開 [ReceiptLab.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/ReceiptLab.java)。先看 `accept`，再看 `apply`。交易式 inbox 是收件端的持久化記錄，作用與第 4 章的待送 outbox 相互對應。
 
-**交易一，先保存。** 只把已驗證的通知存成 `NEW`。提交成功後，傳輸層才適合回覆已接收。如果主鍵衝突，先讓原交易回滾，再讀既有資料核對。這個教學事件只有兩欄，所以 `sameEvent` 比對事件 ID 與照會參照。若事件包含文件清單與版本，還要比對規範化後的內容摘要。
+**交易一，先保存。** `accept` 將通過驗證的通知存成 `NEW`。第 7.6 節的 HTTP 端點會等這筆交易提交，再呼叫 `apply`，最後才回傳處理狀態。即使第二筆交易失敗，第一筆已保存的通知仍在。如果主鍵衝突，先讓原交易回滾，再讀既有資料核對。這個教學事件只有兩欄，所以 `sameEvent` 比對事件 ID 與照會參照。若事件包含文件清單與版本，還要比對規範化後的內容摘要。
 
 **交易二，再套用。** `apply` 對 inbox 列和照會列依固定順序執行 `FOR UPDATE`。先判斷是否已套用、是否已有其他通知完成本輪，再查引擎。
 
@@ -1145,9 +1147,9 @@ runtime.messageEventReceived(MESSAGE, waiting.getId(), Map.of("receiptEvent", ev
 |---|---|---|
 | `PENDING` | 仍為 `NEW` | 尚未建立關聯或尚無訂閱，保留給稍後處理 |
 | `APPLIED` | `APPLIED` | 本事件已套用，再執行得到同一結果 |
-| `STALE` | `STALE` | 同一輪已由另一筆通知完成，保留晚到紀錄 |
+| `STALE` | `STALE` | 同一輪已採用另一筆通知，保留晚到紀錄 |
 
-`PENDING` 是這次處理的回覆值，沒有寫成資料表中的第四種狀態。本例由測試再次呼叫 `apply`。若要接真實平台，應增加下次嘗試時間、最大等待時間、最後錯誤、未配對告警與人工重送紀錄。找不到訂閱也可能代表撤件或識別碼錯誤，無限重查只會掩蓋問題。
+`PENDING` 是方法回傳值。要找仍待處理的資料，請查 `lab_inbox.state='NEW'`。本例由測試或同一事件的重送再次觸發 `apply`，沒有自動輪詢。若要接真實平台，應增加下次嘗試時間、最大等待時間、最後錯誤、未配對告警與人工重送紀錄。找不到訂閱也可能代表撤件或識別碼錯誤，無限重查只會掩蓋問題。
 
 ## 7.4 把三種時間順序逐步跑過
 
@@ -1179,11 +1181,11 @@ runtime.messageEventReceived(MESSAGE, waiting.getId(), Map.of("receiptEvent", ev
 
 若使用中間訊息捕捉事件，不能直接把活動邊界計時器貼在事件圓圈上。可改用包住等待的子流程、可附著邊界事件的接收活動，或用事件型閘道等待互斥結果。選擇前先判斷提醒是否應保留原等待，詳見 [附錄 B](#appendix-b)。
 
-本實驗每輪只接受一筆「整批資料已到」通知。若平台逐份上傳，第二份合法文件會被這個簡化模型視為過期事件。改造時應先把去重單位改為文件與版次，再決定何時送出整批齊備的流程訊息。這是收件契約的改變，單改 BPMN 連線無法解決。
+本實驗每輪只接受一筆「整批資料已到」通知。若平台逐份上傳，第二份合法文件會被這個簡化模型視為過期事件。改造時應先把去重單位改為文件與版次，再決定何時送出整批齊備的流程訊息。此時連收件 API 的資料格式和去重規則都要調整。
 
 ## 7.6 文件平台沒有員工帳號，該怎麼登入？
 
-先分清楚「誰送來通知」與「通知對應哪一輪」。前者由 OAuth 2.0 的 **Client Credentials** 驗證服務身分，後者仍靠 `event_id`、`request_ref` 和 Flowable 訊息訂閱。拿到有效權杖，不能讓舊的照會變成這一輪。
+先分清楚「誰送來通知」與「通知對應哪一輪」。在 `keycloak` 模式下，文件平台以 OAuth 2.0 的 **Client Credentials** 授權流程取得存取權杖，收件端驗證權杖及 `receive` 權限。要判斷通知屬於哪一輪，仍須核對 `event_id`、`request_ref` 和 Flowable 訊息訂閱。拿到有效權杖，不能讓舊的照會變成這一輪。
 
 [文件平台模擬程式](code-examples/nb-workflow-demo/scripts/receipt.mjs)在 Node.js 後端執行。從專案根目錄另開終端機，在第 2 章的 `demo` 或[附錄 E](#appendix-e)的 `keycloak` 已啟動時執行同一個命令。
 
@@ -1202,13 +1204,13 @@ keycloak cases 403
 
 四列各有用意。第一列模擬通知先到，API 已保存但還沒有對應的流程。第二列用完全相同的事件重試，不增加資料列。第三列保留事件 ID 卻換了照會參照，應報衝突。最後讓文件平台嘗試啟動新契約，應被拒絕。換成 `demo`，只有第一欄的模式名稱不同。
 
-**再往下追一步**　腳本沒有替內勤完成 `prepare`，所以預期停在 `PENDING`。執行下列測試，先透過 HTTP 儲存通知，再用 Java 建立收件流程、完成 `prepare`，重送後得到 `APPLIED`。第三次送出時查到原本的 `verify`，證明只建立過一張待辦。
+**再往下追一步**　腳本只送通知，沒有呼叫 `open` 建立 `REF-7` 的收件流程。此時連 `prepare` 都還不存在，所以 API 回傳 `PENDING`。執行下列測試，先透過 HTTP 儲存通知，再用 Java 建立收件流程、完成 `prepare`，重送後得到 `APPLIED`。第三次送出時查到原本的 `verify`，證明只建立過一張待辦。
 
 ```bash
 ./gradlew test --tests '*ApiTest.receiptReplayedAfterSubscriptionWakesOnce'
 ```
 
-正式系統應把來源系統納入去重與照會對照，並檢查它是否有權回報這一批文件。這裡只有一個文件平台，沒有實作輪詢重送、外部文件下載或收件人員的完整作業台。
+正式系統應把來源系統納入去重與照會對照，並檢查它是否有權回報這一批文件。這裡只有一個文件平台，沒有實作輪詢重送、外部文件下載或收件人員的完整工作台。
 
 ---
 
@@ -1218,7 +1220,7 @@ keycloak cases 403
 
 現在輪到你接手一件新契約。保額剛好兩千萬元。醫務審查沒有疑慮，財務審查則希望核保員進一步確認。核保員發出照會，內勤確認文件收齊後，核保員決定核准。接著該做什麼？
 
-先別查 XML。拿張紙寫下三個數字。此時有幾份人工待辦、幾個照會計時器、幾筆可執行的出單工作？再列出「主管同意之後、核心回覆之前」的三個數字。這兩個時間點是本章的驗收題。
+先別查 XML。拿張紙寫下三個數字。此時有幾份人工待辦、幾個照會計時器、幾筆可執行的出單工作？再列出「主管核准已提交、出單工作尚未執行」時的三個數字。這兩個時間點是本章的驗收題。
 
 ## 8.1 不開 IDE 也能看見每一步
 
@@ -1244,14 +1246,14 @@ NB-800 | 終點=issued | 模擬保單=LAB-1
 
 答案是 **1、0、0** 和 **0、0、1**。第一次核准之後，雙軌件還缺主管覆核。第二次核准之後，流程要等出單工作成功。若你預測第一次核准就有出單工作，請回第 3 章看 `route == 'DUAL'` 的出口。若預測第二次核准時流程已結束，請回第 5 章讀非同步邊界。
 
-本章的資料都在一次命令內產生。照會後立即模擬收訖，所以兩個計時器一起取消。第 4 章才是快轉至第 3 天、第 4 天與第 7 天的實驗。第 7 章的 `receiptLab` 是替代收件方案，在這次示範中沒有啟動。
+這次命令列示範的資料都在同一個 JVM 內產生。照會後立即模擬收訖，所以兩個計時器一起取消。第 4 章才是快轉至第 3 天、第 4 天與第 7 天的實驗。第 7 章的 `receiptLab` 是替代收件方案，在這次示範中沒有啟動。
 
 ## 8.2 把每一行對回兩份證據
 
 | 示範觀察 | 引擎端應看到 | 業務端應看到 |
 |---|---|---|
 | 財務意見送出 | `review` 出現，兩個意見變數各自存在 | 醫務、財務各有一筆決定 |
-| 要求補件 | `waitDocs` 與兩個邊界工作 | 第一筆 `review` 記為 `NEED_DOCS` |
+| 要求補件 | `waitDocs` 與兩個邊界計時器 | 第一筆 `review` 記為 `NEED_DOCS` |
 | 確認收訖 | 同一個 `review` 節點出現新任務 | `waitDocs` 記為 `RECEIVED` |
 | 複審核准 | 主管待辦一份 | 第二筆 `review` 記為 `APPROVED` |
 | 主管核准 | `issue` 工作一筆 | `chief` 的操作者與人工核保員不同 |
@@ -1259,7 +1261,7 @@ NB-800 | 終點=issued | 模擬保單=LAB-1
 
 [WalkthroughTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/WalkthroughTest.java) 從歷史回查兩次 `review`、一次 `issue` 與終點，再查六筆人工決定。數一遍這六筆，就是醫務、財務、首次核保、補件收訖、複審、主管。注意只有五種任務定義，卻有六筆決定。這也是第 1 章為何要求用任務 ID 保存核決紀錄。
 
-若想觀察真實交易順序，把中斷點設在 `Walkthrough.show`，第一次進入時記下 `id`。在每次 `complete` 呼叫之後展開查詢結果。特別比較前後兩份 `review` 的任務 ID，再比較整個過程中的流程實例 ID。前者更換，後者保持相同。
+若想觀察真實交易順序，把中斷點設在 `Walkthrough.show`，第一次進入時記下 `id`。`show` 只列出任務定義鍵。要看任務 ID，請在 `Walkthrough.complete` 呼叫 `workflow.decide` 前暫停，記下兩次 `review` 的 `next.getId()` 和 `next.getProcessInstanceId()`。前者更換，後者保持相同。
 
 ## 8.3 將自然語言需求改寫成驗收案例
 
@@ -1267,25 +1269,37 @@ NB-800 | 終點=issued | 模擬保單=LAB-1
 
 ### 練習一　補件可能改變原來的財務意見
 
-**給定**財務意見是根據文件第 1 版提出，原流程已完成兩份會審。**當**作業人員確認第 2 版財務資料到件。**則**原本的醫務意見若仍適用，可以保留，舊財務意見要標成待更新，並且不能建立主管核准或出單工作。
+**給定**　醫務與財務會審都已完成，財務意見依據第 1 版文件。
 
-設計時先保存意見所依據的文件版號。僅補做財務審查時，不要把單一路徑直接接回原本的雙軌匯合，否則又要等一次醫務意見。可以新增一條單獨的財務複核路徑，完成後回到核保，並檢查有效意見的版號。
+**當**　作業人員確認第 2 版財務資料已收到。
+
+**則**　保留仍適用的醫務意見，將原財務意見標為待更新。更新前不得建立主管覆核任務或出單工作。
+
+設計時先保存意見所依據的文件版號。僅補做財務審查時，不要把單一路徑直接接回原本的雙軌匯合，否則又要等一次醫務意見。可以新增一條單獨的財務複審路徑，完成後回到核保，並檢查有效意見的版號。
 
 ### 練習二　主管退回原核保員補充說明
 
-**給定**主管尚未核准。**當**主管選擇退回說明。**則**新增一份核保待辦，保留主管退回原因，原核保員若已調職，改派有權群組。主管原來的待辦要結束，出單工作維持零筆。
+**給定**　案件正在等主管覆核。
+
+**當**　主管選擇退回，要求原核保員補充說明。
+
+**則**　結束主管待辦、保存退回原因，並為原核保員建立新待辦。若他已調職，就改派有權處理的群組。此時出單工作應為零筆。
 
 需要同步修改主管可用決定、路由條件、負責人解析、決策紀錄與測試。原樣照搬 `REJECTED` 會把案件結掉。用 `NEED_DOCS` 又可能錯發保戶照會。先分清誰被要求補充，才能決定要不要開啟客戶期限。
 
 ### 練習三　逾期後平台才補送準時收件證明
 
-**給定**平台有可信時間戳記，但回傳因中斷而晚到。**當**補送通知抵達時，原流程已到 `expired`。**則**保存原結案與收件時間，另開爭議查核，不可硬把通知送給下一輪或覆寫歷史。
+**給定**　平台的可信時間戳記顯示文件在截止前已收到，但通知因連線中斷而延遲。
+
+**當**　補送通知抵達時，原流程已在 `expired` 結案。
+
+**則**　保留原結案時間與平台收件時間，另開爭議查核。不得將通知套用到下一輪或覆寫歷史。
 
 如果這類情況常見，應回到第 4 章調整「到期」的語意，例如先進入待核對清單，等平台回覆或人工確認後才做最終決定。這會多一個等待點，也要為這個等待點安排負責人和處理期限。
 
 ## 8.4 結案前的最後一個問題
 
-主管問「這件完成了嗎？」請先說清楚他問的是哪一件事。任務完成要查該次簽核。流程結束要查實際終點。保單是否存在要向核心核對。若要查保費或契約效力，本書根本沒有提供足夠資料。
+主管問「這件完成了嗎？」請先說清楚他問的是哪一件事。任務完成要查該次簽核。流程結束要查實際終點。保單是否存在要向核心核對。若要查保費或契約效力，還需要收費或契約系統的紀錄。
 
 能把這些問題分開，才有辦法把流程圖變成可測試、能對帳、出錯後知道如何查核的系統。
 
@@ -1320,7 +1334,7 @@ NB-800 | 終點=issued | 模擬保單=LAB-1
 
 ### 怎麼證明有人繞過畫面也簽不了？
 
-[瀏覽器測試](code-examples/nb-workflow-demo/ui/tests/desk.spec.js)為每個人建立分開的瀏覽器環境。除了逐步看畫面，還用實際登入身分驗證三次越權要求，分別為 Ben 進件、Dan 跨區核保、Ben 自行覆核。最後檢查六筆紀錄與模擬保單。實際登入時每個人各有一個 BFF Session，越權測試也帶合法的 CSRF 防護值，才能確認被拒絕的原因是業務權限。工作台啟動後，另開終端機執行下列命令。
+[瀏覽器測試](code-examples/nb-workflow-demo/ui/tests/desk.spec.js)為每個人建立分開的瀏覽器環境。除了逐步看畫面，還以各帳號的身分送出三次越權請求，分別為 Ben 進件、Dan 跨區核保、Ben 自行覆核。最後檢查六筆紀錄與模擬保單。實際登入時每個人各有一個 BFF Session，越權測試也帶合法的 CSRF 防護值，才能確認被拒絕的原因是業務權限。工作台啟動後，另開終端機，從 `nb-workflow-demo` 根目錄執行下列命令。瀏覽器測試會自動產生新編號，可以和手動建立的 `NB-800` 並存。
 
 ```bash
 cd ui
@@ -1338,9 +1352,9 @@ npm run test:e2e
 
 下午四點半，Ben 按下「核准」。系統跳出資料庫錯誤，他重新整理後卻找不到剛才的待辦。客服問「這一件要請 Ben 重簽嗎？」工程師說「我看過紀錄，`complete()` 跑完了」。這句話還不夠回答客服。
 
-**要找出最後一次成功提交的交易。** 在同一筆交易中查得到新狀態，代表目前的工作進度。等交易提交後，其他連線才能依隔離層級看到這次異動。如果第一筆交易已提交，第二筆才失敗，回滾第二筆也無法把第一筆取消。
+**要找出最後一次成功提交的交易。** 在同一筆交易中查得到新狀態，代表目前的工作進度。以本例的讀取已提交資料（Read Committed）為例，其他連線要等這筆交易提交後，才能讀到異動。如果第一筆交易已提交，第二筆才失敗，回滾第二筆也無法把第一筆取消。
 
-這章會真的讓資料庫拒絕寫入。請用第 8 章的 `nb-workflow-demo`，不必啟動 Docker、Keycloak 或 Kafka。
+本章會故意違反資料庫約束，觀察哪些寫入會被撤銷。請用第 8 章的 `nb-workflow-demo`，不必啟動 Docker、Keycloak 或 Kafka。
 
 ## 9.1 一件要保書，跨過幾次交易？
 
@@ -1350,7 +1364,7 @@ npm run test:e2e
 
 | 時間 | 發起者 | 這次提交要讓什麼成立 |
 |---|---|---|
-| 週五 16:30 | Amy 受理 | `nb_case` 有案件與流程 ID，`nb_scope` 有金額、分公司和受理人，Flowable 有核保待辦 |
+| 週五 16:30 | Amy 受理 | `nb_case` 有案件與流程 ID，`nb_scope` 有保額、分區和受理人，Flowable 有核保待辦 |
 | 週一 09:10 | Ben 核准 | 原待辦完成，`nb_decision` 多一筆，出單工作可供背景執行器領取 |
 | 週一 09:11 | 工作執行緒 | 更新本地保單號碼並完成流程，或留下後續處理依據 |
 
@@ -1389,11 +1403,11 @@ HTTP → Spring 代理 → CaseDesk.start
     → 返回代理，嘗試提交
 ```
 
-**同一台資料庫主機**無法保證同一筆交易。兩個 schema 可以透過同一條具備權限的連線更新，兩個指向同一個 schema 的連線池也可能各自提交。先查實際使用的 DataSource、交易管理員與呼叫路徑，再看資料表放在哪裡。參考 [Flowable 的 Spring 整合](https://www.flowable.com/open-source/docs/bpmn/ch05-Spring)及 [Spring 交易傳播](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)。
+**同一台資料庫主機**無法保證同一筆交易。兩個 schema 可以透過同一條具備權限的連線更新，兩個指向同一個 schema 的連線池也可能各自提交。先查實際使用的 `DataSource`、交易管理員與呼叫路徑，再看資料表放在哪裡。參考 [Flowable 的 Spring 整合](https://www.flowable.com/open-source/docs/bpmn/ch05-Spring)及 [Spring 交易傳播](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)。
 
 ## 9.3 實驗一　已經取得流程 ID，最後一行 SQL 卻失敗
 
-從專案根目錄執行。新測試使用獨立的 H2 記憶體資料庫 `tx_probe`，並關閉背景取件，讓我們有時間觀察工作。
+從專案根目錄執行。`FailureAfterEngineTest` 使用獨立的 H2 記憶體資料庫 `tx_probe`，其中的 `TX-1`、`TX-2` 與第 6 章同名案件互不相關。測試也關閉背景取件，讓我們有時間觀察工作。
 
 ```bash
 ./gradlew test --tests '*FailureAfterEngineTest' \
@@ -1425,7 +1439,7 @@ assertThrows(DataIntegrityViolationException.class, () ->
     }));
 ```
 
-在 `approve` 的最後，測試先證實舊待辦已消失、簽核紀錄有一筆、出單工作也有一筆。接著故意讓 `branch` 寫入 `NULL`。這一筆額外 SQL 只用來重現後續寫入失敗，正常核准不會重建受理資料。
+在 `approve` 的最後，測試先證實舊待辦已消失、簽核紀錄有一筆、出單工作也有一筆。接著，`failAfterApproval` 故意將分區欄位 `branch`（圖 9-1 的分公司欄位）設為 `NULL`。這筆額外的 SQL 只用來模擬後續寫入失敗。兩件申請都直接呼叫 `workflow.submit`，只建立 `nb_case` 和流程，省略工作台的 `nb_scope`。因此這次寫入失敗的原因是 `branch` 不允許空值。
 
 `TX-3` 的版本移除外面的 `TransactionTemplate`，原本 `workflow.decide` 上的 `@Transactional` 保留。
 
@@ -1435,7 +1449,7 @@ assertThrows(DataIntegrityViolationException.class,
         () -> failAfterApproval(id));
 ```
 
-| 交易外的查核項目 | TX-2 一起提交 | TX-3 核准已先提交 |
+| 交易外的查核項目 | TX-2 同筆交易回滾 | TX-3 核准已先提交 |
 |---|---|---|
 | 原核保待辦 | 同一個 ID，尚未認領 | 已完成 |
 | 本次核保紀錄 | 0 筆 | 1 筆 |
@@ -1443,7 +1457,7 @@ assertThrows(DataIntegrityViolationException.class,
 | 原受理結果 | 保留 | 保留 |
 | 現在請 Ben 重簽嗎？ | 排除原因後，可重新送出原待辦 | 不可，先查已提交的核准與出單工作 |
 
-測試特別比較任務 ID。若程式偷偷建立一個新的核保任務，待辦筆數同樣是 1，卻已改變流程軌跡。只有比對原 ID 和認領狀態，才能分辨回滾與重新派工。
+測試特別比較任務 ID。若程式在失敗後另建核保任務，待辦筆數同樣是 1，卻已改變流程軌跡。只有比對原 ID 和認領狀態，才能分辨回滾與重新派工。
 
 ## 9.5 實驗三　獨立交易會留下什麼？
 
@@ -1455,7 +1469,7 @@ assertThrows(DataIntegrityViolationException.class,
 |---|---|
 | 核保紀錄必須與任務一起完成 | 讓兩者參與同一個 `REQUIRED` 交易 |
 | 記下失敗嘗試，即使主交易回滾也要留下 | 評估獨立稽核交易，記錄「嘗試失敗」，避免依賴未提交的外鍵 |
-| 上游系統已建立保單 | 查詢遠端結果，依營運規則決定補登或補償 |
+| 遠端核心已建立保單 | 查詢遠端結果，依營運規則決定補登或補償 |
 | 一週後才會收到文件 | 提交等待狀態，收件時另開短交易 |
 
 ## 9.6 例外怎麼走，會改變結果
@@ -1481,9 +1495,9 @@ public void recordDecision(String taskId) throws IOException {
 
 還有一個棘手的情況。資料庫可能已經提交，但瀏覽器剛好斷線。畫面上的紅字只能告訴你這次沒有拿到正常回覆。先查詢，不要把相同的業務決定再送入另一個流程。
 
-**章末練習**　把 `approvalWithinTransaction` 測試方法本身加上 Spring 測試用的 `@Transactional`，想想 `assertThrows` 後的查詢還能代表交易外的觀察嗎？答案是不能直接這樣判斷。外層測試交易可能仍然存在，而且已被標記為 rollback-only。這也是隨書測試刻意讓每個交易真正結束，再重新查核的原因。
+**章末練習**　把 `approvalWithinTransaction` 測試方法加上 Spring 測試用的 `@Transactional`，想想 `assertThrows` 後的查詢還能代表交易外的觀察嗎？答案是不能直接這樣判斷。外層測試交易可能仍然存在，而且已被標記為 rollback-only。這也是隨書測試刻意讓每個交易真正結束，再重新查核的原因。
 
-下一章把出單移到另一個 JVM。請帶著一個問題往下讀。當實驗二的原始待辦或出單工作恢復時，已經寫入另一個資料庫的保單，會跟著消失嗎？
+下一章把出單移到另一個 JVM。請帶著一個問題往下讀。本地交易回滾時，另一個服務已提交的保單會跟著消失嗎？
 
 ---
 
@@ -1491,9 +1505,9 @@ public void recordDecision(String taskId) throws IOException {
 
 # 第 10 章　Flowable 在微服務架構中的應用
 
-保單服務花了 200 毫秒建立保單，回覆卻卡了三秒。流程服務只等兩秒就放棄。這時候，你會讓系統重試嗎？
+保單服務已經建立保單，卻把第一次回覆延後了 3.5 秒。流程服務只等了兩秒就判定讀取逾時。這時候，你會讓系統重試嗎？
 
-如果下一次呼叫一定建立新保單，重試有風險。若保單服務認得這是上一次操作，還能交回原來的保單號碼，復原就有了著力點。本章會把這兩秒拆開來看。
+如果下一次呼叫一定建立新保單，重試有風險。若保單服務認得這是上一次操作，還能交回原來的保單號碼，流程就能用原操作鍵取回結果。本章會把這兩秒拆開來看。
 
 ## 10.1 先決定誰有權回答哪個問題
 
@@ -1506,11 +1520,11 @@ public void recordDecision(String taskId) throws IOException {
 | workflow · 8181 | 誰簽了？現在等什麼？ | BFF 管理登入，流程服務執行 BPMN、保存分流快照和決定 |
 | underwriting · 8183 | 這個分流與核決層級相符嗎？ | 依保額和主管結果再檢核一次 |
 | application · 8182 | 出單用的受理額度是否已保留？ | 一件一筆，拒絕出單時可以釋回 |
-| policy · 8184 | 到底有沒有建立保單？ | 保單號碼與建立結果的權威來源 |
+| policy · 8184 | 到底有沒有建立保單？ | 保單號碼與建立結果的查核依據 |
 
-範例中的「受理額度」是教學用的占用紀錄。`HELD` 表示這一件已占用，不可再配給另一筆出單作業。成功後保留占用，明確拒絕才改為 `RELEASED`。沒有實作公司總額度計算、收費或真實保單契約。拆出這一步，是為了讓下一篇的補償有一筆可以查證的業務資料。
+範例中的「受理額度」是教學用的占用紀錄。`HELD` 代表這件要保書已有一筆額度保留紀錄。`reservation.app_no` 的主鍵可防止同一件重複登記。成功後保留占用，明確拒絕才改為 `RELEASED`。沒有實作公司總額度計算、收費或真實保單契約。拆出這一步，是為了讓下一篇的補償有一筆可以查證的業務資料。
 
-## 10.2 只靠本機 JVM，先跑過五個測試
+## 10.2 在本機啟動四個 JVM，跑完五個測試
 
 停止第 8 章的工作台。從書籍根目錄進入 [REST 專案](code-examples/nb-microservices-rest/)。需要 JDK 25、Python 3.10 以上。Python 只負責啟動服務及發送測試請求，業務程式仍由 Java 執行。使用 macOS 或 Linux 終端機，先確認 `java -version` 也是 25。
 
@@ -1534,7 +1548,7 @@ python3 lab.py verify
 
 ## 10.3 從核准走到第一個遠端交易
 
-第 8 章 Cara 按下核准時，流程已經會建立背景工作。本章保留這個界線，把 `issueDelegate` 替換成 [RestIssue](code-examples/nb-microservices-rest/workflow-service/src/main/java/com/example/insurance/nb/RestIssue.java)。一般成功路線需要三次呼叫。
+第 8 章中，Cara 核准後，引擎便建立出單工作。本章保留這個界線，把 `issueDelegate` 替換成 [RestIssue](code-examples/nb-microservices-rest/workflow-service/src/main/java/com/example/insurance/nb/RestIssue.java)。正常出單需要依序呼叫三個服務。
 
 ```java
 if (!call(e, "CHECK").equals("OK")) throw new BpmnError("ISSUE_REFUSED");
@@ -1547,9 +1561,9 @@ if ("REFUSED".equals(result)) {
 e.setVariable("policyNo", result);
 ```
 
-假設保額是 2,000 萬元。`CHECK` 會再次檢查是否走 `DUAL` 且主管已核准。這道檢查依賴流程服務建立的快照。Ben 能不能簽、Cara 與 Ben 是否同一人，仍由前面幾章的流程服務驗證。遠端檢核通過後才能保留額度與出單。
+假設保額是 2,000 萬元。`CHECK` 會再次檢查是否走 `DUAL` 且主管已核准。這道檢查依賴流程服務保存的分流與金額。若 `CHECK` 回覆 `DENIED`，流程會直接轉入人工查核，此時尚未保留額度，也沒有呼叫保單服務。Ben 能不能簽、Cara 與 Ben 是否同一人，仍由前面幾章的流程服務驗證。遠端檢核通過後才能保留額度與出單。
 
-每次 `call` 先在流程服務的 `dispatch` 登記命令，送 HTTP 請求，再核對回覆的案件、動作、金額及結果碼。這三次遠端呼叫都在**同一次本地背景工作**中發生。每個遠端服務收到請求後，開自己的交易。即使四個 JVM 剛好在同一台機器，Spring 的一般本地交易也無法透過 HTTP 接管對方的提交。可參考 [Spring 宣告式交易的適用範圍](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html)。
+每次 `call` 先在流程服務的 `dispatch` 登記命令，送 HTTP 請求，再核對回覆的案件、動作、金額及結果碼。正常路徑上的三次遠端呼叫都由**同一筆背景工作**執行。每個遠端服務收到請求後，開自己的交易。即使四個 JVM 剛好在同一台機器，Spring 的一般本地交易也無法透過 HTTP 接管對方的提交。可參考 [Spring 宣告式交易的適用範圍](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html)。
 
 代價是等候網路時，流程服務還握有交易資源。範例只呼叫三個短作業，連線與讀取分別限制為一秒及兩秒。正式環境要看尾端延遲、連線池、工作執行緒及重試總時間。遇到可能等上幾分鐘的人工或批次作業，應保存等待狀態，再由外部結果喚醒流程。
 
@@ -1557,7 +1571,7 @@ e.setVariable("policyNo", result);
 
 本書限制一件要保書最多建立一張保單。`NORMAL:ISSUE:1` 表示這件要保書的第一次出單意圖。網路重試十次，尾碼依然是 1。改成 `:2` 就等於宣告另有一次合法的出單意圖，必須另外設計核准條件與資料庫限制。
 
-下面是第三次呼叫的請求樣貌。省略本機服務驗證標頭。
+以下改用測試 01 的 300 萬元自動直通件 `NORMAL`，列出 `ISSUE` 請求的主要欄位。省略主機、訊息長度及本機服務驗證標頭。
 
 ```http
 POST /commands HTTP/1.1
@@ -1582,7 +1596,7 @@ Content-Type: application/json
 
 ## 10.5 把兩秒鐘拆開看
 
-測試 02 用 `SLOW-2` 送一件 300 萬元的自動件，故意略過人工關卡。保單服務的 [HTTP 入口](code-examples/nb-microservices-rest/participant/src/main/java/com/example/insurance/nb/Inspection.java) 先讓 `journal.execute` 經過 Spring 代理正常返回，第一次才在交易外停 3.5 秒。
+測試 02 用 `SLOW-2` 送一件 300 萬元的直通件，故意略過人工關卡。保單服務的 [HTTP 入口](code-examples/nb-microservices-rest/participant/src/main/java/com/example/insurance/nb/Inspection.java) 透過 Spring 代理呼叫 `journal.execute`。交易提交後，若動作是 `ISSUE`、案件編號以 `SLOW-` 開頭，且這個服務行程第一次處理該操作 ID，才會停 3.5 秒再回覆。
 
 | 相對時序 | 保單服務 | 流程服務 |
 |---|---|---|
@@ -1591,31 +1605,32 @@ Content-Type: application/json
 | 下一次背景工作 | 憑原鍵取回已保存的結果 | 重新呼叫檢核、保留與出單 |
 | 全部成功 | 仍然只有一張 | `nb_case.policy_no` 有值，`dispatch` 留下三個結果 |
 
-請注意第二列。受理和核准發生在更早的交易，沒有被撤銷。當下本地 `dispatch` 甚至可能是空的。只憑這張表查無紀錄就判定「從未送出」，會做出錯誤的復原決定。
+請注意第二列。`SLOW-2` 是直通件，沒有人工核准紀錄。受理案件與建立出單工作已在先前的交易中提交。這次背景交易回滾後，連本地 `dispatch` 的三筆操作紀錄也一起撤銷。只憑這張表查無紀錄就判定「從未送出」，會做出錯誤的復原決定。
 
-讀者可以自己改一行，把等待移進 `Journal.execute` 的交易裡。想一想測試為何可能在兩秒時查不到已經建立的保單。等待位置改變了交易提交的時間，也改變了這個測試驗證的故障。
+本例以 `R3/PT5S` 設定背景工作重試。重試時會從 `CHECK` 開始，三次呼叫都沿用各自的原操作鍵。試想，若把延遲移進 `Journal.execute` 的交易裡，結果會如何？其他連線在兩秒時可能還讀不到那張保單。等待位置改變了交易提交的時間，也改變了這個測試驗證的故障。
 
 ## 10.6 實際用工作台做一次
 
-從 REST 專案根目錄執行。兩個身分模式各有自己的資料目錄，重新啟動同一個模式會保留資料。
+在 REST 專案根目錄依序建置 Vue、重新打包、啟動工作台。`lab.py` 直接執行 JAR，若沿用未含 `ui/dist` 的舊檔，首頁就不會顯示。`demo` 與 `keycloak` 分開存檔，重做同一模式請換編號。
 
 ```bash
 (cd ui && npm ci && npm run build)
+./gradlew bootJar
 python3 lab.py demo
 ```
 
-看到 `READY` 後開啟 `http://127.0.0.1:8181/`。先照第 8 章送一件 `REST-2000`，再換一件 `SLOW-300`，將保額改為 300 萬並取消勾選人工檢視。Amy 重新整理「我的送件」。Helen 在「查核決策紀錄」輸入流程 ID，可多看到 `dispatch` 陣列。它按操作 ID 排序，請依動作判讀，不能拿列序推論先後。
+看到 `READY` 後開啟 `http://127.0.0.1:8181/`。照第 8 章送一件 `REST-2000`。再送 `SLOW-300`，保額改為 300 萬元，取消勾選人工檢視。Amy 重新整理「我的送件」，Helen 用流程 ID 查核決策紀錄。`dispatch` 陣列按操作 ID 排序，列序不代表執行順序。
 
-第三件改用 `REFUSE-300`。當保單服務明確回覆 `REFUSED`，流程會先釋回額度，再進入 `reconcile`。核對稽核畫面的 `REFUSED` 與 `RELEASED` 後，切回具內勤角色的 Amy 確認未出單。這一步在真實環境還要有獨立查證結果及相應授權，教學工作台省略外部對帳畫面。
+第三件 `REFUSE-300` 也填 `3000000` 並取消勾選人工檢視。保單服務明確拒絕後，流程釋回額度，進入 `reconcile`。核對 `REFUSED` 與 `RELEASED` 後，由內勤 Amy 確認未出單。正式作業還需獨立對帳及授權，教學工作台省略外部對帳畫面。
 
-使用 Ctrl+C 停止，再依附錄 E 使用同一份教學 Realm。第一個命令會沿用先前建立的 Docker 容器。若已用 JDK 25 在 `localhost:8280` 直接啟動 Keycloak，略過第一行。
+按 Ctrl+C 停止工作台，再依附錄 E 啟用教學 Realm。第一行會建立或啟動容器。若已在 `localhost:8280` 啟動 Keycloak，直接執行第二行。
 
 ```bash
 ./scripts/start-keycloak.sh
 python3 lab.py keycloak
 ```
 
-`workflow-service` 同時提供 BFF 和流程 API。流程服務只能選擇 `demo` 或 `keycloak`，沒有命令列模式 `walkthrough`。實際登入的 Session、access token 和 refresh token 都由這個服務管理。呼叫要保、核保與保單服務時不轉送瀏覽器 Cookie 或人員權杖。內部三個服務只在本機接收由啟動程式產生的臨時共用密鑰。這項簡化無法區分個別服務身分。企業實作可沿用附錄 E 的服務帳號概念，由各服務對指定受眾取得權杖，接受端檢查授權範圍。切勿把人員登入權杖或瀏覽器提供的角色存入工作，等數小時後拿來代表系統出單。
+`workflow-service` 提供 BFF 與流程 API，只支援 `demo` 和 `keycloak`。它管理 Session、存取權杖與更新權杖，不轉送人員憑證。三個本機服務使用啟動時產生的臨時共用密鑰，無法藉此辨別個別服務。正式環境可依附錄 E 讓各服務以自己的帳號取得指定受眾的權杖，由接收端查驗授權範圍。切勿把人員權杖或瀏覽器提供的角色存進背景工作，留待日後出單。
 
 ## 10.7 基本訓練結業題
 
@@ -1623,7 +1638,7 @@ python3 lab.py keycloak
 
 先區分已核准的業務事實和仍未完成的出單工作。保留原簽核結果，按操作 ID 查保單服務及工作狀態。核對已成功的案件，修復回覆或補登。對尚未出單、可以安全重試的案件分批恢復，監看對方負載。結果相互矛盾的案子交人工查核。不要直接修改引擎資料表。
 
-**基本訓練到這裡完成。** 能夠用這兩個專案說明「最後一次提交在哪裡、重試哪一個單位、如何證明只有一張保單」，就已掌握本書的基本目標。若想知道這三千件能否先排隊、保單服務恢復後自行接續，請繼續閱讀進階篇。
+**基本訓練到這裡完成。** 請試著說明最後一次提交在哪裡、重試的單位是什麼、如何證明只出了一張保單。進階篇將示範讓這三千件先排隊，等服務恢復後接續處理。
 
 ---
 
@@ -1635,7 +1650,7 @@ python3 lab.py keycloak
 
 保單服務排定停機半小時。新契約部門接受晚一點拿到保單號碼，但希望核保人員可以繼續簽核。維運人員則希望保單系統恢復時，能控制每分鐘處理幾件，不要讓大量重試同時湧入。
 
-第 10 章的非同步 Job 已經讓核保員能離開畫面。還缺什麼？當服務持續無法連線，工作可能耗盡重試次數，流程團隊得知道保單系統何時恢復、哪些案件需要重啟。這一章將「提出出單要求」和「真正開始出單」分開安排。
+第 10 章的非同步 Job 已經讓核保員能離開畫面。還缺什麼？當服務持續無法連線，工作可能耗盡重試次數，流程團隊得知道保單系統何時恢復、哪些出單工作需要恢復執行。這一章將「提出出單要求」和「真正開始出單」分開安排。
 
 ## 11.1 先比較三種等待方式
 
@@ -1647,7 +1662,7 @@ python3 lab.py keycloak
 
 若服務很快、可用性高，而且呼叫端必須立即知道結果，REST 仍然合適。引入 Kafka 後，多出訊息格式、保留期限、存取權限、積壓量與異常訊息的管理責任。使用者畫面也要能表示「已受理，待出單」。
 
-假設離線時累積 3,000 件，恢復後每分鐘可處理 150 件，仍有 50 件新案進來。穩定條件下每分鐘淨消化 100 件，大約需要 30 分鐘清完。若處理量只有每分鐘 50 件，單靠排隊無法縮短積壓。估算時也要納入重送、下游限流及等待補正的件數。
+假設停機期間累積了 3,000 件，恢復後每分鐘可處理 150 件，同時每分鐘仍有 50 件新案進來。穩定條件下每分鐘淨消化 100 件，大約需要 30 分鐘清完。若處理量只有每分鐘 50 件，單靠排隊無法縮短積壓。估算時也要納入重送、下游限流及等待補正的件數。
 
 ## 11.2 把命令和事件放到時間軸上
 
@@ -1659,14 +1674,14 @@ python3 lab.py keycloak
 
 最常混淆的兩個成功訊號如下。
 
-- 發布者拿到 Kafka 的寫入確認。依設定，訊息已由分割區領導副本或同步中的副本確認。
+- 發布者拿到 Kafka 的寫入確認。本例設定 `acks=all`，分割區的領導副本須等所有同步副本（ISR）確認。本機只有一個副本，這份確認無法證明另一台主機也保存了訊息。
 - 流程收到保單服務的正式回覆，核對成功並寫回本地。現在才能把出單視為完成。
 
-第一個訊號可能早了半小時。如果介面這時候就顯示「已出單」，讀者可以想像客服會接到多少查詢電話。
+第一個訊號可能比第二個早半小時。若介面要顯示進度，收到寫入確認後可以標示「已送出命令，等待結果」。隨書工作台在保單號碼回填前，會一直顯示「尚無模擬保單號碼」。
 
-## 11.3 讀懂一筆紀錄的地址
+## 11.3 用主題、分割區和位移定位一筆紀錄
 
-先想像一份只能往後追加的交易紀錄。Kafka 的 Topic 將相關訊息放在一起，每個 Topic 可以切成多個 Partition。每個 Partition 各有自己的順序。負責保存及提供這些紀錄的伺服器稱為 Broker。
+先想像一份只能往後追加的交易紀錄。Kafka 把相關訊息歸入同一個主題（Topic）。一個主題可分成多個分割區（Partition），各自維持紀錄的順序。負責保存及提供這些紀錄的伺服器稱為 Broker。
 
 | 名詞 | 在出單案例中的意思 | 常見誤讀 |
 |---|---|---|
@@ -1700,7 +1715,7 @@ python3 lab.py lesson
 LESSON_OK topic=nb1234567890.practice partition=0 offset=0 key=NB-1101 value=READY
 ```
 
-打開 [FirstMessage](code-examples/nb-microservices-kafka/workflow-service/src/main/java/com/example/insurance/nb/FirstMessage.java)。`KafkaTemplate.send` 交回一個 Future，呼叫端可以決定何時等待結果。這裡只有一筆訊息，為了觀察方便，以 15 秒作為等候上限。
+打開 [FirstMessage](code-examples/nb-microservices-kafka/workflow-service/src/main/java/com/example/insurance/nb/FirstMessage.java)。`KafkaTemplate.send` 交回一個 Future，呼叫端可以決定何時等待結果。這裡分兩次等待。呼叫 `send` 取得 Future 後，最多等 15 秒取得寫入確認，再用另一個 Future 最多等 30 秒取得消費者讀到的位移。
 
 ```java
 var meta = producer.send(practice.name(), "NB-1101", "READY")
@@ -1708,7 +1723,7 @@ var meta = producer.send(practice.name(), "NB-1101", "READY")
 long offset = received.get(30, TimeUnit.SECONDS);
 ```
 
-第一行取得發送確認的中繼資料。第二行等接收端真的讀到相同 Key 和內容。接收方法在另一條執行緒上執行。
+`meta` 是寫入確認的中繼資料。`received` 則要等消費者讀到相符的 Key 和內容，才會提供位移。接收方法在另一條執行緒上執行。
 
 ```java
 @KafkaListener(topics="${LAB_ID}.practice", groupId="${LAB_ID}.reader")
@@ -1722,7 +1737,7 @@ public void read(ConsumerRecord<String,String> r) {
 
 練習用的 `CompletableFuture` 只活在目前 JVM 裡。把它換成等待數天的核保案，重啟就會失去關聯。下一章把這段等待改成 Flowable 持久化的訊息訂閱。
 
-## 11.5 先讀懂進階專案怎麼接線
+## 11.5 進階專案的主題與服務如何對應？
 
 [建置檔](code-examples/nb-microservices-kafka/build.gradle.kts) 由 Spring Boot 4.1.3 的 BOM 管理 Kafka 相依套件。只有流程服務載入 Flowable。三個參與服務共用命令驗證與去重程式，各自實作業務動作。共用程式碼不代表共用資料庫。
 
@@ -1732,7 +1747,7 @@ public void read(ConsumerRecord<String,String> r) {
 | `.application` | 流程服務 | 新契約服務保留或釋回額度 |
 | `.policy` | 流程服務 | 保單服務出單或查詢 |
 | `.workflow` | 三個參與服務 | 流程服務接收處理結果 |
-| `.dlt` | 各服務的錯誤處理器 | 供維運查核，沒有自動重播 |
+| `.dlt`（死信主題，Dead Letter Topic） | 各服務的錯誤處理器 | 供維運查核，沒有自動重播 |
 | `.practice` | 本章的練習發布者 | 僅 `lesson` 模式的練習讀取者 |
 
 每個模式有自己的前綴。`demo` 和 `keycloak` 各自保存於 `.lab` 之下，避免兩次練習互相讀到對方的結果。這是本機教學上的資料分流，無法取代 Kafka ACL。
@@ -1749,7 +1764,7 @@ public void read(ConsumerRecord<String,String> r) {
 
 # 第 12 章　Flowable 與 Kafka 整合實戰
 
-Cara 已經覆核 `NB-1201`。保單服務在一秒內就可能回覆，也可能明天才回。要讓 JVM 為每一件案件留一條執行緒嗎？如果今晚發版重啟，明早的回覆要交給誰？
+Cara 已經覆核 `NB-1201`。保單服務在一秒內就可能回覆，也可能明天才回。等待期間，JVM 得為每件申請保留一條執行緒嗎？如果今晚發版重啟，明早的回覆要交給誰？
 
 第 7 章處理的是文件平台可能提早回覆。本章的出單命令由我們自己發起，因此可以多做一步。**先讓「等待這個回覆」和「準備發出這個命令」一起提交，才允許訊息離開流程服務。**
 
@@ -1776,13 +1791,13 @@ python3 lab.py demo
 | `NB-1201:RESERVE:1` | WAIT | HELD | 新契約 |
 | `NB-1201:ISSUE:1` | WAIT | LAB-NB-1201 | 保單 |
 
-刷新時可能直接看到最終結果。`WAIT` 只表示流程還沒套用正式回覆，無法單從這個字判斷命令是否已發出。
+重新整理時可能直接看到最終結果。`WAIT` 只表示流程還沒套用正式回覆，無法單從這個字判斷命令是否已發出。
 
 ## 12.2 從第 10 章的 Java 呼叫，改成流程圖上的等待
 
 打開 [Kafka 版 BPMN](code-examples/nb-microservices-kafka/workflow-service/src/main/resources/processes/nb-master-process.bpmn20.xml)。前半段的會審、補件與職務分離維持不變。由原來的 `issue` 開始，將 `CHECK`、`RESERVE`、`ISSUE` 拆成三段。原節點 ID 保留下來，現在負責第一道核決檢核。
 
-先讀比較短的額度保留。以下是原模型中的相鄰節點。
+先看保留額度這一步。以下節錄 Kafka 版模型中相鄰的節點。
 
 ```xml
 <serviceTask id="reserve" name="保留受理額度"
@@ -1807,13 +1822,13 @@ python3 lab.py demo
 
 請在紙上寫兩條執行緒。流程執行緒 A 剛把命令送往 Kafka，還沒走到 `waitReserve`。服務執行緒 B 馬上處理完成。回覆經 Consumer 進入另一條連線，查不到訂閱。即使 A 已建立訂閱，只要交易未提交，B 也可能看不見。
 
-| 寫法 | 回覆太早 | 流程提交後立刻當機 |
+| 寫法 | 回覆會不會早於訂閱提交？ | 當機或回滾的風險 |
 |---|---|---|
 | Delegate 直接發送 | 可能發生 | 還要考慮訊息已送出、資料庫卻回滾 |
-| 只在提交後的記憶體回呼發送 | 已提交本地等待點 | 回呼執行前當機，命令可能消失 |
-| 同交易寫入待送表，由另一個發布者讀取 | 正常讀已提交資料時，能發出就已有訂閱 | 重啟後仍能查到未送列 |
+| 只在提交後的記憶體回呼發送 | 不會，等待點已提交 | 回呼執行前當機，命令可能消失 |
+| 同交易寫入待送表，由另一個發布者讀取 | 不會，發布者只讀取已提交的資料 | 重啟後仍能查到待送紀錄 |
 
-最後一種就是下一章的 Transactional Outbox。這個先後保證只涵蓋從本系統待送表出去的命令。如果合作夥伴可以主動發送事件，仍要像第 7 章那樣設計先收件、稍後再關聯的路徑。
+最後一種就是下一章的 Transactional Outbox。對於 `CHECK`、`RESERVE`、`ISSUE`、`RELEASE`，命令和訂閱都在同一筆交易內建立。第 12.5 節的 `QUERY` 只供查核，沒有對應的流程訂閱。如果合作夥伴可以主動發送事件，仍要像第 7 章那樣設計先收件、稍後再關聯的路徑。
 
 ## 12.4 如何找到唯一正確的等待點？
 
@@ -1827,10 +1842,15 @@ var waiting = runtime.createExecutionQuery()
         .singleResult();
 if (waiting == null)
     throw new IllegalStateException("no matching subscription");
+var vars = answer.result().startsWith("LAB-")
+        ? Map.<String,Object>of("outcome",answer.result(), "policyNo",answer.result())
+        : Map.<String,Object>of("outcome",answer.result());
 runtime.messageEventReceived(name, waiting.getId(), vars);
 ```
 
-在這段程式之前已做幾件事。消費者比對 Record Key 和要保書編號，以案件、動作、版本組成操作 ID，鎖定 `dispatch` 的原命令，核對回覆，再檢查 Inbox。`p.pid()` 來自流程端自己的資料，外部系統不能指定要喚醒哪個流程。
+這段程式只處理能推進流程的回覆。`QUERY` 在寫入查核紀錄後就返回。
+
+進入這段程式前，消費者先比對 Record Key 和要保書編號，以案件、動作、版本組成操作 ID，鎖定 `dispatch` 的原命令，核對回覆，再查收件紀錄（Inbox）。以 `ISSUE` 為例，首次收到有效回覆時，消費者先更新 `dispatch`。若已出單，還會寫入 `nb_case.policy_no`，再嘗試喚醒流程。找不到訂閱時，這些異動會一起回滾。`p.pid()` 來自流程端自己的資料，外部系統不能指定要喚醒哪個流程。
 
 | 識別值 | 例子 | 用途 |
 |---|---|---|
@@ -1840,9 +1860,9 @@ runtime.messageEventReceived(name, waiting.getId(), vars);
 | Process Instance ID | Flowable 建立 | 這一次流程的範圍 |
 | Execution ID | 由訂閱查詢取得 | 真正接收訊息的執行路徑 |
 
-`singleResult()` 找不到會回傳 `null`，找到多筆會失敗。兩種情況都不能任選第一筆喚醒。本書限制每件每類動作一次，同類回覆只有一個有效等待點。若日後改成同時為兩位被保險人出單，操作 ID 還要加入被保險人或子案識別碼，並保存每一筆操作對應的等待範圍。只把尾碼改為 2 還不夠。
+`singleResult()` 查無資料會回傳 `null`，找到多筆就會失敗。本例每案每種動作只有一次。若要同時為兩位被保險人出單，操作 ID 還須納入被保險人或子案識別碼，並分別記錄對應的等待範圍。
 
-可對照 [Flowable 訊息事件與訂閱查詢](https://www.flowable.com/open-source/docs/bpmn/ch07b-BPMN-Constructs)。若只想操作特定一件，使用針對該次執行的訊息關聯，別把廣播事件當作單件通知。
+要通知單一執行路徑，應使用[訊息事件與訂閱查詢](https://www.flowable.com/open-source/docs/bpmn/ch07b-BPMN-Constructs)，避免廣播給所有訂閱者。
 
 ## 12.5 出單超過一分鐘，怎麼辦？
 
@@ -1855,21 +1875,21 @@ runtime.messageEventReceived(name, waiting.getId(), vars);
 </boundaryEvent>
 ```
 
-收到正式結果，子流程正常結束，尚未觸發的計時器隨之取消。先超過期限，計時器便另外排一筆 `QUERY`，原來的 `ISSUE` 訂閱繼續等待。一般練習用 60 秒，故障測試縮為 6 秒。時間到了只表示工作可被取得，實際執行仍受排程與負載影響。
+`SendCommand` 登記 `ISSUE` 時，將 `queryAt` 設為 60 秒後，故障測試則為 6 秒。這段時間包含命令留在待送表的時間。先收到正式結果，子流程就結束並取消未觸發的計時器。若計時器先觸發，會排入一次 `QUERY`，原訂閱繼續等待。到期只代表可以執行，實際時間仍受排程與負載影響。
 
-刻意讓 `QUERY` 與 `ISSUE` 走不同的處理路徑。`QUERY` 讀取保單服務的操作紀錄，將當時看見的結果寫回查核表。`UNKNOWN` 只表示查詢當下無法確認，不能觸發釋回。查到保單號碼也只供對帳，若正式結果已遺失，需要查明原因、重送原事件或走經授權的修復程序。
+`QUERY` 讀取保單服務的操作紀錄，結果只寫回 `dispatch` 的查詢列。重送同一個查詢鍵會被去重，查不到更新的狀態。`UNKNOWN` 表示當下無法確認，不能據此釋回額度。查到保單號碼也只供對帳。若正式結果遺失，須查明原因，再重送原事件或依授權程序修復。
 
-**動手預測**　先收到正式成功，晚一秒才收到查詢回覆，流程不是已經結束了嗎？本例保留 `dispatch`，查詢結果只更新自己的列，不呼叫 `messageEventReceived`，所以不需要再找已經不存在的等待點。計時器與正式結果同時競爭時，仍應允許交易因鎖定衝突回滾並重試。
+**動手預測**　流程已結束，查詢回覆才到，會出錯嗎？本例保留 `dispatch`，處理查詢回覆時不呼叫 `messageEventReceived`，無須再找等待點。若計時器與正式結果同時競爭，仍須處理鎖定衝突與交易重試。
 
 ## 12.6 權限從哪裡來？
 
-用 Ctrl+C 停止工作台後，依附錄 E 執行 `./scripts/start-keycloak.sh` 啟動或沿用教學 Realm，再執行 `python3 lab.py keycloak`。以 Ben 進入工作台，試著尋找自己剛核准那一件的主管覆核待辦，應該看不到。人工授權與第 8 章相同，切換訊息傳遞方式不會讓 Ben 取得新的權限。
+按 Ctrl+C 停止工作台，依附錄 E 執行 `./scripts/start-keycloak.sh`，再執行 `python3 lab.py keycloak`。兩種模式各有自己的資料目錄。請另建 `NB-1202`，依第 12.1 節完成會審。Ben 核准後，應看不到這件主管待辦。改由 Cara 登入並完成覆核，驗證第 8 章的職務分離規則仍有效。
 
-檢視 [Note](code-examples/nb-microservices-kafka/shared/src/main/java/com/example/insurance/nb/Note.java)，訊息中只有案件、動作、金額、分流、主管結果與識別欄位。BFF 的 Session ID、access token 與 refresh token 都不會寫進 Outbox 或 Kafka。人的權限在接受決定時驗證，之後由服務負責把已核准的命令送到指定位置。稽核時才能分開回答「誰核准」和「哪個服務執行」。
+[Note](code-examples/nb-microservices-kafka/shared/src/main/java/com/example/insurance/nb/Note.java) 只帶訊息 ID、案件編號、動作、保額、分流、主管結果與 `result`。BFF 的 Session ID、存取權杖與更新權杖都不進 Outbox 或 Kafka。系統在接受決定時驗證人員權限，之後由服務傳送命令，稽核才能分辨誰核准、哪個服務執行。
 
 本機 Broker 使用明文連線，知道資料格式的人若能寫入主題，就可能偽造符合格式的結果。驗證欄位與核對待辦無法證明發布者身分。正式環境應隔離服務憑證、限制可寫入的主題並啟用安全通道。附錄 F 說明本例共用結果主題的額外限制。
 
-下一章要回答更細的問題。假設正式結果已經喚醒流程，JVM 卻在提交 Kafka 消費進度前消失，同一筆結果會不會讓流程再走一次？
+假設結果已喚醒流程，JVM 卻在提交 Kafka 消費進度前當機，流程會再走一次嗎？下一章來驗證。
 
 ---
 
@@ -1877,9 +1897,9 @@ runtime.messageEventReceived(name, waiting.getId(), vars);
 
 # 第 13 章　可靠訊息傳遞與資料一致性
 
-保單號碼是 `LAB-CRASH`。保單資料庫查得到，Amy 的工作台仍然空白。值班同事打開 Kafka，也找不到這筆回覆。三個人看到的都可能是真的。
+保單號碼是 `LAB-CRASH`。保單資料庫查得到，Amy 在工作台卻看不到保單號碼。值班同事打開 Kafka，也找不到這筆回覆。三個人看到的都可能是真的。
 
-這章會在保單寫入之後、結果發出之前強制停止保單 JVM。重啟後，即使沒有任何人重按核准，工作台也應該取得原來那一張保單。要做到這一點，得讓資料庫記得「還欠別人一個回覆」。
+這章會在保單寫入之後、結果發出之前強制停止保單 JVM。重啟後，工作台應該能收到原保單號碼，無須再送一筆出單命令。要做到這一點，得讓資料庫記得「還欠別人一個回覆」。
 
 ## 13.1 兩次寫入，先做哪一個都可能出事
 
@@ -1897,7 +1917,7 @@ public void approve(String taskId, String no) {
 
 | 故障瞬間 | 已經留下的事實 | 遺漏或矛盾的部分 |
 |---|---|---|
-| 先提交資料庫，還來不及發送 | 流程開始等待 | 沒人知道要出單 |
+| 先提交資料庫，還來不及發送 | 流程開始等待 | 若未留下待送紀錄，重啟後可能漏送命令 |
 | 先發送成功，資料庫最後回滾 | 保單服務可以開始執行 | 本地沒有相應的等待狀態 |
 | Broker 已收到，回覆在網路上遺失 | 遠端可能已有紀錄 | 發布者無法確定，重送可能產生第二筆 |
 
@@ -1917,9 +1937,9 @@ public void enqueue(String target, Note note) {
 }
 ```
 
-在流程端，這筆 SQL 和 `dispatch`、流程等待點一起提交。在保單端，同一個方法則負責把「已建立保單」的結果寫入保單服務自己的待送表。本書有兩端的 Outbox。漏掉回程，開頭那張已經成立的保單仍可能無法回報。
+在流程端，這筆 SQL 和 `dispatch`、流程等待點一起提交。在保單端，同一個方法則負責把「已建立保單」的結果寫入保單服務自己的待送表。命令和回覆兩個方向都要有待送紀錄。漏掉回程，開頭那張已經成立的保單仍可能無法回報。
 
-再讀 `publish`。排程器每輪選取最多 20 筆 `sent_at is null` 的資料，按排入時間及訊息 ID 讀取。逐筆等 Kafka 確認後才更新 `sent_at`。本輪結束後等 350 毫秒再跑。發送失敗會保留原列，下一輪繼續嘗試。
+再讀 `publish`。排程器每輪選取最多 20 筆 `sent_at is null` 的資料，按排入時間及訊息 ID 讀取。逐筆等 Kafka 確認後才更新 `sent_at`。本輪結束後等 350 毫秒再跑。遇到第一筆發送失敗的紀錄時，`publish` 便結束這一輪。該筆紀錄仍未標記，下一輪會再試，排在後面的訊息也因此得等到下一輪。
 
 請在下列兩行之間畫一條線。
 
@@ -1950,18 +1970,20 @@ Note answer = journal.execute(c);
 bus.enqueue("workflow", answer);
 ```
 
-`@Transactional` 包住整個 listener 方法。Inbox、業務異動、`result_log` 與結果 Outbox 共用這個服務的 JDBC 交易。若新增保單失敗，Inbox 那一筆也要消失。若先把 Inbox 單獨提交，下次重送時會誤以為已經成功，反而永遠漏做。
+`@Transactional` 包住整個 listener 方法。Inbox、業務異動、`result_log` 與結果 Outbox 共用這個服務的 JDBC 交易。若新增保單失敗，同一筆交易剛寫入的 Inbox 紀錄也會回滾。若先把 Inbox 單獨提交，下次重送時會誤以為已經成功，反而永遠漏做。
 
 | 再次收到的資料 | 行為 | 保護的對象 |
 |---|---|---|
-| 相同訊息 ID，解析後各欄位相同 | 視為已處理，正常返回 | 避免重複副作用 |
-| 相同 ID，保額或案件不同 | 拋出錯誤，依規則隔離 | 防止錯誤內容被當成成功 |
-| 不同訊息，卻要求同一件建立第二張保單 | 受操作規則及 `policy.app_no` 主鍵限制 | 保護真正的業務唯一性 |
+| 相同訊息 ID，解析後各欄位相同 | 直接返回，不重做業務操作，也不重建回覆 | 避免重複副作用 |
+| 相同 ID，保額或案件不同 | 拋出錯誤，依規則隔離 | 避免把內容衝突誤認為正常重送 |
+| 另換操作 ID，要求同一件再次出單 | 受操作規則及 `policy.app_no` 主鍵限制 | 保護真正的業務唯一性 |
 | 上一次執行到一半已回滾 | 看不到已提交的 Inbox，可以重做 | 避免作業永久遺漏 |
+
+如果保單已建立，流程卻遲遲收不到回覆，重送同一命令會在 `bus.first` 就返回。先檢查原結果的 Outbox 是否已送出，再查流程端的消費進度、Inbox 與死信主題。
 
 隨書 [Note](code-examples/nb-microservices-kafka/shared/src/main/java/com/example/insurance/nb/Note.java) 刻意採取一個命令對一個最終結果。若需求增加「處理中、已完成、更正」等多筆合法事件，不可全部沿用同一個結果訊息 ID。應另定每個事件的識別碼、原始操作參照、事件版本及允許的狀態轉換。
 
-## 13.4 Kafka 的 Offset 和資料庫的 Commit 誰先？
+## 13.4 先提交資料庫交易，還是先提交 Kafka 消費進度？
 
 打開 [lab.yml](code-examples/nb-microservices-kafka/shared/src/main/resources/lab.yml)。消費者關閉自動提交，listener 使用 `ack-mode: record`。本書沒有啟用 Kafka 交易管理員。正常成功路線是下面的順序。
 
@@ -1978,7 +2000,7 @@ bus.enqueue("workflow", answer);
 
 | 機制 | 能做到 | 還要另外設計 |
 |---|---|---|
-| 生產者冪等性 | 減少發布者協定層重試造成的重複紀錄 | 應用程式重啟後重新呼叫 `send`、上游重複要求 |
+| 生產者冪等性 | 避免同一生產者工作階段內，協定層重試同一批次造成重複寫入 | 應用程式重啟後重新呼叫 `send`、上游重複要求 |
 | Kafka Transaction | 在符合條件的 Kafka 讀取、處理、寫回情境中，一起提交輸出與消費進度 | JDBC 資料庫、外部 HTTP 副作用與消費者隔離設定 |
 | 本地交易加 Outbox、Inbox | 已提交的業務結果有待發依據，重送可以辨識 | 保留期限、持續投遞、監控、對帳與人工復原 |
 
@@ -1988,19 +2010,19 @@ Spring Kafka 也提供交易同步。若第一個資源已經提交，第二個�
 
 ## 13.6 重試、隔離與重播的分工
 
-[KafkaLab](code-examples/nb-microservices-kafka/shared/src/main/java/com/example/insurance/nb/KafkaLab.java) 對適合重試的接收錯誤使用 `FixedBackOff(500, 2)`。第一次處理失敗後，最多再試兩次，每次間隔約半秒。被分類為不可重試的錯誤可以直接交給復原處理器。超出嘗試次數後，將原紀錄送到 `.dlt`。若送 DLT 也失敗，設定會要求發布失敗向上傳遞。詳見 [Spring Kafka 錯誤處理](https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html)。
+[KafkaLab](code-examples/nb-microservices-kafka/shared/src/main/java/com/example/insurance/nb/KafkaLab.java) 對適合重試的接收錯誤使用 `FixedBackOff(500, 2)`。第一次處理失敗後，最多再試兩次，每次間隔約半秒。被分類為不可重試的錯誤可以直接交給復原處理器。超出嘗試次數後，將原紀錄送到以 `.dlt` 結尾的死信主題。若送 DLT 也失敗，設定會要求發布失敗向上傳遞。詳見 [Spring Kafka 錯誤處理](https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html)。
 
-這一組設定只管 listener。Outbox 因 Broker 停機送不出去時，是發布排程器稍後再試。Flowable 背景工作執行失敗另由 Job Executor 處理。三者不能合併算成「整個系統最多重試三次」。
+這組設定只適用於 Kafka 監聽器。Outbox 因 Broker 停機送不出去時，是發布排程器稍後再試。Flowable 的非同步工作失敗則由引擎的非同步執行器（Async Executor）處理。三者不能合併算成「整個系統最多重試三次」。
 
-收到一筆 DLT 時，先保存原 Topic、Partition、Offset、Key、錯誤原因與關聯 ID。檢查業務交易是否已提交、等待點是否仍有效、先前有無相同操作，再決定能否使用原訊息重播。如果內容本身有誤，原封不動重送只會再次失敗。需要更正內容時，保留原始事件與修正依據，經授權後依版本契約處理。
+在死信主題（DLT）發現一筆紀錄時，先保存原 Topic、Partition、Offset、Key、錯誤原因與關聯 ID。檢查業務交易是否已提交、等待點是否仍有效、先前有無相同操作，再決定能否使用原訊息重播。如果內容本身有誤，原封不動重送只會再次失敗。需要更正內容時，保留原始事件與修正依據，經授權後依版本契約處理。
 
-## 13.7 一道上線前一定會遇到的題目
+## 13.7 收件紀錄要保留多久？
 
 **問題**　每天清除七天以前的 Inbox 來省空間。營運單位卻允許月底把整個月份的訊息重新播放，會發生什麼事？
 
 前幾週的訊息可能被判定為第一次收到。保單主鍵或許攔得住重複出單，沒有唯一性限制的通知或其他副作用卻可能再做一次。去重資料的保留期間要涵蓋最大重播期間、延遲及復原作業，關鍵業務還需要長期唯一性限制。
 
-本例只有單一發布者，失敗列可能擋住後面的資料，待送表也沒有清理工作。若改成多節點，還要設計索引、領取與到期釋放、同案件順序、退避、最老未送時間和隔離區告警。單純多開幾個排程器會讓同一筆更容易被同時取走。
+本例每個服務各自只有一個發布者，失敗列可能擋住後面的資料，待送表也沒有清理工作。若改成多節點，還要設計索引、領取與到期釋放、同案件順序、退避、最久未送出的訊息已等待多久和隔離區告警。單純多開幾個排程器會讓同一筆更容易被同時取走。
 
 下一章換一個方向。所有訊息都已正確送達，保單服務卻回覆「拒絕出單」。這種情況再重送十次，可能也得不到想要的結果。
 
@@ -2010,11 +2032,11 @@ Spring Kafka 也提供交易同步。若第一個資源已經提交，第二個�
 
 # 第 14 章　Saga 與分散式交易
 
-新契約服務已替案件保留 2,000 萬元的受理額度。十分鐘後，保單服務明確回覆無法出單。這時候有兩張合理的查詢畫面。一張說「額度已保留」，另一張說「沒有保單」。如果沒有人接著做事，這筆額度就會一直被占用。
+新契約服務已替案件保留 2,000 萬元的受理額度。十分鐘後，保單服務明確回覆無法出單。查新契約服務，額度仍是「已保留」。查保單服務，卻顯示「未出單」。這兩筆紀錄都正確，但若流程停在這裡，受理額度就會一直被占用。
 
 我們需要一個能回答「現在該由誰做哪一步」的協調機制。更重要的是，下一步也可能失敗。流程要記得自己走到了哪裡，知道哪些動作仍有義務完成。
 
-## 14.1 從一筆交易，換成一連串可以查證的承諾
+## 14.1 每一步各自提交，失敗後如何補償？
 
 Saga 把跨服務的業務拆成多個各自提交的本地交易。後續無法繼續時，依業務規則執行補償。已提交的事實依然存在。補償會增加新的事實，例如「先前保留的額度已經釋回」。
 
@@ -2048,10 +2070,10 @@ Saga 把跨服務的業務拆成多個各自提交的本地交易。後續無法
 
 打開 [nb-master-process.bpmn20.xml](code-examples/nb-microservices-kafka/workflow-service/src/main/resources/processes/nb-master-process.bpmn20.xml)，從 `issueResult` 的兩條有條件順序流開始閱讀。回覆先由 Java 核對，再把 `outcome` 交給流程。正常情形只有兩種正式結果。
 
-- 保單號碼符合這一件預期的 `LAB-` 編號，流程到達 `issued`。
+- Java 先核對號碼是否等於 `LAB-` 加上本案編號。通過後，閘道以 `outcome.startsWith('LAB-')` 判斷成功，前往 `issued`。
 - `REFUSED` 表示保單服務已確認這次操作沒有建立保單，流程要求釋回額度。
 
-另外有一條預設路徑到 `hold`。它保護未預期的流程變數。若收到格式錯誤或前後內容不一致的訊息，可能在進入閘道前就被 Listener 拒絕，最後落到 DLT。這兩種異常需要分開查。
+另外有一條預設路徑到 `hold`。當 `outcome` 能正常求值、卻不符合任一條件時，流程才會走這條路。變數缺漏或型別錯誤仍可能使運算式求值失敗。若收到格式錯誤或前後內容不一致的訊息，可能在進入閘道前就被 Listener 拒絕，最後落到 DLT。這兩種異常需要分開查。
 
 ```xml
 <sequenceFlow id="refusal" sourceRef="issueResult" targetRef="release">
@@ -2061,7 +2083,7 @@ Saga 把跨服務的業務拆成多個各自提交的本地交易。後續無法
              flowable:delegateExpression="${sendCommand}"/>
 ```
 
-後面還有 `waitRelease`。發出釋回要求只完成了一半。流程要收到 `RELEASED`，才能交給內勤對帳。這裡刻意使用一般服務任務、訊息捕捉事件及排他閘道，把補償過程明畫出來。BPMN 也有專門的 Compensation Event 與補償處理器。本例沒有使用這些標記，亦沒有假設引擎會自動回滾遠端 HTTP 或 Kafka 作業。
+後面還有 `waitRelease`。發出釋回要求只完成了一半。流程要收到 `RELEASED`，才能交給內勤對帳。這裡刻意使用一般服務任務、訊息捕捉事件及排他閘道，把每一步補償明確畫出來。BPMN 也有專門的 Compensation Event 與補償處理器。本例沒有使用這些標記，亦沒有假設引擎會自動回滾遠端 HTTP 或 Kafka 作業。
 
 核決層級若一開始便得到 `DENIED`，還沒有任何額度被占用，模型會直接進入人工查核。不要為了路徑一致，就發一筆無物可還的釋回命令。
 
@@ -2074,34 +2096,34 @@ update reservation set state='RELEASED'
 where app_no=? and amount=? and state='HELD'
 ```
 
-更新一筆才算符合預期。若更新零筆，可能是編號錯誤、金額不同，或早有另一個流程釋回。不能碰到零筆就一律回覆成功。正常的相同命令重送，應先由 Inbox 或已保存的操作結果擋住。
+預期只更新一筆。零筆可能表示編號錯誤、金額不符或早已釋回，須查明原因。重送原命令時，Kafka 版用 Inbox 去重，REST 版從 `result_log` 回傳原結果，都不會再釋回一次。
 
-再做一次心算。假設受理額度是以數值保存，每次補償直接把可用額度加回 2,000 萬元，相同命令來兩遍會怎樣？若沒有檢查原占用狀態，第二次就多釋出 2,000 萬元。實務上可讓占用明細、總額調整、去重紀錄和結果 Outbox 在同一筆本地交易完成。隨書只操作占用明細。
+若每次補償都直接加回 2,000 萬元，重送一次就多釋出 2,000 萬元。實務上可在同一筆本地交易中更新占用明細、調整總額，並寫入去重紀錄與結果 Outbox。隨書範例只記占用明細，未調整總額。
 
 ## 14.5 有三種失敗特別容易判斷錯誤
 
 ### A　沒有收到回覆
 
-先維持等待。查 `ISSUE` 操作 ID、結果 Outbox、消費進度及 DLT。若查到保單號碼，優先修復結果傳回路徑。若目前查無紀錄，也要確認是否仍有排隊或執行中的命令。單次查無資料不等於明確拒絕。
+保留 `waitIssue` 訂閱，查 `ISSUE` 操作 ID、結果 Outbox、消費進度及 DLT。已有保單號碼就優先修復回覆管道。查無紀錄時仍可能有命令在排隊或執行，不能推論已拒絕出單。
 
 ### B　保單系統已經回覆 REFUSED，但新契約服務停機
 
-這時應等的是 `RELEASE`。原先的出單請求已經有答案，重送出單反而可能造成混亂。若停機時間過長，對仍在等待的釋回作業告警。服務恢復後檢查命令是否已被處理、結果是否在待送表，再決定要重試哪一端。
+此時只等 `RELEASE` 的回覆 `RELEASED`，無須重送出單命令。停機過久應對待釋回案件發出警示。服務恢復後，先查命令處理狀態與結果待送表，再決定重試哪一端。
 
 ### C　已出單，後續通知寄送失敗
 
-先確認出單事實，保留保單號碼。若通知可以獨立重送，就重送通知。涉及收費、撤銷、契約效力或客戶權益的處理，必須交由公司核定的業務程序判斷。教學模型沒有實作保單撤銷，也不提供依逾時自動撤銷的規則。
+確認出單並保留保單號碼。通知能獨立重送就只重送通知。涉及收費、撤銷、契約效力或客戶權益，須依公司核定程序處理。教學模型未實作保單撤銷，也不會逾時自動撤銷。
 
 ## 14.6 實作　跟著一件拒絕案走到底
 
-用第 12 章的工作台，Amy 送件 `REFUSE-1401`，金額設 300 萬元，取消人工檢視。這個前綴只存在於 [Policy](code-examples/nb-microservices-kafka/policy-service/src/main/java/com/example/insurance/nb/Policy.java) 的教學條件。受理與核決檢核都通過，保單服務卻明確拒絕出單。
+用第 12 章的工作台，Amy 送件 `REFUSE-1401`，保額輸入 `3000000`，取消勾選「告知需人工檢視」。編號以 `REFUSE-` 開頭會觸發 [Policy](code-examples/nb-microservices-kafka/policy-service/src/main/java/com/example/insurance/nb/Policy.java) 的教學條件。受理與核決檢核都通過，保單服務卻明確拒絕出單。
 
 1. 複製流程 ID。Helen 查詢 `dispatch`，應看見 `CHECK=OK`、`RESERVE=HELD`、`ISSUE=REFUSED` 和 `RELEASE=RELEASED`。
 2. 先別急著結案。`RESERVE` 那列為何仍是 `HELD`？那是當時保留成功的歷史回覆。新契約服務裡當前的 `reservation.state` 已經改為 `RELEASED`。
 3. 切回 Amy，在「確認核心拒絕且未出單」待辦查核後送出「確認未出單」。Helen 再查同一個流程 ID，會多一筆 `CONFIRMED_NO_POLICY`。
 4. 以第 15 章的測試 10 補上工作台看不到的證據。這項測試會先向內部查詢端點確認保單零張、占用已釋回，再完成內勤作業。
 
-這一章最重要的設計判斷，是哪一個事實足以授權下一個動作。`REFUSED` 可以啟動特定補償。`WAIT`、`UNKNOWN`、HTTP 逾時或 DLT 有一筆訊息，都不足以作同樣的決定。
+本例中，`REFUSED` 足以啟動釋回作業。`WAIT`、`UNKNOWN`、HTTP 逾時或 DLT 裡的一筆訊息都不足以授權釋回。
 
 ---
 
@@ -2111,7 +2133,7 @@ where app_no=? and amount=? and state='HELD'
 
 這一次請把自己當成接手系統的值班工程師。上午九點，Amy 來電說昨天主管已經核准，今天仍然看不到保單。你有三分鐘做第一輪判斷。要先找核保主管、流程平台、Kafka 維運，還是保單系統？
 
-本章有兩份劇本。第一份由七個人完成一件 2,000 萬元的雙軌件，確認權限與操作紀錄。第二份用較短的自動件反覆製造故障，確認跨系統復原。分開做，才能知道出錯的是人工授權，還是核准以後的出單作業。
+本章有兩份劇本。第一份由七個人完成一件 2,000 萬元的雙軌件，確認權限與操作紀錄。第二份以不經人工核保的直通件模擬各種故障，確認跨系統復原。分開做，才能知道出錯的是人工授權，還是核准以後的出單作業。
 
 ## 15.1 先把系統跑起來
 
@@ -2130,7 +2152,7 @@ python3 lab.py keycloak
 
 | 目錄 | 第一次閱讀先看什麼 |
 |---|---|
-| `workflow-service` | BFF 管理登入與權杖，`CaseDesk` 檢查人員權限，`SendCommand` 登記工作，`ResultListener` 套用回覆 |
+| `workflow-service` | BFF 管理登入與權杖，`CaseDesk` 檢查人員權限，`SendCommand` 登記待送命令，`ResultListener` 套用回覆 |
 | `underwriting-service` | [CheckApproval](code-examples/nb-microservices-kafka/underwriting-service/src/main/java/com/example/insurance/nb/CheckApproval.java) 依保額與主管結果再檢核 |
 | `application-service` | `Reservation` 負責保留與釋回 |
 | `policy-service` | `Policy` 唯一能建立保單，也能查詢過去的出單結果 |
@@ -2152,7 +2174,7 @@ python3 lab.py keycloak
 | 4 | Finn 完成財務意見，選有疑慮 | 兩條分支都到齊，北區核保人員可以看見待辦 |
 | 5 | Dan 登入 | 南區核保角色無法處理這一件 |
 | 6 | Ben 要求補件，Amy 確認收訖 | 第二輪核保使用新的任務 ID |
-| 7 | Ben 核准 | 他兼具主管角色，仍看不到自己的覆核待辦 |
+| 7 | Ben 核准 | 他兼具主管角色，仍看不到這件申請的覆核待辦 |
 | 8 | Cara 覆核通過 | 人工階段完成，開始背景作業 |
 | 9 | Amy 重新整理我的送件 | 最後應見 `LAB-NB-1501` |
 | 10 | Helen 依流程 ID 查詢 | 六筆人工決定，另外有三個正常跨服務結果 |
@@ -2166,7 +2188,7 @@ PW_CHANNEL=chrome python3 lab.py browser-demo
 PW_CHANNEL=chrome python3 lab.py browser-keycloak
 ```
 
-[瀏覽器劇本](code-examples/nb-microservices-kafka/ui/tests/desk.spec.js) 每次建立新案件，另外送出 Ben 進件、Dan 跨區核保及 Ben 自行覆核三次未授權要求，逐一確認收到 `403`。它檢查最終保單與六筆決定。若要核對實際保單資料表有幾張，接著跑第二份劇本。
+[瀏覽器劇本](code-examples/nb-microservices-kafka/ui/tests/desk.spec.js) 每次建立新案件，另外送出 Ben 進件、Dan 跨區核保及 Ben 自行覆核三次未授權要求，逐一確認收到 `403`。它會檢查畫面是否出現 `LAB-` 開頭的號碼，以及稽核紀錄是否有六筆決定。若要核對實際保單資料表有幾張，接著跑第二份劇本。
 
 ## 15.3 劇本二　讓系統在不同位置失敗
 
@@ -2178,7 +2200,7 @@ python3 lab.py verify
 
 [啟動程式](code-examples/nb-microservices-kafka/lab.py) 會建立新的暫存資料夾、隨機命名的 Compose 專案與專用 Kafka 測試磁碟區（volume）。測試 Broker 使用 29092，平常練習用的 19092 不受停機測試影響。故障演練只會停止自己開出的 Java 子程序與測試 Broker。請保留它列出的暫存路徑，結束時測試 Broker 與測試磁碟區會移除，服務日誌與 H2 檔案留在該路徑供查核。
 
-[scenarios.py](code-examples/nb-microservices-kafka/scenarios.py) 透過 HTTP 建立 300 萬元、無人工檢視旗標的案件。它刻意等待觀察到某個狀態才進行下一步。實際所需時間視電腦與容器狀態而定。
+[scenarios.py](code-examples/nb-microservices-kafka/scenarios.py) 透過 HTTP 建立 保額 300 萬元、`disclosureFlag=false` 的直通件。若省略旗標，進件會被拒絕。測試會先等到指定狀態出現，才進行下一步。同一件申請可用來驗證多種情境，因此 12 個情境只建立 8 個主流程。實際所需時間視電腦與容器狀態而定。
 
 | 編號 | 故障或操作 | 通過前必須有的證據 |
 |---|---|---|
@@ -2186,10 +2208,10 @@ python3 lab.py verify
 | 02 | 停止測試 Broker 後進件 | 日誌出現 `PUBLISH_PENDING`，檢核仍在 WAIT，啟動後完成出單 |
 | 03 | 停止保單服務 | ISSUE 等待中，恢復後只有一張 |
 | 04 | 再送原出單命令 | 保單端確實收到重複訊息，筆數維持一 |
-| 05 | 保單提交後暫停結果發布，強制結束保單 JVM | 流程仍在等待，重啟後取回原號碼 |
+| 05 | 先暫停結果發布，等保單提交後強制結束保單 JVM | 流程仍在等待，重啟後取回原號碼 |
 | 06 | 喚醒流程後立即製造唯一鍵錯誤 | 回滾後能以相同訊息重新喚醒，保單仍只有一張 |
-| 07 | 再送已完成的成功事件 | 流程端留下重複紀錄的觀察訊號，保單號碼不變 |
-| 08 | 保單服務離線超過縮短的期限 | QUERY 與 ISSUE 同時等待，恢復後兩個結果都能查到 |
+| 07 | 再送已完成的成功事件 | 流程服務記下 `DUPLICATE`，保單號碼不變 |
+| 08 | 保單服務離線超過縮短的期限 | `dispatch` 中 QUERY 和 ISSUE 都是 WAIT，恢復後兩個結果都能查到 |
 | 09 | 發送錯誤 JSON，另送同 ID 不同金額 | 真的從 DLT 讀到兩筆，沒有新增保單 |
 | 10 | 保單服務明確拒絕 | 查到零張、額度已釋回，人工確認後待辦消失 |
 | 11 | 保單服務離線時重啟流程服務 | 同一個流程 ID 仍在等待，恢復後能接住回覆 |
@@ -2199,7 +2221,7 @@ python3 lab.py verify
 
 **測試 05** 的做法是先讓保單發布器看到 `pause-publisher` 檔案，暫停對外發布。保單 Consumer 仍然可以處理命令。等查詢端點讀到一張保單，流程端仍顯示 `WAIT`，才強制終止這個測試子程序。移除暫停標記並重啟同一資料目錄後，就可以靠已提交的 Outbox 補送。
 
-**測試 06** 換成流程服務發生故障。第一次接到 `ROLLBACK` 的出單成功結果時，程式已經執行 `messageEventReceived`，這時刻意再插入同一個 Inbox 主鍵。唯一鍵衝突會使本地交易失敗。第二次處理若先前的 Inbox 已獨立提交，就會提早返回。若等待點已經獨立消失，就會找不到訂閱。正常結果是兩者都回滾，再由同一筆結果成功推進流程。
+**測試 06** 換成流程服務發生故障。第一次接到 `ROLLBACK` 的出單成功結果時，程式已經執行 `messageEventReceived`，這時刻意再插入同一個 Inbox 主鍵。唯一鍵衝突會使本地交易失敗。第二次處理若先前的 Inbox 已獨立提交，就會提早返回。若等待點已經獨立消失，就會找不到訂閱。正常結果是兩者都回滾，再由同一筆結果成功推進流程。若在 `ROLLBACK` 也看到 `QUERY`，代表當時等候時間超過 6 秒。查詢不會取代 `ISSUE` 的正式回覆。
 
 這兩個測試故意把故障放在交易界線的兩側。05 靠「先前提交的資料還在」復原，06 靠「這次尚未提交的資料一起撤回」復原。要解釋差別，請回到第 9 章的兩個核准實驗。
 
@@ -2232,13 +2254,13 @@ select message_id, queued_at, sent_at from bus_outbox
 
 ## 15.6 這套練習距離正式上線還有哪些工作？
 
-這套專案使用本機 H2 檔案、單一 Broker、每個主題一個分割區、單一發布者。重啟實驗驗證程序重新啟動後仍可找回資料。主機磁碟毀損、資料中心切換、跨區災難復原和連續高流量都沒有在此驗證。
+這套專案使用本機 H2 檔案、單一 Broker、每個主題一個分割區，每個服務各有一個發布者。重啟實驗驗證程序重新啟動後仍可找回資料。主機磁碟毀損、資料中心切換、跨區災難復原和連續高流量都沒有在此驗證。
 
 進入公司環境前，先與相關團隊確認下列事項。
 
 - **資料與版本**　正式資料庫的隔離層級、唯一性限制、結構遷移、既有流程版本及舊訊息相容性。禁止直接拿練習資料庫自動更新設定套用正式庫。
 - **授權與個資**　服務憑證、主題權限、權杖受眾、金額與識別資料最小化、DLT 與日誌遮罩。教學用 H2、HTTP 和 Kafka 均不可放真實客戶資料。
-- **維運**　最老待送時間、消費延遲、最久未結案時間、各階段失敗率、重播授權及對帳責任。補償本身也要有負責人與處理期限。
+- **維運**　最久待送時間、消費延遲、最久未結案時間、各階段失敗率、重播授權及對帳責任。補償本身也要有負責人與處理期限。
 - **驗收**　以公司的資料庫、網路延遲、尖峰負載和實際授權規則重跑故障情境。測試證據要能指出故障前、故障中和復原後的狀態。
 
 ## 15.7 回答第一章的問題
@@ -2265,7 +2287,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 java -version
 ```
 
-從書稿目錄進入專案，接著使用附在專案裡的 Wrapper。首次執行需能下載 Gradle、外掛與 Maven Central 依賴。Windows PowerShell 使用 `.\gradlew.bat` 取代 `./gradlew`。
+從書稿目錄進入專案，接著使用附在專案裡的 Wrapper。首次執行時，Wrapper 會下載指定版本的 Gradle，接著由 Gradle 下載外掛與 Maven Central 的相依套件。Windows PowerShell 使用 `.\gradlew.bat` 取代 `./gradlew`。
 
 ```bash
 cd code-examples/nb-workflow-demo
@@ -2325,7 +2347,7 @@ tasks.test {
 tasks.processResources { from("ui/dist") { into("static") } }
 ```
 
-`platform` 匯入 Boot 的依賴版本管理。這個專案用真實流程引擎和自行撰寫的核心替身，不需 Mockito，因此從測試依賴排除。這也避免在 JDK 25 下為本例載入不需要的 Java Agent。`tasks.test` 固定時區並停用 JUnit 平行執行，以免同一引擎中的測試互相更動時鐘。
+`platform` 匯入 Spring Boot 的相依套件版本清單（BOM）。這個專案用真實流程引擎和自行撰寫的核心替身，不需 Mockito，因此在測試相依套件中排除它。這也避免在 JDK 25 下為本例載入不需要的 Java Agent。`tasks.test` 固定時區並停用 JUnit 平行執行，以免同一引擎中的測試互相更動時鐘。
 
 要查 Gradle 解析出的實際版本，從專案目錄執行下列指令。
 
@@ -2336,7 +2358,9 @@ tasks.processResources { from("ui/dist") { into("static") } }
 ./gradlew test --tests '*VersionTest' --rerun-tasks
 ```
 
-判讀時分開看建置工具 JVM、Java toolchain、測試 JVM 和實際載入的引擎。只確認 `java -version` 無法證明其他三處一致。若想進一步確認編譯產物，可執行 `javap -verbose build/classes/java/main/com/example/insurance/nb/NbWorkflowApplication.class`。Java 25 產物的 `major version` 為 69，可對照 [Java 虛擬機器規格第 4 章](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html)。
+判讀時分開看建置工具 JVM、Java toolchain、測試 JVM 和實際載入的引擎。`java -version` 只顯示目前終端機找到的 Java 版本。用 `./gradlew --version` 看 Gradle 的 JVM，`./gradlew -q javaToolchains` 列出可用的 JDK，再以 `VersionTest` 確認測試 JVM 和實際載入的套件。
+
+若想進一步確認編譯產物，可執行 `javap -verbose build/classes/java/main/com/example/insurance/nb/NbWorkflowApplication.class`。以 Java 25 為目標版本編譯時，類別檔的 `major version` 為 69，可對照 [Java 虛擬機器規格第 4 章](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-4.html)。
 
 ## A.3 執行方式與資料庫
 
@@ -2374,7 +2398,7 @@ server:
 
 | 執行方式 | 資料庫 | 誰執行工作 |
 |---|---|---|
-| `WorkflowLab` 衍生的整合測試、`QuickStartTest` | `nb` | 測試覆寫設定、關閉背景取件，主動快轉與執行 |
+| `WorkflowLab` 衍生的整合測試、`QuickStartTest` | `nb` | 兩者都關閉背景取件。`WorkflowLab` 另提供時鐘與工作控制方法，`QuickStartTest` 只處理人工任務 |
 | `ExecutorTest` | `nb_executor` | 啟用真正的背景執行器，等待非同步出單成功 |
 | `walkthrough` | `nb_walkthrough` | [專用設定](code-examples/nb-workflow-demo/src/main/resources/application-walkthrough.yml) 關閉背景取件，示範程式逐步列印再執行 |
 | `demo` | `nb_demo` | 本機工作台、模擬使用者、背景工作啟用 |
@@ -2418,7 +2442,7 @@ DMN、CMMN 兩個引擎使用 `testImplementation`，模型放在 `src/test/reso
 | [ReceiptTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/ReceiptTest.java) | 3 | 早到、晚到、重複與內容衝突 |
 | [WalkthroughTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/WalkthroughTest.java) | 1 | 雙軌件端到端，覆核後只執行一次出單活動 |
 | [GatewayTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/GatewayTest.java) | 13 | 三種閘道各四組輸入，另加錯用排他匯合的反例 |
-| [DmnRoutingTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/DmnRoutingTest.java) | 12 | 九筆路由與原因碼比對，另驗證缺值、零命中與重疊 |
+| [DmnRoutingTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/DmnRoutingTest.java) | 12 | 九組輸入各驗證路由與原因碼，另驗證缺值、零命中與重疊 |
 | [CmmnFinanceTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/CmmnFinanceTest.java) | 6 | 直接釐清、兩種調查順序、未知值、結案與撤回 |
 | [DemoApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/DemoApiTest.java) | 8 | 共用 HTTP 行為、無效模擬帳號與模式限制 |
 | [KeycloakApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/KeycloakApiTest.java) | 19 | 共用 HTTP 行為、換碼、JWT、Session 隔離、CSRF、更新失敗及禁止身分混用 |
@@ -2437,7 +2461,7 @@ DMN、CMMN 兩個引擎使用 `testImplementation`，模型放在 `src/test/reso
 | 測試偶爾抓不到工作 | 檢查背景執行器是否和手動取件競爭，以及是否查了其他測試的案件 |
 | 輸出含 `reply lost after issue` | 在 `IssueTest` 這是刻意模擬的失敗。還要看重試及號碼一致的斷言是否通過 |
 | 有歷史終點，卻沒有保單號碼 | 先分辨 `declined`、`expired`、`notIssued` 和 `issued`，並排除提醒分支的 `reminderEnd` |
-| 重啟之後原案件消失 | 本例採 H2 記憶體資料庫。持久化資料庫與真正跨重啟測試須另設環境 |
+| 重啟之後原案件消失 | 基礎專案使用 H2 記憶體資料庫。要觀察重啟後的案件，請用第 10 章或第 15 章的檔案資料庫，並沿用同一個身分模式與資料目錄 |
 
 ---
 
@@ -2485,7 +2509,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 
 有個容易誤判的名字。「人工核保」雖然由人處理，若希望有人能在待辦清單認領它，就選 User Task。Manual Task 適合標示引擎無須管理的實體工作。若要等外勤完成拜訪才能前進，請建一個「確認拜訪結果」的使用者任務，或等拜訪系統回傳事件。
 
-再看第 1 章的任務 A 與任務 C。圖上只有一個 `review`，但一張要保書走回來兩次，就會有兩筆任務實例。讀圖時把「這是什麼工作」和「這是第幾次執行」分開。
+再看第 1 章的任務 A 與任務 C。圖上只有一個 `review`，但同一件申請第一次到達這裡、補件後又回來一次，就會有兩筆任務實例。讀圖時把「這是什麼工作」和「這是第幾次執行」分開。
 
 ## B.3 事件的三個維度
 
@@ -2493,7 +2517,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 
 **第二個維度是方向。** 捕捉事件（catch）等待某件事發生，拋出事件（throw）表達某件事已發生。以信封為例，空心信封表示捕捉，實心信封表示拋出。要有實際的傳輸程式，信封圖示本身不會送出 HTTP 或把訊息寫入佇列。
 
-**第三個維度是影響範圍。** 邊界事件發生時，要不要中斷它附著的活動？看外圈虛實線。這個問題和「事件是不是計時器」各自獨立。
+**第三個維度是影響範圍。** 邊界事件發生時，要不要中斷它附著的活動？看外圈虛實線。計時器邊界事件可以中斷，也可以不中斷。兩者在 XML 中分別對應 `cancelActivity="true"` 與 `cancelActivity="false"`。錯誤邊界事件則一定會中斷所附著的活動。
 
 ![圖 B-2，補件收訖任務的虛線提醒計時器保留原任務，實線逾時計時器取消任務](figures/b02-timers.svg)
 
@@ -2508,7 +2532,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 | 普通結束 None End | 結束抵達此處的路徑 | 其他平行路徑仍可繼續 |
 | 終止結束 Terminate End | 終止所在作用域內的執行 | 放在最外層提醒分支，可能把仍在等補件的主線一起結束 |
 
-圖 B-2 若把 `reminderEnd` 換成最外層的終止結束事件，請重新預測第 4 章「第 4 天補件」的結果。正確預測是第 3 天可能就失去補件任務。這是模型審查時很值得問的一題。
+假設把圖 B-2 的 `reminderEnd` 改成最外層的終止結束事件，第 4 天還能補件嗎？若第 3 天的提醒分支已走到這個事件，整個流程便會終止，補件待辦也會一併消失。
 
 ## B.4 參與者、泳池與泳道
 
@@ -2518,7 +2542,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 
 **圖 B-3　第 7 章的協作視角。** 上方是未展開內部流程的泳池。下方是壽險公司的可執行流程。虛線在下方的訊息捕捉事件結束，接下來沿實線走到文件檢查。
 
-同一個泳池裡的核保員和主管交接，用順序流。跨泳池交換資料，用訊息流。跨兩個泳池的實線順序流，等於假設一個參與者能替另一個參與者直接安排下一步。可查閱 [OMG 規格第 9 章，尤其 9.4 節 Message Flow](https://www.omg.org/spec/BPMN/2.0.2/PDF)。
+同一個泳池裡的核保員和主管交接，用順序流。跨泳池交換資料，用訊息流。BPMN 不允許順序流跨越泳池邊界，也不允許用訊息流連接同一泳池內的兩個活動。可查閱 [OMG 規格第 9 章，尤其 9.4 節 Message Flow](https://www.omg.org/spec/BPMN/2.0.2/PDF)。
 
 泳道表達責任歸屬，不會自動把組織帳號轉成候選人。圖 B-3 描述協作關係，實際的 [receipt-lab.bpmn20.xml](code-examples/nb-workflow-demo/src/main/resources/processes/receipt-lab.bpmn20.xml) 只部署下方流程。上方平台由測試模擬，兩者的關聯由 `ReceiptLab` 實作。
 
@@ -2537,7 +2561,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 
 **圖 B-4　只看一般人工件和雙軌件。** 用兩枚硬幣代表兩條執行路徑。遇到並行分叉，在醫務和財務各放一枚。財務先完成，把一枚放在匯合點，此時不能往右走。醫務也到，收回一枚，剩下一枚才能走向人工核保。
 
-接著只拿一枚硬幣走一般人工件。你會發現它從上方繞過兩個加號。如果把它接到右邊的加號，雙軌件將等不到第三個抵達者。反過來，若把右邊加號改成 X，兩個分支各抵達一次，可能建立兩份核保待辦。
+接著只拿一枚硬幣走一般人工件。你會發現它從上方繞過兩個加號。如果把它接到右邊的加號，雙軌件會一直等著第三條分支，一般件也會等著另外兩條分支。反過來，若把右邊加號改成 X，兩個分支各抵達一次，可能建立兩份核保待辦。
 
 事件型閘道也有一個常見錯用。「滿三天提醒後仍繼續等待」不適合直接建成「提醒或收到補件，誰先到就選誰」。提醒先到會讓另一個等待失效。圖 B-2 的非中斷邊界事件正好表達了兩者要共存。
 
@@ -2578,7 +2602,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 |---|---|---|
 | 把照會的發出、提醒、收件包成一組 | 內嵌子流程 `subProcess`，收合時下方有加號 | 邊界計時器附在整組還是只附在收件任務？ |
 | 不同商品共用同一份體檢流程 | 呼叫活動 `callActivity`，粗框 | 呼叫哪一版？哪些變數輸入、哪些結果傳回？ |
-| 每份醫療文件各建立一份審查 | 多實例 `multiInstanceLoopCharacteristics` | 三條直線代表並行，三條橫線代表循序。集合何時確定？ |
+| 每份醫療文件各建立一份審查 | 多實例 `multiInstanceLoopCharacteristics` | 三條豎線代表並行，三條橫線代表循序。集合何時確定？ |
 | 可能反覆要求不同資料 | 明確的回程連線或迴圈 | 何時結束？如何區分輪次？前一輪資料何時失效？ |
 | 在整段受理期間處理撤回通知 | 事件子流程 `subProcess triggeredByEvent="true"` | 哪些狀態可以撤回？要中斷主線嗎？已出單如何處理？ |
 
@@ -2615,9 +2639,9 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 
 | 要求 | 刻意破壞哪個地方 | 應由哪個測試抓到 |
 |---|---|---|
-| 未知決定不得出單 | 把無條件預設線改指向 `issue` | `unknownCodeCannotIssueEvenIfCallerBypassesService` 應找不到 `hold` |
+| 未知決定不得出單 | 把 `unknownDecision` 的 `targetRef` 從 `hold` 改為 `issue` | `unknownCodeCannotIssueEvenIfCallerBypassesService` 應找不到 `hold` |
 | 提醒不得取消收件 | 將 `day3` 的 `cancelActivity` 改成 `true` | `remindThenDayFour` 應找不到原來的任務 B |
-| 主管不能提前核決 | 讓雙軌核准略過 `chief` | `parallelJoinAndCountersign` 應找不到主管待辦 |
+| 雙軌件核准後不得略過主管覆核 | 讓雙軌核准略過 `chief` | `parallelJoinAndCountersign` 應找不到主管待辦 |
 
 請在練習副本中一次只改一處，先寫下預測，再執行測試。若變更後連部署都失敗，記錄是哪一條模型驗證規則阻擋。若能部署但測試失敗，說明業務規格需要額外的斷言保護。若測試仍全部成功，就要回頭檢查測試是否真的經過改動的路徑。
 
@@ -2627,7 +2651,7 @@ Activity 是工作的總稱。Task 表示在這張圖裡不再細分的工作。
 
 # 附錄 C　DMN 決策建模與核保分流
 
-商品人員問：「如果把雙軌會審的門檻從兩千萬元調到兩千五百萬元，哪些案件會改送別的單位？原本五百萬元以下的案件會受到影響嗎？」
+商品人員問核保主管「如果把雙軌會審的門檻從兩千萬元調到兩千五百萬元，哪些案件會改送別的單位？原本五百萬元以下的案件會受到影響嗎？」
 
 打開第 3 章的 Java 程式就能找出門檻。但要讓商品人員、核保主管與工程師一起確認改動的範圍，最好能把**輸入、判斷條件、輸出與臨界值**放在同一張表上。這正是本附錄要做的事。
 
@@ -2642,7 +2666,7 @@ DMN 的全名是 Decision Model and Notation，中文可譯為「決策模型與
 | 這張要保書需要哪一種審查？ | 本附錄的 DMN 決策表 | 給定資料與規則版本，就能求出結果 |
 | 醫務與財務誰先完成？要等兩邊嗎？ | 第 3 章的 BPMN | 需要記住哪些工作已完成，以及誰仍在等待 |
 | 財務人員收到新證明後，還要安排哪些調查？ | 附錄 D 的 CMMN 個案 | 要隨新增的證據與專業判斷調整工作 |
-| 客戶最後能否承保？ | 另訂完整核決規格 | 這張分流表沒有足夠資料，也沒有核決權限 |
+| 公司最後是否接受這件投保申請？ | 另訂完整核決規格 | 這張分流表沒有足夠資料，也沒有核決權限 |
 
 本例只回答第一題。決策鍵叫 `nbRouting`。主要輸出 `route` 決定由哪一條路繼續，第二個輸出 `reason` 讓查核人員知道原因。同樣回傳 `MANUAL` 的兩張要保書，一張可能是告知內容需要檢視，另一張可能只因為保額超出自動處理範圍。
 
@@ -2663,11 +2687,11 @@ DMN 的全名是 Decision Model and Notation，中文可譯為「決策模型與
 | Business Knowledge Model，業務知識模型 | 表達可重複呼叫的計算邏輯 | 不同商品共用的保額折算函式 |
 | Knowledge Source，知識來源 | 指明規則或判斷的依據 | 經核准的商品核保手冊與適用版次 |
 
-後兩項在這個小型模型中沒有使用。假設需求改成「看累計保額」，原先的兩個輸入就不夠。某人這次申請 400 萬元，另有 1,700 萬元有效保額。若教學規格採兩者直接相加，決策輸入會變成 2,100 萬元，結果可能從 `STP` 變成 `DUAL`。只改門檻數字，無法補回原本缺少的資訊。
+後兩項在這個小型模型中沒有使用。假設需求改成「看累計保額」，原先的兩個輸入就不夠。某人這次申請 400 萬元，另有 1,700 萬元有效保額。假設告知旗標為 `false`，而新規格按兩者合計的 2,100 萬元分流，結果就會從 `STP` 變成 `DUAL`。只改門檻數字，無法補回原本缺少的資訊。
 
 ## C.3 逐列讀完一張可執行的決策表
 
-先約定輸入格式。`amount` 是新臺幣整數元，必須大於零。`disclosureFlag` 是布林值，`true` 代表告知內容需人工檢視。外部若沒有提供旗標，就在求值前拒絕這次輸入。用 `false` 補空值，會讓部分資料不全的低保額案件直接通過。
+先約定輸入格式。`amount` 是新臺幣整數元，必須大於零。`disclosureFlag` 是布林值，`true` 代表告知內容需人工檢視。外部若沒有提供旗標，就在求值前拒絕這次輸入。用 `false` 補空值，會讓部分資料不全的低保額案件誤走直通路徑。
 
 這張表使用 **Unique（U）** 命中原則。每一列的輸入條件必須全部成立，該列才算命中。表中的「不限」表示這一列不再依該欄區分，進件時仍必須提供有效的布林值。
 
@@ -2760,17 +2784,17 @@ return engine.getDmnDecisionService().createExecuteDecisionBuilder()
 
 | 故障 | 怎麼重現 | 測試觀察 |
 |---|---|---|
-| 資料不完整 | 告知旗標缺值、保額為零或負數 | `route` 在呼叫引擎前拒絕，避免把未知當成否 |
+| 資料不完整 | 告知旗標缺值、保額為零或負數 | 測試輔助方法 `DmnRoutingTest.route` 在呼叫引擎前拒絕，避免把未知當成否 |
 | 沒有命中 | 刻意繞過輸入檢查，直接用 0 元求值 | 結果清單為空。Unique 無法保證每個輸入都有答案 |
 | 規則重疊 | 在另一個決策鍵 `overlapLab` 中，把 R3 的上限改為含等號 | 兩千萬元同時符合兩列，嚴格模式下 `isFailed()` 為真 |
 
-另有九組有效輸入，逐筆比對預期路由、原因碼，以及第 3 章 `NewBusinessWorkflow.route` 的結果。合計 **12 個測試案例**。重疊的模型只存在測試資料庫，書中原始決策表保持正確。
+另有九組有效輸入。每組都先檢查 DMN 輸出的路由和原因碼是否各自符合預期，再把路由與第 3 章 `NewBusinessWorkflow.route` 的回傳值比對。原 Java 函式只回傳路由，沒有原因碼。合計 **12 個測試案例**。重疊的模型只存在測試資料庫，書中原始決策表保持正確。
 
 ### 回答開頭的改版問題
 
-如果把門檻調到兩千五百萬元，R3 的上限與 R4 的下限必須同步修改。以本表其他條件不變為前提，原保額介於 **20,000,000 至 24,999,999 元** 的案件會從 `DUAL` 改為 `MANUAL`。五百萬元以下的兩列不受影響。若只把 R4 調高，缺口內的案件會變成零列命中。
+如果把門檻調到兩千五百萬元，R3 的上限與 R4 的下限必須同步修改。以本表其他條件不變為前提，原保額介於 **20,000,000 至 24,999,999 元** 的案件會從 `DUAL` 改為 `MANUAL`。五百萬元以下的兩列不受影響。若沿用工作台一千萬元的核決上限，這批改走 `MANUAL` 的案件仍須送主管覆核。若只把 R4 調高，缺口內的案件會變成零列命中。
 
-建議把 19,999,999、20,000,000、24,999,999、25,000,000 四筆分別交給新舊表，兩種告知旗標都測一次。這是延伸練習，隨書測試採用原兩千萬元門檻。正式切換時，先確認哪些案件採用新規則，以及既有案件補件後要沿用原版還是重新判定。單用決策鍵選取目前的規則，無法說明舊案當時適用哪一版。
+建議把 19,999,999、20,000,000、24,999,999、25,000,000 四筆分別交給新舊表，兩種告知旗標都測一次。這是延伸練習，隨書測試採用原兩千萬元門檻。如果也要調整隨書專案，須同步檢查 Java 分流函式、工作台提示與兩套微服務的 `CheckApproval`。否則新決策表可能送出 `MANUAL`，核保服務卻仍按兩千萬元門檻回覆 `DENIED`。正式切換時，先確認哪些案件採用新規則，以及既有案件補件後要沿用原版還是重新判定。單用決策鍵選取目前的規則，無法說明舊案當時適用哪一版。
 
 ## C.8 決策完成後，工作由誰接手？
 
@@ -2800,7 +2824,7 @@ CMMN 是 Case Management Model and Notation，中文可譯為「個案管理模�
 |---|---|---|
 | DMN | 依這批資料，是否需要追加調查？ | 一次求值產生建議結果，以及原因碼 |
 | CMMN | 這個特案有哪些調查可以開始？哪些證據仍缺？ | 個案存續期間的工作、啟動條件、里程碑及結案狀態 |
-| BPMN | 財務意見交回之後，新契約主流程往哪裡走？ | 由核保員複審，符合指定條件再交主管 |
+| BPMN | 財務意見交回之後，新契約主流程往哪裡走？ | 由核保員審查，符合指定條件再交主管 |
 
 如果實際需求永遠只有兩個分支，用 BPMN 排他閘道搭配並行閘道也能做完。本例刻意縮小，讓你能看清楚執行機制。當調查項目愈來愈多，工作可能因後續資料而新增、取消、重做，且有些要由受授權人員決定啟動時，才更值得比較 CMMN 與原有方案的維護成本。
 
@@ -2808,7 +2832,7 @@ CMMN 是 Case Management Model and Notation，中文可譯為「個案管理模�
 
 ![圖 D-1，同一份財務特案計畫，補件足夠時可直接提出意見，仍有疑義時則需要兩項調查](figures/d01-case-paths.svg)
 
-**圖 D-1　兩個個案的執行紀錄對照。** 這是一張閱讀表。左欄的觀察時點方便對照兩次執行，不要求每一張要保書都經過表內的工作。
+**圖 D-1　兩個個案的執行紀錄對照。** 左欄列出觀察時點。沿著同一列橫向比較，就能看出兩件申請各自啟動了哪些工作。
 
 先看第三列。情境 A 從未建立「訪談」與「專家審查」這兩份人工待辦。兩項工作仍然寫在同一份模型裡，但啟動條件沒有成立。再看倒數第二列。兩邊都已達成「證據已備齊」的里程碑，仍有一份「提交財務意見」要做。**證據備齊、財務意見交回、核保核准，是三個不同的事實。**
 
@@ -2826,7 +2850,7 @@ CMMN 是 Case Management Model and Notation，中文可譯為「個案管理模�
 <humanTask id="interview" name="訪談"/>
 ```
 
-`interview` 定義工作本身，`piInterview` 則把這項工作放進財務特案計畫，並說明什麼時候可以啟動。當引擎真的建立一份訪談待辦，還會再產生執行期的任務 ID。這與第 1 章的任務 A、任務 C 共享同一個核保節點，卻有不同的任務 ID，是相近的觀念。
+`interview` 定義工作本身，`piInterview` 則把這項工作放進財務特案計畫。`startInterview` 是進入條件的 ID，指向 `needMore` 這組啟動條件。引擎建立訪談待辦時，還會產生執行期的任務 ID。這與第 1 章的任務 A、任務 C 共享同一個核保節點，卻有不同的任務 ID，是相近的觀念。
 
 | 名稱 | 本例識別碼 | 用途 |
 |---|---|---|
@@ -2839,7 +2863,7 @@ CMMN 是 Case Management Model and Notation，中文可譯為「個案管理模�
 | Business Key，業務鍵 | `NB-800-F1` 等 | 讓業務系統找到這一次調查 |
 | Task ID，任務 ID | `task.getId()` | 完成這次訪談所用的識別碼 |
 
-如果調查再分為「資料蒐集」與「專業判讀」，可以用 Stage 將相關工作分成階段，各自設定啟動及完成條件。本例只有最外層的個案計畫，沒有多加巢狀階段。文件影像也不放在個案變數中。完整證明應由有權限控管的文件系統保管，個案只保存必要參照與判斷結果。
+如果調查再分為「資料蒐集」與「專業判讀」，可以用 Stage 將相關工作分成階段，各自設定啟動及完成條件。本例只有最外層的個案計畫，沒有多加巢狀階段。文件影像也不放在個案變數中。完整證明應由具備存取控制的文件系統保管，個案只保存必要參照與判斷結果。
 
 ## D.4 Sentry 怎麼決定啟動哪些工作？
 
@@ -2888,7 +2912,7 @@ CMMN 是 Case Management Model and Notation，中文可譯為「個案管理模�
 </sentry>
 ```
 
-若把 `bothDone` 拆成兩個 Sentry，再分別掛到 `piReady` 的兩個進入條件，就把「兩份都要」改成「任一份即可」。模型可能仍能部署，卻會提早要求財務人員交出意見。測試真正要抓的就是這個差異。
+若保留 `directReady`，再把 `bothDone` 拆成兩個 Sentry，讓訪談與專家審查各自對應一個進入條件，就把「兩份都要」改成「任一份即可」。模型可能仍能部署，卻會提早要求財務人員交出意見。測試真正要抓的就是這個差異。
 
 Flowable 的一般 Sentry 評估可以記住先前已滿足的事件部分，因此先完成訪談、稍後交回專家報告也能滿足這一組條件。若規格要求只在指定事件當下判斷，須額外核對觸發模式，不能假設稍後修改變數永遠無影響。參考 [Flowable CMMN 指南的 Sentry evaluation](https://www.flowable.com/open-source/docs/cmmn/ch06-cmmn)。
 
@@ -2907,7 +2931,7 @@ Flowable 的一般 Sentry 評估可以記住先前已滿足的事件部分，因
 
 ## D.6 待辦清空了，個案怎麼還開著？
 
-這是設計本實驗時實際遇到的問題。選 `CLEAR`，提交財務意見之後，人工待辦數是 0，但個案實例查詢仍然回傳 1 筆。反而是較複雜、真的做過兩項調查的案件，能順利結案。
+把模型複製一份，將 `autoComplete` 改為 `false`。在這份對照模型中選擇 `CLEAR`，再提交財務意見，人工待辦數會降為 0，但查詢執行中的個案仍會得到 1 筆。為什麼會和圖 D-1 的結果不同？
 
 要查原因，先分清楚工作定義、計畫項目實例及人工待辦。引擎裡的計畫項目有自己的生命週期。以下挑出讀案例最常碰到的幾個狀態，並非完整的狀態轉移表。
 
@@ -2919,7 +2943,7 @@ Flowable 的一般 Sentry 評估可以記住先前已滿足的事件部分，因
 | `completed` | 此項工作已正常完成 | 不再列為待辦 |
 | `terminated` | 在尚未正常完成前被終止 | 不應當成已交付的調查成果 |
 
-在直接釐清的案例中，`piInterview` 和 `piExpert` 沒有啟動，卻仍是 `available`。如果保留 `autoComplete="false"`，在這份模型下，這兩個選項會阻止引擎自行完成整個個案。只看人工任務清單永遠找不到它們。
+在直接釐清的案例中，`piInterview` 和 `piExpert` 沒有啟動，卻仍是 `available`。在 `autoComplete="false"` 的對照模型裡，這兩個尚可啟動的項目會阻止自動結案。要找出原因，得查計畫項目實例，光看人工待辦清單看不出來。
 
 實驗使用的主要模型做了兩個設定。
 
@@ -2936,11 +2960,11 @@ Flowable 的一般 Sentry 評估可以記住先前已滿足的事件部分，因
 </planItem>
 ```
 
-第一個設定允許未啟動的選用項目不再擋住自動結案。第二個設定明定財務意見是必要項目。只有在必要工作已達結束狀態，且沒有其他進行中的工作等條件都滿足後，引擎才會自動完成個案。若業務還要求確認意見內容、簽署人與文件版本，必須在提交時另行驗證，光靠 `requiredRule` 無法證明內容正確。
+第一個設定允許未啟動的選用項目不再擋住自動結案。第二個設定明定財務意見是必要項目。在本例的正常路徑中，財務人員提交意見後，必要工作已完成，也沒有其他工作仍在進行，引擎便會自動結案。若業務還要求確認意見內容、簽署人與文件版本，必須在提交時另行驗證，光靠 `requiredRule` 無法證明內容正確。
 
 ## D.7 用 Flowable 8 重現兩種結案方式
 
-[完整測試 CmmnFinanceTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/CmmnFinanceTest.java) 使用獨立的 H2 資料庫 `nb_cmmn`。開案時，指定個案定義鍵、外部識別碼與初始變數。
+[完整測試 CmmnFinanceTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/CmmnFinanceTest.java) 使用獨立的 H2 資料庫 `nb_cmmn`。開案時，指定個案定義鍵、業務鍵與初始變數。
 
 ```java
 var c = engine.getCmmnRuntimeService().createCaseInstanceBuilder()
@@ -2985,7 +3009,7 @@ assertEquals(List.of("piExpert", "piInterview"), available);
 | 主流程收到結果 | 檢查是否仍在等這一輪，保存去重紀錄與處理結果 | 舊輪回覆誤推進新一輪等待 |
 | 任一方撤回或改版 | 撤回原因、已完成項目、仍需保存的證據 | 用終止掩蓋已有成果，或讓另一端無限等待 |
 
-若個案完成時主流程還沒建立訂閱，第 7 章的 inbox 做法就派上用場。先保存回覆，再依請求識別碼嘗試交付。若收到的只是調查終止通知，就應轉入核對撤回原因的路徑，不能沿用正常交回意見的路徑。
+若個案完成時主流程還沒建立訂閱，第 7 章的收件匣（Inbox）做法就派上用場。先保存回覆，再依請求識別碼嘗試交付。若收到的只是調查終止通知，就應轉入核對撤回原因的路徑，不能沿用正常交回意見的路徑。
 
 ### 最後一題
 
@@ -3001,7 +3025,7 @@ assertEquals(List.of("piExpert", "piInterview"), available);
 
 Ben 是核保員，也兼任主管。他以核保員身分核准一件兩千萬元的要保書。下一站正好要找主管。Keycloak 回答「Ben 有主管角色」，Flowable 也確實建立了主管任務。為什麼工作台要拒絕他？
 
-因為公司問的其實是「**Ben 有沒有資格覆核這一件？**」登入系統知道他是誰，流程引擎知道目前等哪一站，業務系統才有這件要保書的簽核紀錄。本附錄用同一套程式把三份資訊接起來，最後親手送出一個應該被拒絕的要求。
+因為公司問的其實是「**Ben 有沒有資格覆核這一件？**」登入系統知道他是誰，流程引擎知道目前等哪一站，業務系統才有這件要保書的簽核紀錄。本附錄用同一套程式把三份資訊接起來，最後透過測試送出一個應該被拒絕的請求。
 
 - 想先操作，讀 E.1、E.4 至 E.6，再走[第 8 章](#chapter8)的多人演練。
 - 想理解程式，先看 E.2、E.3 和 E.7 至 E.12。開著 [CaseDesk.java](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CaseDesk.java) 對照每一項判斷。
@@ -3053,9 +3077,9 @@ Amy 第一次打開工作台，伺服器還不知道她是誰。她在 Keycloak 
 | 名稱 | 放在哪裡 | 能做什麼 |
 |---|---|---|
 | 授權碼（code） | 短暫經由瀏覽器回到後端回呼網址 | BFF 搭配用戶端機密與 PKCE 驗證值交換權杖，不能拿來核保 |
-| ID token | 後端 OIDC 登入資料 | BFF 確認登入者的 `sub`，不當作 API 存取憑證 |
-| Access token | 後端 Session | 供後端驗證 `nb-api` 受眾及業務角色 |
-| Refresh token | 後端 Session | 由 BFF 送往 Keycloak 更新權杖 |
+| 身分權杖（ID token） | 後端 OIDC 登入資料 | BFF 確認登入者的 `sub`，不當作 API 存取憑證 |
+| 存取權杖（Access token） | 後端 Session | 供後端驗證 `nb-api` 受眾及業務角色 |
+| 更新權杖（Refresh token） | 後端 Session | 由 BFF 送往 Keycloak 更新權杖 |
 | `NBSESSION` | 瀏覽器的 HttpOnly Cookie | 隨要求送回 Spring Boot，對應伺服器上的工作階段 |
 | CSRF 防護值 | Vue 記憶體 | 搭配同一個 Session 的寫入要求，單獨使用沒有登入權限 |
 
@@ -3071,9 +3095,9 @@ OAuth 2.0 允許多種存取權杖格式。本例使用簽章 JWT。簽章能驗
 2. **啟動登入**　Spring Security 建立這次授權要求，保留 `state`、`nonce` 的驗證資料及 PKCE 的 `code_verifier`，經瀏覽器把 `code_challenge` 送往 Keycloak。Amy 的密碼只填在 Keycloak 的登入頁。
 3. **接收回呼**　Keycloak 請瀏覽器把短效授權碼送回 `/login/oauth2/code/keycloak`。這個網址由 Spring Security 處理。`state` 將回呼與本次要求配對。BFF 使用機密用戶端身分、授權碼和 `code_verifier` 呼叫權杖端點。Keycloak 依 S256 核對先前收到的摘要。
 4. **建立登入狀態**　後端驗證 ID token 的簽章、發行者、受眾和 `nonce` 等資訊，更新 Session ID，把登入身分和授權資料留在伺服器。瀏覽器回到乾淨的首頁，Vue 取得 CSRF 防護值，再以 `GET /api/me` 讀取顯示所需欄位。
-5. **送出要保書**　Amy 按下「啟動流程」。瀏覽器帶上 Session Cookie，Vue 加入 `X-CSRF-TOKEN`。後端取出並驗證這次登入的 access token，核對 `submit` 與業務條件，才建立流程並回傳 `201` 和流程實例 ID。
+5. **送出要保書**　Amy 按下「啟動流程」。瀏覽器帶上 Session Cookie，Vue 加入 `X-CSRF-TOKEN`。後端取出並驗證這次登入的存取權杖，核對 `submit` 與業務條件，才建立流程並回傳 `201` 和流程實例 ID。
 
-`state`、`nonce`、PKCE 和業務 API 的 CSRF 防護各有工作。前三項保護登入與換碼過程。Amy 登入後，瀏覽器仍可能自動帶上 Cookie，後續寫入要求另須驗證 CSRF 防護值。可對照 [OAuth 2.0 安全最佳實務](https://www.rfc-editor.org/rfc/rfc9700.html) 和 [Spring Security 用戶端設定](https://docs.spring.io/spring-security/reference/servlet/oauth2/client/core.html)。
+`state` 用來比對授權請求與回呼。`nonce` 將 ID token 與這次登入關聯起來，降低重播風險。PKCE（Proof Key for Code Exchange）則要求換碼的一方提出與原始 `code_challenge` 相符的 `code_verifier`。Amy 登入後，瀏覽器仍可能自動帶上 Cookie，後續寫入要求另須驗證 CSRF 防護值。可對照 [OAuth 2.0 安全最佳實務](https://www.rfc-editor.org/rfc/rfc9700.html) 和 [Spring Security 用戶端設定](https://docs.spring.io/spring-security/reference/servlet/oauth2/client/core.html)。
 
 ## E.4 建置工作台與啟動本機 Keycloak
 
@@ -3086,11 +3110,11 @@ npm --version
 (cd ui && npm ci && npm run build)
 ```
 
-Vue 3.5.47 的建置結果放在 `ui/dist`。Gradle 會在 `processResources` 把檔案放進應用程式。使用同一個網址供應畫面和 API，不必另開 Vite 開發伺服器。若從舊版升級，請重建前端和 JAR，使用新版 Realm。舊版 8180 的公開用戶端與新版的機密用戶端設定不同。
+Vue 3.5.47 的建置結果放在 `ui/dist`。Gradle 會在 `processResources` 把檔案放進應用程式。畫面和 API 由同一個來源提供，不必另開 Vite 開發伺服器。若從舊版升級，請重建前端和 JAR，使用新版 Realm。舊版 8180 的公開用戶端與新版的機密用戶端設定不同。
 
 ### 方式 A　用 Docker Compose 啟動
 
-先啟動 Docker，再執行 [start-keycloak.sh](code-examples/nb-workflow-demo/scripts/start-keycloak.sh)。第一次會下載映像檔，指令會等待 Realm 的探索端點就緒。
+先啟動 Docker，再執行 [start-keycloak.sh](code-examples/nb-workflow-demo/scripts/start-keycloak.sh)。本機若沒有映像檔，Compose 會先下載。腳本會等到 Realm 的探索端點就緒才返回。
 
 ```bash
 ./scripts/start-keycloak.sh
@@ -3099,7 +3123,7 @@ docker compose ps
 
 [compose.yml](code-examples/nb-workflow-demo/compose.yml) 將容器內的 8080 對應到 `127.0.0.1:8280`。使用 `quay.io/keycloak/keycloak:26.8.2`，容器有自己的 Java 執行環境。Spring Boot、Flowable 與 Gradle 用主機的 JDK 25。
 
-**第一次啟動發生了什麼？**　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 `.config/nb-book-bff/`。目錄權限為 700，檔案為 600。`bff.properties` 保存 `NB_BFF_SECRET`，`docs.properties` 保存 `DOCS_SECRET`。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。ZIP 只附變數名稱與啟動腳本。不要把機密放進 `VITE_` 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 `docker compose config --quiet`，避免輸出展開後的值。
+**第一次啟動發生了什麼？**　腳本用 OpenSSL 分別產生兩組 32 位元組的亂數，放在家目錄下的 `.config/nb-book-bff/`。目錄權限為 700，檔案為 600。`bff.properties` 保存 `NB_BFF_SECRET`，`docs.properties` 保存 `DOCS_SECRET`。Keycloak 匯入 Realm 時代入兩個值。Spring Boot 只匯入前者，文件平台只讀後者。這兩組機密不隨 ZIP 散布。不要把機密放進 `VITE_` 環境變數、版控、畫面或診斷報告。查驗 Compose 設定時用 `docker compose config --quiet`，避免輸出展開後的值。
 
 **隔天怎麼繼續？**　執行 `docker compose stop keycloak` 暫停，回來後重跑啟動腳本即可。三套專案共用 `nb-book-bff`，腳本優先啟動既有容器。Keycloak 會略過已存在的 Realm，改匯入檔或重建機密檔都不會同步修改已匯入的設定。請保留原機密檔。此實驗沒有掛載持久化磁碟區（volume），`docker compose down` 會移除這個容器與裡面的練習資料。詳見 [Keycloak 匯入規則](https://www.keycloak.org/server/importExport)。
 
@@ -3124,26 +3148,26 @@ curl -fsS http://localhost:8280/realms/nb/.well-known/openid-configuration
 
 ## E.5 讀懂匯入檔，才能與公司的設定對接
 
-打開 [nb-realm.json](code-examples/nb-workflow-demo/realm/nb-realm.json)。Realm 可以想成有自己帳號、角色與登入設定的管理範圍。本書建一個 `nb`，裡面有三個 Client。使用匯入檔即可完成練習，無須額外建立管理員帳號。
+打開 [nb-realm.json](code-examples/nb-workflow-demo/realm/nb-realm.json)。Realm 可以想成有自己帳號、角色與登入設定的管理範圍。本書建一個 `nb`，另外設定三個教學用戶端（Client）。使用匯入檔即可完成練習，無須額外建立管理員帳號。
 
 | Client ID | 代表哪個程式 | 重要設定 |
 |---|---|---|
 | `nb-bff` | Spring Boot BFF | 機密用戶端、Standard Flow、PKCE S256。關閉 Implicit Flow 和 Direct Access Grants |
-| `nb-api` | Spring Boot 的受保護 API | 持有應用角色，作為 access token 的受眾，不需要互動式登入 |
+| `nb-api` | Spring Boot 的受保護 API | 持有應用角色，作為存取權杖的受眾，不需要互動式登入 |
 | `docs-service` | 第 7 章的文件平台 | 機密用戶端、啟用 Service Accounts、關閉互動登入，只有收件角色 |
 
-若要在獨立練習區手動設定，請先將 `nb-bff` 的 Client authentication 和 Standard flow 打開，要求 PKCE S256。將機密交給 BFF 的機密管理機制，並確認 `docs-service` 使用另一組機密。要重現 E.14 的逾期測試，將 `nb-bff` 的 Access Token Lifespan 設為 60 秒。已經匯入的讀者可直接在 JSON 對照粗體標示的欄位，其中 `roles.client` 指 `roles` 底下的 `client`。
+若要在獨立練習區手動設定，先建立表中的三個用戶端，再開啟 `nb-bff` 的 Client authentication 和 Standard flow，要求 PKCE S256。將機密交給 BFF 的機密管理機制，並確認 `docs-service` 使用另一組機密。要重現 E.14 的逾期測試，將 `nb-bff` 的 Access Token Lifespan 設為 60 秒。已經匯入的讀者可直接在 JSON 對照粗體標示的欄位，其中 `roles.client` 指 `roles` 底下的 `client`。
 
-1. **roles.client**　先建立 `nb-api` 及八個 Client Roles。人員角色有 `submit`、`ops`、`med`、`fin`、`uw`、`chief`、`audit`。服務角色只有 `receive`。
+1. **roles.client**　在 `nb-api` 建立八個用戶端角色（Client Roles）。人員角色有 `submit`、`ops`、`med`、`fin`、`uw`、`chief`、`audit`。服務角色只有 `receive`。
 2. **groups**　建立 `north`、`south`。使用者加入其中一區。教學模型規定每人只屬一區。角色在使用者的 Client Role Mapping 另行授予。
-3. **redirectUris 與 webOrigins**　登入回呼只登記 `http://127.0.0.1:8181/login/oauth2/code/keycloak`，登出後只回 `http://127.0.0.1:8181/`。Vue 不向 Keycloak 發出跨來源的換碼要求，`webOrigins` 留空。避免以全域萬用字元解決回呼錯誤。
-4. **protocolMappers**　替 `nb-bff` 和 `docs-service` 各加一個 Audience Mapper，將 `nb-api` 放入存取權杖受眾。工作台另加 Group Membership Mapper，保留完整路徑，將結果存入 `branches`。兩個 Mapper 都不需要把這些欄位加到 ID token。
+3. **redirectUris、post.logout.redirect.uris 與 webOrigins**　登入回呼只登記 `http://127.0.0.1:8181/login/oauth2/code/keycloak`，登出後只回 `http://127.0.0.1:8181/`。Vue 不向 Keycloak 發出跨來源的換碼要求，`webOrigins` 留空。避免以全域萬用字元解決回呼錯誤。
+4. **protocolMappers**　替 `nb-bff` 和 `docs-service` 各加一個 Audience Mapper，將 `nb-api` 放入存取權杖受眾。工作台另加 Group Membership Mapper，保留完整群組路徑，將結果存入 `branches`。這些業務欄位放在存取權杖即可，無須另外寫入 ID token。
 5. **defaultClientScopes**　工作台使用 `basic`、`roles` 和 `profile`。檢查 `sub`、`resource_access` 與顯示用帳號是否存在。本例關閉 `fullScopeAllowed`，在 `clientScopeMappings` 指定工作台最多可帶出七個人員角色，文件平台只可帶出 `receive`。這是用戶端的角色上限，還要與該使用者或服務帳號實際取得的角色取交集。例如 Amy 只得到 `submit`、`ops`，不會得到其餘五個角色。
 6. **serviceAccountClientId**　將文件平台的服務帳號連到 `docs-service`，只授予 `nb-api` 的 `receive`。若只建立角色，忘了指派給服務帳號，取得權杖仍可能在收件時得到 `403`。
 
 角色預設會依 Realm 或 Client 分別出現在不同聲明。確認自家公司是否使用自訂 Mapper。參考 [Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html) 的 Client Roles、Audience、Client Scopes 及 Service Accounts 說明。
 
-## E.6 建立一份可重播的授權名單
+## E.6 用八個帳號驗證分區與角色
 
 工作台的八個人員帳號共用本機練習密碼 `Local-NB-25!`。這些是假資料，匯入檔已公開密碼。第 8 章用其中七個人，Gina 留給換人複審的實驗。
 
@@ -3213,13 +3237,13 @@ var client = ClientRegistration.withRegistrationId("keycloak")
 
 [BffSession](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/BffSession.java) 把 [HttpSessionOAuth2AuthorizedClientRepository](https://docs.spring.io/spring-security/site/docs/current/api/org/springframework/security/oauth2/client/web/HttpSessionOAuth2AuthorizedClientRepository.html) 指定給登入流程。它按 Session 保存授權資料。Amy 用兩個獨立的瀏覽器設定檔登入，就會有兩份資料。伺服器不以帳號作為全域快取的唯一鍵。
 
-假設 Amy 在 09:00:00 登入。這個實驗將 `nb-bff` 的 access token 效期設為 60 秒，更新提前量設為 30 秒。09:00:10 查詢待辦時沿用原權杖。09:00:35 再查詢時，`RefreshTokenOAuth2AuthorizedClientProvider` 會嘗試向 Keycloak 更新。若一直沒有操作，就不會有背景更新。伺服器把閒置 Session 逾時設為 15 分鐘。
+假設 Amy 在 09:00:00 登入。這個實驗將 `nb-bff` 的存取權杖效期設為 60 秒，更新提前量設為 30 秒。09:00:10 查詢待辦時沿用原權杖。09:00:35 再查詢時，`RefreshTokenOAuth2AuthorizedClientProvider` 會嘗試向 Keycloak 更新。若一直沒有操作，就不會有背景更新。伺服器把閒置 Session 逾時設為 15 分鐘。
 
-在單一 JVM 內，同一個瀏覽器設定檔的兩個分頁共用 Session。BFF 會依序讀取、判斷及更新。先完成的要求保存新授權資料，後來的要求重新讀取，避免重複使用同一枚 refresh token。鎖的範圍只到權杖驗證完成，不包含核保交易。每次人員 API 要求都重新驗證 access token，確認 `sub` 與登入者相同，依這一次的角色建立暫時的安全上下文。操作結束即還原原本的登入身分。
+在單一 JVM 內，同一個瀏覽器設定檔的兩個分頁共用 Session。BFF 會依序讀取、判斷及更新。先完成的要求保存新授權資料，後來的要求重新讀取，避免重複使用同一枚更新權杖。`synchronized (session)` 的範圍包括重新讀取、更新、驗證與儲存授權資料，不包含後續的核保交易。進入這個篩選器的人員 API 請求都會重新驗證存取權杖，確認 `sub` 與登入者相同，依權杖中的角色建立本次請求專用的 `SecurityContext`。操作結束即還原原本的登入身分。
 
 若 Keycloak 拒絕更新，或驗證發行者、簽章或主體失敗，BFF 會結束該 Session 並回 `401`。Vue 不會自動重送進件或核決。登入後先查要保書和目前待辦，確認先前的寫入結果。權杖效期、Session 閒置時間與補件的七天期限分別由不同機制控管。
 
-## E.8 BFF 如何驗證一枚 access token？
+## E.8 BFF 如何驗證一枚存取權杖？
 
 以下是為解說而縮短的聲明範例。數值與識別碼都是虛構的，不能拿去呼叫 API。`typ` 在這裡指權杖內容的欄位，與 JOSE 標頭的 `typ` 分開看。
 
@@ -3271,7 +3295,7 @@ sub 44444444-1111-4222-8333-000000000002
 
 Spring Security 可依 Scope 建立權限，但本例的角色在巢狀聲明，須明確轉換。程式使用 `SimpleGrantedAuthority("submit")` 配 `hasAuthority("submit")` 的形式。若改採預設 `hasRole("submit")`，要把預期的 `ROLE_` 前綴也納入設計。API 不能因別的 Client 恰好有同名 `submit` 就放行。
 
-這裡假定單一 Realm 和 UUID 形式的 `sub`，所以移除連字號可無損地存入原本 `Actor` 的英數欄位。使用者名稱只用來顯示。分區的規則則是「必須恰好有一個可辨識的分區」。缺少、同時出現兩區，或出現未知區域，一律拒絕。企業若另有專案等非分區群組，應配置專屬群組路徑或 Mapper，不宜直接取陣列第一項。
+這裡假定單一 Realm 和 UUID 形式的 `sub`，所以移除連字號可無損地存入原本 `Actor` 的英數欄位。在 `keycloak` 模式下，`preferred_username` 只用來顯示。分區的規則則是「必須恰好有一個可辨識的分區」。缺少、同時出現兩區，或出現未知區域，一律拒絕。企業若另有專案等非分區群組，應配置專屬群組路徑或 Mapper，不宜直接取陣列第一項。
 
 **小實驗**　Dan 的權杖有 `uw`，呼叫 `GET /api/tasks` 可成功，結果卻不含北區案件。若有人只看 HTTP 狀態就把 `200` 當成所有案件皆可見，會漏掉這一層。測試須一併核對清單內容，並直接嘗試提交北區任務。
 
@@ -3279,7 +3303,7 @@ Spring Security 可依 Scope 建立權限，但本例的角色在巢狀聲明，
 
 假設開放 `POST /processes/{key}/start`，由瀏覽器傳入流程鍵和變數。即使限制只有受理人員能呼叫，仍得逐一回答，他能啟動哪些鍵？能否傳入 `chiefResult=APPROVED`？能否自行指定 `route=STP`？
 
-本書把這層選擇留在伺服器。`POST /api/cases` 只接受以下形狀的本文。
+本書把這層選擇留在伺服器。`POST /api/cases` 只接受要保書編號、保額和告知旗標三個欄位。以下是一份有效的請求本文。
 
 ```json
 {"no":"NB-E02","amount":12000000,"disclosureFlag":true}
@@ -3297,7 +3321,7 @@ db.update("insert into nb_scope(process_id,branch,amount,started_by) values(?,?,
 return id;
 ```
 
-先確認是人員與受理角色，再呼叫固定的 `nbMasterProcess`。`nb_case` 記錄編號與分流，`nb_scope` 另存進件當時的金額、分區和操作者。外層 `@Transactional` 使兩份資料與嵌入式 Flowable 一起提交。權限檢查失敗時根本不會啟動流程。若寫入範圍資料時才失敗，整筆本地交易也要回滾。
+先確認操作者是具備受理角色的人員，再呼叫固定的 `nbMasterProcess`。`nb_case` 記錄編號與分流，`nb_scope` 另存進件當時的金額、分區和操作者。外層 `@Transactional` 使兩份資料與嵌入式 Flowable 一起提交。權限檢查失敗時根本不會啟動流程。若寫入範圍資料時才失敗，整筆本地交易也要回滾。
 
 本例只有一種能由人員公開啟動的流程。若公司另有契約變更、理賠或撤件，建議逐一設計命令、角色和資料驗證，每個命令在後端明確對應允許的流程鍵。`simpleNbUnderwriting` 等測試流程並未獲得公開啟動端點。使用者也沒有任意變更流程變數的介面。
 
@@ -3320,7 +3344,7 @@ Ben 的角色同時符合這兩行。若只依 `taskCandidateGroupIn` 查詢，�
 | 執行核決 | 核對群組、節點、額度與本案所有核保紀錄 | 阻擋修改要求、跨區及自行覆核 |
 | 認領並完成 | `claim`、時間檢查、寫入 `nb_decision`、`complete` | 任一失敗都應回滾，避免留下半筆決定 |
 
-工作台在 `GET /api/tasks` 回傳每列的 `id`、`taskId`、`step` 和 `choices`。例如一千兩百萬元的普通人工件，Ben 得到 `ESCALATE`、`NEED_DOCS`、`REJECTED`。他若自行傳入 `APPROVED`，額度檢查回 `403`。若選擇送主管，新的主管待辦也不能由 Ben 完成。
+工作台在 `GET /api/tasks` 回傳每列的 `id`、`taskId`、`step` 和 `choices`。例如一千兩百萬元的一般人工件，Ben 得到 `ESCALATE`、`NEED_DOCS`、`REJECTED`。他若自行傳入 `APPROVED`，額度檢查回 `403`。若選擇送主管，新的主管待辦也不能由 Ben 完成。
 
 檢查職務分離時使用[業務服務](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/NewBusinessWorkflow.java)內的查詢。條件中沒有「最後一次」。
 
@@ -3329,7 +3353,7 @@ select count(*) from nb_decision
 where process_id=? and step='review' and actor=?
 ```
 
-第一次核保由 Ben 要求補件，第二次由 Gina 同意。主管候選人仍然不能包含 Ben，因為他參加了第一輪。看到零筆核保紀錄只能說「沒查到此人簽過」，尚須核對歷史是否完整。正式資料遷移時若舊紀錄缺漏，應先隔離案件再核對，避免讓資料缺口產生授權。
+以兩千萬元的雙軌件為例，第一次核保由 Ben 要求補件，第二次由 Gina 核准。Ben 仍屬於 `chief` 候選群組，但工作台會排除這份待辦。即使他直接提交覆核決定，後端也會因他參與過第一輪核保而拒絕。看到零筆核保紀錄只能說「沒查到此人簽過」，尚須核對歷史是否完整。正式資料遷移時若舊紀錄缺漏，應先隔離案件再核對，避免讓資料缺口產生授權。
 
 **關於預先認領**　本書採短交易，不提供把工作鎖在某人名下一整天的 API。若公司需要先認領，應另訂認領、退回、轉派和提交規則。提交時要核對現在的負責人與目前有效的權限。主管轉派也要記錄原負責人、目標人員、執行者及原因。工作清單的逐案查詢適合小型教材，正式大量待辦須改成具分區條件、分頁與適當索引的查詢，寫入時仍要重查。
 
@@ -3359,7 +3383,7 @@ const response = await fetch('/api/' + path, {
 | 端點 | 允許的操作 | 正常回應 |
 |---|---|---|
 | `GET /mode` | 讀取本機目前的工作台模式，不含使用者資料 | `200` |
-| `GET /api/csrf` | 已登入的人員取得本次寫入所需的防護值 | `200` |
+| `GET /api/csrf` | 僅 `keycloak` 模式，由已登入的人員取得 CSRF 防護值 | `200` |
 | `GET /api/me` | 取得自己的教學帳號、區域及權限 | `200` |
 | `POST /api/cases` | 受理人員進件 | `201` 與流程實例 ID |
 | `GET /api/cases` | 受理人員查同區、自己送出的案件 | `200` 與清單 |
@@ -3383,7 +3407,7 @@ Amy 離職後，保戶上傳的文件仍須送達。若平台共用 Amy 的帳�
 [第 7 章](#chapter7)的 [receipt.mjs](code-examples/nb-workflow-demo/scripts/receipt.mjs) 模擬獨立後端程式，使用 `docs-service` 自己的憑證。打開程式，沿著要求讀一次。
 
 1. 文件平台向 `/realms/nb/protocol/openid-connect/token` 送出 `grant_type=client_credentials`，以 HTTP Basic 提供本機教學用戶端的識別與密鑰。Basic 的編碼不提供加密，正式服務須走 HTTPS。
-2. Keycloak 根據服務帳號授權核發 access token。它的 `azp` 是 `docs-service`，受眾包含 `nb-api`，角色為 `receive`。
+2. Keycloak 根據服務帳號授權核發存取權杖。它的 `azp` 是 `docs-service`，受眾包含 `nb-api`，角色為 `receive`。
 3. `KeycloakSecurity.convert` 把服務帳號可使用的能力限在 `receive`。即使權杖又帶了 `submit` 也不會轉成進件權。反過來，人員用戶端拿到 `receive` 也不會變成文件平台。
 4. `DeskApi.receive` 再檢查機器身分與角色，驗證事件編號、照會參照，再交給 `ReceiptLab` 存入 inbox。這一步沒有任何人工核保決定。
 
@@ -3405,10 +3429,10 @@ Amy 離職後，保戶上傳的文件仍須送達。若平台共用 Amy 的帳�
 
 | 案例 | 預期看到的證據 |
 |---|---|
-| 進件授權、冒填身分、重複編號 | 被拒絕後案件數仍為零，合法重送只有一個實例 |
+| 進件授權、冒填身分、重複編號 | 被拒絕時未建案。合法送件回 `201`，再送相同編號回 `409`，仍只有一個實例 |
 | 候選群組、跨區、過期任務 | 未授權者查不到也不能送出，原任務仍未被認領 |
-| 一千萬元與多一元 | 前者能直接進出單，後者要另一位主管，覆核前工作數為零 |
-| 雙軌、換人複審、查核與出單 | 首輪核保員不能覆核，六筆決定，只有一筆模擬保單 |
+| 一千萬元與多一元 | 前者核准後直接排入出單工作，後者要另一位主管，覆核前工作數為零 |
+| 雙軌、換人複審、查核與出單 | 首輪核保員不能覆核。稽核頁列出六筆決定，該流程在 `nb_case` 有一筆已填入保單號碼的紀錄 |
 | 文件服務的權限邊界 | 重複通知只存一列，換照會參照被拒，不能啟動新契約 |
 | 先通知再建立訂閱 | 重送只喚醒一次，`verify` 的任務 ID 不變 |
 
@@ -3428,17 +3452,17 @@ npm run test:e2e
 
 [desk.spec.js](code-examples/nb-workflow-demo/ui/tests/desk.spec.js) 開啟七個獨立的瀏覽器環境，用實際帳號登入。核對輸出的 `執行模式 keycloak`，以及最後的 `1 passed`。測試直接以登入身分向 API 重送畫面沒有提供的操作。如果只靠隱藏按鈕，這裡就會失敗。測試也檢查稽核頁的決定筆數、不同操作者、模擬保單與登出。可換成 `demo` 再執行一次比較兩條路。
 
-**驗證後端更新**　在 `ui` 目錄執行 `CHECK_RENEWAL=1 PW_CHANNEL=chrome npm run test:e2e`。腳本在 Amy 登入後等 63 秒，再以原 Session 直接要求 `GET /api/me`，禁止自動跟隨重新導向。預期仍是 `200` 與 `amy`。若啟動 Spring Boot 時另加 `--logging.level.nb.bff=INFO`，可在後端看到 `BFF_REFRESH_OK`。這個記號只在成功保存更新結果後寫出，不含憑證。
+**驗證後端更新**　在 `ui` 目錄執行 `CHECK_RENEWAL=1 PW_CHANNEL=chrome npm run test:e2e`。腳本在 Amy 登入後等 63 秒，再以原 Session 直接要求 `GET /api/me`，禁止自動跟隨重新導向。預期仍是 `200` 與 `amy`。若以 `./gradlew bootRun --args='--spring.profiles.active=keycloak --logging.level.nb.bff=INFO'` 啟動後端，可在後端看到 `BFF_REFRESH_OK`。這個記號只在成功保存更新結果後寫出，不含憑證。
 
 **自己驗收一次**　開啟瀏覽器開發工具，網路面板保留跨頁紀錄，只檢查名稱，不複製登入資料。登入時看得到 `code` 與 `state` 的回呼，應看不到由瀏覽器呼叫 Keycloak 的 `/token`。送件時會帶 Cookie 和 `X-CSRF-TOKEN`，沒有 `Authorization: Bearer`。檢查 `/api/me` 和 `/api/csrf`，前者只有工作台所需的身分資訊，後者只有防護值。不要匯出含憑證的 HAR 檔。
 
-`desk.spec.js` 也檢查工作台回應、網址、瀏覽器儲存區、Cookie 屬性、缺少或錯誤的 CSRF 值、未授權登出，以及重用登出前 Cookie 得到 `401`。這些檢查涵蓋本劇本走過的路徑，還要搭配程式碼審查。
+`desk.spec.js` 也查驗工作台回應、網址、瀏覽器儲存區、Cookie 屬性、CSRF 值缺漏或錯誤、未授權登出，以及重用登出前 Cookie 是否得到 `401`。劇本以外的路徑仍須審查。
 
 **加做一次換人複審**　另建一件兩千萬元的案件，依第 8.5 節做到 Amy 確認收訖。第二輪改由 Gina 核准，再換 Ben 查看主管待辦。Ben 只參與第一輪，依然不能覆核。換 Cara 完成後，請 Helen 核對兩次核保和一次主管覆核的操作者，應看到三個不同的識別碼。這項額外演練可檢查系統是否只比對最後一位核保員。
 
 ### 第三層　服務帳號與設定隔離
 
-從專案根目錄執行 `node scripts/receipt.mjs`。再用 E.7 節的反例確認模擬帳號不能混入 Keycloak。最後停止工作台，執行 `./gradlew clean build`，應有 94 項 JUnit 通過。瀏覽器及服務帳號腳本另外驗收，不計入這個數量。
+從專案根目錄執行 `node scripts/receipt.mjs`。再用 E.7 節的 curl 指令確認只有模擬帳號標頭時，Keycloak 模式仍回 `401`。最後停止工作台，執行 `./gradlew clean build`，應有 94 項 JUnit 通過。瀏覽器及服務帳號腳本另外驗收，不計入這個數量。
 
 ### 按症狀查，不要先放寬權限
 
@@ -3485,7 +3509,7 @@ npm run test:e2e
 
 ## F.1 先分清楚哪個程式在哪裡跑
 
-開兩個終端機。第一個執行工作台，第二個觀察 Kafka。兩個終端機都先進入 `code-examples/nb-microservices-kafka`。本附錄使用 macOS 或 Linux 的指令，Python 僅用標準函式庫。
+開兩個終端機。先在第一個終端機啟動 Kafka 並完成訊息練習。到了 F.4，再用第一個終端機執行工作台，第二個終端機觀察 Kafka。兩個終端機都先進入 `code-examples/nb-microservices-kafka`。本附錄使用 macOS 或 Linux 的指令，Python 僅用標準函式庫。
 
 ```bash
 java -version
@@ -3501,7 +3525,7 @@ docker compose -f kafka.yml config
 | 主機 | 四個 Spring Boot JVM | Temurin 25，8181～8184，僅限 127.0.0.1 |
 | 主機 | 建置與啟動 | Gradle Wrapper 9.3.1、Python 3.10 以上，Vue 另需 Node.js 22.21.0 與 npm |
 | 容器 | Kafka 4.2.2 | 練習用 19092，自動故障測試另開 29092 |
-| 容器 | Keycloak 26.8.2 | `localhost:8280`，只有實際登入模式需要 |
+| 容器或主機 | Keycloak 26.8.2 | `localhost:8280`，只有實際登入模式需要 |
 
 若 `docker version` 只列出用戶端資料，先啟動 Docker Engine 或 Docker Desktop。macOS 有多個 JDK 時，可在同一個終端機設定以下環境。
 
@@ -3521,9 +3545,9 @@ docker compose -f kafka.yml exec -T broker \
   /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:19092 --list
 ```
 
-第一次列出空清單也可以，前提是命令成功結束。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 `docker compose -f kafka.yml logs --tail=60 broker`。
+第一次查詢時，若指令成功結束卻沒有列出主題，表示目前還沒有可列出的主題。容器已經啟動時，Broker 可能還在初始化。若遇到連線失敗，稍候再試，並看 `docker compose -f kafka.yml logs --tail=60 broker`。
 
-[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。紀錄存放在 Docker 具名磁碟區（volume）的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
+[隨書設定](code-examples/nb-microservices-kafka/kafka.yml) 把兩個角色放在同一個程序。Broker 接收與提供訊息，Controller 以 KRaft 管理叢集中繼資料。本機單節點不另裝 ZooKeeper。Docker 將具名磁碟區（volume）掛載到容器內的 `/var/lib/kafka/data`，這個位置可供映像檔內的服務帳號寫入。可對照 [Apache Kafka Quickstart](https://kafka.apache.org/42/getting-started/quickstart/)。
 
 **為什麼連得上 bootstrap，後面卻連不到？** 用戶端先透過初始位址取得叢集資訊，再連向 Broker 公告的位址。`listeners` 描述在哪裡接聽，`advertised.listeners` 描述用戶端接下來該連哪裡。本書的 JVM 都在主機上，所以公告 `127.0.0.1:19092`。如果把 Java 也放進另一個容器，該容器的 `127.0.0.1` 就指向它自己，需另規劃內外部 Listener 與名稱解析。
 
@@ -3553,7 +3577,9 @@ docker compose -f kafka.yml exec -T broker \
 
 ## F.4 看看保單服務到底落後多少
 
-第一個終端機執行 `python3 lab.py demo` 並保持執行。若要操作畫面，須先依第 12 章建置前端及 JAR。送一件案件後，在第二個終端機執行以下命令。
+先在第一個終端機執行 `(cd ui && npm ci && npm run build)`，再執行 `./gradlew bootJar`。即使 F.3 已建置過後端，前端建置後也要重新打包。接著執行 `python3 lab.py demo` 並保持執行。
+
+開啟 `http://127.0.0.1:8181/`，以 Amy 送一件 `F-4`，保額輸入 `3000000`，取消勾選「告知需人工檢視」。等「我的送件」顯示 `LAB-F-4`，再到第二個終端機執行下列命令。重做練習時請換新編號，例如 `F-5`，相應的保單號碼會是 `LAB-F-5`。
 
 ```bash
 prefix=$(cat .lab/demo/namespace)
@@ -3571,7 +3597,7 @@ docker compose -f kafka.yml exec -T broker \
 |---|---|
 | PARTITION | 這一列統計哪個分割區 |
 | CURRENT-OFFSET | 群組目前已提交的接續位置 |
-| LOG-END-OFFSET | 此處顯示的分割區日誌尾端位置 |
+| LOG-END-OFFSET | 分割區日誌的尾端位置。若從 0 起算且只有一筆位移為 0 的紀錄，尾端位置就是 1 |
 | LAG | 兩個位置的差距，用來觀察消費進度 |
 | CONSUMER-ID | 目前負責的成員，群組停止時可能沒有活躍成員 |
 
@@ -3603,7 +3629,7 @@ docker compose -f kafka.yml start broker
 
 ## F.6 本機設定與企業環境的距離
 
-單節點、複寫因子 1、`acks=all` 只能取得現有同步副本的確認。當只有自己這份副本，沒有其他機器可以接手。本書驗證暫停及重啟，不涵蓋磁碟損毀。實際部署需一起設計副本分布、最小同步副本數、保留容量與失效演練。
+本例只有一個節點，複寫因子為 1。即使設定 `acks=all`，也只有領導副本可以確認寫入。節點故障時，沒有其他副本可以接手。本書驗證暫停及重啟，不涵蓋磁碟損毀。實際部署需一起設計副本分布、最小同步副本數、保留容量與失效演練。
 
 Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使用獨立憑證與適當的 TLS、SASL 及 ACL，需要在部署環境另外設定。可參考 [Kafka 安全性概覽](https://kafka.apache.org/42/security/security-overview/)。
 
@@ -3615,11 +3641,11 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 
 # 附錄 G　微服務常用設計模式與名詞解釋
 
-這份附錄可以當作設計審查清單。拿一張要保書，沿著每一個系統交界問「誰保存了什麼、如何知道對方收到、同一件再來一次會怎樣」。若答案只有「有寫 log」，再往下追問重啟後是否能接續，以及誰有權採取下一步。
+這份附錄可以當作設計審查清單。拿一張要保書，沿著每一個系統交界問「誰保存了什麼、如何知道對方收到、同一件再來一次會怎樣」。若答案只有「有寫日誌」，再往下追問重啟後是否能接續，以及誰有權採取下一步。
 
 ## G.1 先分辨手上的識別碼
 
-假設 `NB-1501` 的出單結果重送一次，兩筆紀錄在 Kafka 的位移分別是 84 和 92。把它們放進同一張表，就能看出什麼應該相同。
+假設服務重新發布 `NB-1501` 的出單結果，同一分割區內兩筆紀錄的位移分別是 84 和 92。把它們放進同一張表，就能看出什麼應該相同。
 
 | 名詞 | 這個案例中的值 | 重送時 |
 |---|---|---|
@@ -3634,7 +3660,7 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 
 **關聯（Correlation）** 回答該找哪一件、哪一輪、哪個等待點。**因果關係（Causation）** 回答是哪一個命令或事件引發這次結果。本書能從 `:RESULT` 找到對應的命令。複雜系統常另外保存 `correlationId`、`causationId` 與獨立的事件 ID，方便串起一對多的處理。
 
-**BFF（Backend for Frontend）**　工作台專用的後端。本書的 BFF 在 `workflow-service` 內，接收瀏覽器的 Session Cookie，向 Keycloak 換取、保存與更新人員權杖。Session ID 隨登入變動，不能作為案件、訊息或出單的冪等鍵。使用者登出後，已提交的出單命令仍由服務自行處理。
+**BFF（Backend for Frontend）**　工作台專用的後端。基礎專案把 BFF 和流程引擎放在同一個應用程式中。兩套微服務專案的 BFF 則位於 `workflow-service`，接收瀏覽器的 Session Cookie，向 Keycloak 換取、保存與更新人員權杖。Session ID 隨登入變動，不能作為案件、訊息或出單的冪等鍵。使用者登出後，已提交的出單命令仍由服務自行處理。
 
 ## G.2 交易與一致性
 
@@ -3659,11 +3685,11 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 | Inbox／Idempotent Consumer | 接收端重複處理訊息 | `bus_inbox` 與本地業務效果同交易 |
 | Polling Publisher | 從待送表找出尚未發送的資料 | `Bus.publish` 定期輪詢 |
 | CDC 變更資料擷取 | 透過資料庫變更紀錄等方式發布異動 | 可作為發布機制的另一種選擇，本書沒有建置 CDC |
-| Request–Reply 請求與回覆 | 要求另一個服務做事，之後取得對應結果 | `ISSUE` 與 `ISSUE:1:RESULT`，等待狀態由 BPMN 保存 |
-| Dead Letter Topic 異常訊息主題 | 將無法正常處理的紀錄隔離供查核 | 第 15 章測試 09，沒有自動重播 |
+| Request–Reply 請求與回覆 | 要求另一個服務做事，之後取得對應結果 | `NB-1501:ISSUE:1` 與 `NB-1501:ISSUE:1:RESULT`，等待狀態由 BPMN 保存 |
+| Dead Letter Topic 死信主題 | 將無法正常處理的紀錄隔離供查核 | 第 15 章測試 09，沒有自動重播 |
 | Reconciliation 對帳 | 比對雙方已保存的業務事實 | `QUERY`、`reconcile` 與人工查核，未建置企業批次對帳 |
 
-`At-most-once` 允許遺失以避免再次處理。`At-least-once` 允許重複，接收端須能承受重送。`Exactly-once` 必須說明「哪種效果、在哪一個系統邊界、依賴哪些前提」。對本書更容易驗收的陳述是「同一個有效出單意圖，重送後保單資料庫仍只有一張，工作台最終顯示同一個號碼」。
+`At-most-once`（至多一次）表示可能完全沒收到，但不會重複投遞。`At-least-once`（至少一次）表示在約定的故障與復原條件下至少投遞一次，也可能重複，接收端須能承受重送。`Exactly-once` 必須說明「哪種效果、在哪一個系統邊界、依賴哪些前提」。本書把驗收條件寫成可以直接查證的結果。同一筆出單命令即使重送多次，保單資料庫中該案仍只有一張保單，工作台最終也會顯示相同的保單號碼。
 
 ## G.4 四種容易混在一起的復原動作
 
@@ -3676,9 +3702,9 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 
 **再問一步**　釋回命令本身逾時，究竟是補償還是重試？相對於先前的 RESERVE，RELEASE 是一筆補償。再次送出同一個 RELEASE，則是對該補償作業的重試。這兩個詞描述不同層次。
 
-另外兩個常見手段是**退避（Backoff）** 與**斷路器（Circuit Breaker）**。前者調整兩次嘗試的間隔，加入隨機抖動可降低大量案件同步重試的尖峰。後者在錯誤率等條件達門檻時，暫時減少向故障服務發送請求，之後以有限請求探測恢復情況。斷路器本身不負責永久保存待辦。本書實作固定間隔及有限重試，未實作斷路器。
+另外兩個常見手段是**退避（Backoff）** 與**斷路器（Circuit Breaker）**。前者調整兩次嘗試的間隔，加入隨機抖動可降低大量案件同步重試的尖峰。後者在錯誤率等條件達門檻時，暫時減少向故障服務發送請求，之後以有限請求探測恢復情況。斷路器本身不負責永久保存待辦。本書的 Kafka 監聽器採固定間隔、有限次重試。Outbox 發布器會在後續輪詢繼續嘗試，未設總次數上限。範例未實作斷路器。
 
-## G.5 三種「失敗佇列」該找誰？
+## G.5 工作卡住了，該查引擎、待送表還是 Kafka？
 
 | 看到的東西 | 工作停在哪裡 | 第一個要問的問題 |
 |---|---|---|
@@ -3706,19 +3732,47 @@ Keycloak 保護工作台與流程 API。教學 Kafka 採 PLAINTEXT。服務使�
 
 # 測試範圍與重現方法
 
-本書範例使用 JDK 25、Gradle 9.3.1、Spring Boot 4.1.3 與 Flowable 8.0.0。Kafka、Keycloak 與前端版本分別為 4.2.2、26.8.2、Vue 3.5.47 和 Node.js 22.21.0。所有案件、人員、保額、期限、核保規則及保單號碼均為教學資料。
+本書範例使用 JDK 25、Gradle 9.3.1、Spring Boot 4.1.3、Flowable 8.0.0、Kafka 4.2.2 與 Keycloak 26.8.2。前端採用 Vue 3.5.47 和 Node.js 22.21.0。所有案件、人員、保額、期限、核保規則及保單號碼均為教學資料。
 
 ## 重現範例
 
-請依各章指示選擇專案和身分模式。以下命令從 `code-examples` 下的對應專案根目錄執行。
+請依各章指示選擇專案和身分模式。以下命令從 `code-examples` 下的對應專案根目錄執行。Kafka 版的 `verify` 需要 Docker 與 Compose，腳本會自行啟動專用 Broker（連接埠 `29092`），並在測試後移除。
 
 | 專案 | 命令 | 涵蓋內容 |
 |---|---|---|
 | `nb-workflow-demo` | `./gradlew clean build` | 94 個 JUnit 案例，涵蓋 BPMN、DMN、CMMN、權限、交易、時間、訊息收件及出單 |
 | `nb-microservices-rest` | `./gradlew clean bootJar`，再執行 `python3 lab.py verify` | 五個端對端情境，涵蓋正常出單、逾時重試、冪等、明確拒絕及權限 |
-| `nb-microservices-kafka` | `./gradlew clean bootJar`，再執行 `python3 lab.py verify` | 十二個故障情境，涵蓋待送、重複、延遲、交易回滾、DLT、重啟及補償 |
+| `nb-microservices-kafka` | `./gradlew clean bootJar`，再執行 `python3 lab.py verify` | 十二個驗收情境，涵蓋待送、重複、延遲、交易回滾、DLT、重啟及補償 |
 
-第 8 章與第 15 章另提供瀏覽器劇本，可用 `demo` 或 Keycloak 登入模式演練七個人員帳號、職務分離、跨區限制、決策紀錄與模擬出單。Keycloak 登入和文件平台服務帳號的操作方式見[附錄 E](#appendix-e)。Kafka 環境需求與啟動方式見[附錄 F](#appendix-f)。
+## 瀏覽器測試
+
+三套專案都提供第 8 章與第 15 章所述的瀏覽器劇本，可用 `demo` 或 Keycloak 登入模式演練七個人員帳號、職務分離、跨區限制、決策紀錄與模擬出單。Keycloak 登入和文件平台服務帳號的操作方式見[附錄 E](#appendix-e)。
+
+若已安裝 Google Chrome，可以使用下列命令。每套專案都要先在專案根目錄建置前端。
+
+```bash
+(cd ui && npm ci && npm run build)
+```
+
+**基礎專案**　依第 8 章或附錄 E 啟動工作台，在另一個終端機從專案根目錄執行下列命令。要驗證權杖更新，請先以 Keycloak 模式啟動，再依 E.14 加上 `CHECK_RENEWAL=1`。
+
+```bash
+(cd ui && PW_CHANNEL=chrome npm run test:e2e)
+```
+
+**REST 與 Kafka 專案**　先停止手動啟動的工作台。Kafka 版須依[附錄 F](#appendix-f) 啟動練習用 Broker（連接埠 `19092`）。兩套專案的 `browser-keycloak` 都需要 Keycloak。在各專案根目錄重新打包，再依序測試兩種模式。只練習模擬帳號時，執行前兩行即可。
+
+```bash
+./gradlew bootJar
+PW_CHANNEL=chrome python3 lab.py browser-demo
+PW_CHANNEL=chrome python3 lab.py browser-keycloak
+```
+
+## 校訂與實測結果
+
+本次校訂補上第 10 章建置前端後重新打包的步驟，並在第 12 章分開說明兩種登入模式的案件資料，以及狀態查詢和正式回覆對流程的不同影響。
+
+本次在獨立目錄重建三套專案，94 個 JUnit 案例、5 個 REST 情境、12 個 Kafka 情境及三套工作台在兩種登入模式下的 6 次瀏覽器測試均通過。第 15 章另以唯讀方式對帳，8 件流程中有 7 件出單，對應 7 個不同的要保書號。其餘 1 件未出單，保留額度已釋回。詳見[驗證摘要](驗證摘要.txt)。
 
 ## 驗證邊界
 
