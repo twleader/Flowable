@@ -1,6 +1,8 @@
 package com.example.insurance.nb.security;
 
 import java.util.*;
+import java.time.Instant;
+import org.springframework.core.annotation.Order;
 import java.util.stream.Collectors;
 
 import com.example.insurance.nb.NewBusinessWorkflow.Actor;
@@ -27,8 +29,9 @@ public class KeycloakSecurity implements CurrentUserProvider {
         OAuth2TokenValidator<Jwt> contract = jwt -> {
             String sub = jwt.getSubject();
             if (jwt.getAudience() != null && jwt.getAudience().contains("nb-api")
-                    && jwt.getExpiresAt() != null && "Bearer".equals(jwt.getClaim("typ"))
-                    && ("nb-desk".equals(jwt.getClaim("azp")) || "docs-service".equals(jwt.getClaim("azp")))
+                    && jwt.getExpiresAt() != null && jwt.getExpiresAt().isAfter(Instant.now())
+                    && "Bearer".equals(jwt.getClaim("typ"))
+                    && ("nb-bff".equals(jwt.getClaim("azp")) || "docs-service".equals(jwt.getClaim("azp")))
                     && sub != null && sub.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}"))
                 return OAuth2TokenValidatorResult.success();
             return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
@@ -38,20 +41,23 @@ public class KeycloakSecurity implements CurrentUserProvider {
         return decoder;
     }
 
-    @Bean SecurityFilterChain protectedApi(HttpSecurity http) {
+    // 有 Authorization 的 API 一律走服務驗證，不接受人員 Bearer，也不讀取瀏覽器 Session。
+    @Bean @Order(1) SecurityFilterChain machine(HttpSecurity http, JwtDecoder decoder) {
         return WebMode.stateless(http)
+                .securityMatcher(req -> req.getServletPath().startsWith("/api/")
+                        && req.getHeader("Authorization") != null)
                 .authorizeHttpRequests(a -> a
-                    .requestMatchers("/", "/index.html", "/assets/**", "/mode", "/error").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/cases").hasAuthority("submit")
                     .requestMatchers(HttpMethod.POST, "/api/receipts").hasAuthority("receive")
-                    .requestMatchers(HttpMethod.GET, "/api/cases/*/audit").hasAuthority("audit")
-                    .requestMatchers("/api/**").authenticated()
                     .anyRequest().denyAll())
-                .oauth2ResourceServer(r -> r.jwt(j -> j.jwtAuthenticationConverter(this::convert))).build();
+                .oauth2ResourceServer(r -> r.jwt(j -> j.decoder(raw -> {
+                    var jwt = decoder.decode(raw);
+                    if (!"docs-service".equals(jwt.getClaim("azp"))) throw new BadJwtException("Service only");
+                    return jwt;
+                }).jwtAuthenticationConverter(KeycloakSecurity::convert))).build();
     }
 
     // 僅採信 nb-api 的 Client Roles，分開人員與服務帳號的權限。
-    private JwtAuthenticationToken convert(Jwt jwt) {
+    static JwtAuthenticationToken convert(Jwt jwt) {
         var allowed = "docs-service".equals(jwt.getClaim("azp")) ? Set.of("receive") : HUMAN;
         if (jwt.getClaim("resource_access") instanceof Map<?, ?> clients
                 && clients.get("nb-api") instanceof Map<?, ?> api

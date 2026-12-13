@@ -1,9 +1,12 @@
-name: nb-book
+name: nb-book-bff
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
-    command: ["start-dev", "--import-realm", "--hostname=http://127.0.0.1:8180"]
+    command: ["start-dev", "--import-realm", "--hostname=http://localhost:8280"]
+    env_file:
+      - ${HOME}/.config/nb-book-bff/bff.properties
+      - ${HOME}/.config/nb-book-bff/docs.properties
     ports:
-      - "127.0.0.1:8180:8080"
+      - "127.0.0.1:8280:8080"
     volumes:
       - ./realm:/opt/keycloak/data/import:ro

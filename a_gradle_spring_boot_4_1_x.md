@@ -50,6 +50,7 @@ dependencies {
     implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-client")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.flowable:flowable-spring-boot-starter-process:8.0.0")
     runtimeOnly("com.h2database:h2")
@@ -124,7 +125,7 @@ server:
 | `ExecutorTest` | `nb_executor` | 啟用真正的背景執行器，等待非同步出單成功 |
 | `walkthrough` | `nb_walkthrough` | [專用設定](code-examples/nb-workflow-demo/src/main/resources/application-walkthrough.yml) 關閉背景取件，示範程式逐步列印再執行 |
 | `demo` | `nb_demo` | 本機工作台、模擬使用者、背景工作啟用 |
-| `keycloak` | `nb` | Keycloak 登入與 JWT 驗證、背景工作啟用 |
+| `keycloak` | `nb` | BFF 登入與 Session、JWT 驗證、背景工作啟用 |
 | `DemoApiTest`、`KeycloakApiTest` | `nb_demo`、`nb_jwt` | 測試使用隨機埠，停用背景工作，依序驗證 HTTP 與流程狀態 |
 | `FailureAfterEngineTest` | `tx_probe` | 使用 `demo` 設定但改用獨立資料庫，關閉背景取件，觀察提交與回滾 |
 | `DmnRoutingTest` | `nb_dmn` | 測試建立獨立 DMN 引擎，部署與比對核保分流決策表 |
@@ -145,6 +146,7 @@ DMN、CMMN 兩個引擎使用 `testImplementation`，模型放在 `src/test/reso
 | 出單與故障注入 | [IssueDelegate](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/IssueDelegate.java)、[SimulatedCore](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/SimulatedCore.java) |
 | 訊息訂閱與收件 | [ReceiptLab](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/ReceiptLab.java)、[receipt-lab.bpmn20.xml](code-examples/nb-workflow-demo/src/main/resources/processes/receipt-lab.bpmn20.xml) |
 | 決策表與個案計畫 | [routing.dmn.xml](code-examples/nb-workflow-demo/src/test/resources/appendices/routing.dmn.xml)、[finance.cmmn.xml](code-examples/nb-workflow-demo/src/test/resources/appendices/finance.cmmn.xml) |
+| BFF 登入、更新與登出 | [BffConfig](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/BffConfig.java)、[BffSession](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/BffSession.java)、[啟動腳本](code-examples/nb-workflow-demo/scripts/start-keycloak.sh) |
 | 身分來源、權杖、授權 | [CurrentUserProvider](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CurrentUserProvider.java)、[DemoUsers](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/DemoUsers.java)、[KeycloakSecurity](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/KeycloakSecurity.java)、[CaseDesk](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/CaseDesk.java) |
 | 工作台與文件平台 | [DeskApi](code-examples/nb-workflow-demo/src/main/java/com/example/insurance/nb/security/DeskApi.java)、[Vue 工作台](code-examples/nb-workflow-demo/ui/src/App.vue)、[文件平台腳本](code-examples/nb-workflow-demo/scripts/receipt.mjs) |
 | 時鐘與共用斷言 | [WorkflowLab](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/WorkflowLab.java) |
@@ -166,9 +168,9 @@ DMN、CMMN 兩個引擎使用 `testImplementation`，模型放在 `src/test/reso
 | [DmnRoutingTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/DmnRoutingTest.java) | 12 | 九筆路由與原因碼比對，另驗證缺值、零命中與重疊 |
 | [CmmnFinanceTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/CmmnFinanceTest.java) | 6 | 直接釐清、兩種調查順序、未知值、結案與撤回 |
 | [DemoApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/DemoApiTest.java) | 8 | 共用 HTTP 行為、無效模擬帳號與模式限制 |
-| [KeycloakApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/KeycloakApiTest.java) | 15 | 共用 HTTP 行為、JWT 簽章與聲明、禁止身分混用 |
+| [KeycloakApiTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/KeycloakApiTest.java) | 19 | 共用 HTTP 行為、換碼、JWT、Session 隔離、CSRF、更新失敗及禁止身分混用 |
 | [FailureAfterEngineTest](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/FailureAfterEngineTest.java) | 4 | 受理失敗、同筆與分開提交、獨立交易 |
-| **合計** | **90** | 參數化案例分別計數 |
+| **合計** | **94** | 參數化案例分別計數 |
 
 [DeskContract](code-examples/nb-workflow-demo/src/test/java/com/example/insurance/nb/security/DeskContract.java) 的六項測試各在兩個模式執行一次，已計入上表。實際 Keycloak 登入與瀏覽器演練另外執行，不重複計入 JUnit。
 

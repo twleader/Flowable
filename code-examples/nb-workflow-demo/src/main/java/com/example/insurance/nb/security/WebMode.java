@@ -15,13 +15,13 @@ public class WebMode {
                 .filter(env::matchesProfiles).toList();
         if (active.size() > 1) throw new IllegalStateException("Choose only one workflow profile");
         mode = active.isEmpty() ? "none" : active.getFirst();
-        if ("demo".equals(mode) && !"127.0.0.1".equals(env.getProperty("server.address")))
-            throw new IllegalStateException("demo requires 127.0.0.1");
+        if (("demo".equals(mode) || "keycloak".equals(mode)) && !"127.0.0.1".equals(env.getProperty("server.address")))
+            throw new IllegalStateException(mode + " requires 127.0.0.1");
     }
 
     String name() { return mode; }
 
-    // 僅示範不使用 Cookie 驗證的 API。改用 Session/Cookie 時必須重設 CSRF 防護。
+    // 僅供 demo 與獨立的服務帳號驗證鏈使用。BFF 人員登入保留 Spring Security 的 CSRF 防護。
     static HttpSecurity stateless(HttpSecurity http) {
         return http.csrf(c -> c.disable())
                 .requestCache(c -> c.disable())

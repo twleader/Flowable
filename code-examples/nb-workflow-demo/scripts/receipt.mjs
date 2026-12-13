@@ -1,12 +1,17 @@
 // 從後端環境模擬第 7 章文件平台。只供隨書的本機 Realm 使用。
+import { readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
 const base = 'http://127.0.0.1:8181'
 const { mode } = await (await fetch(base + '/mode')).json()
 const headers = { 'Content-Type':'application/json' }
 if (mode === 'keycloak') {
   const client = 'docs-service'
-  const secret = process.env.DOCS_SECRET || 'Book-Lab-Only-Do-Not-Reuse-25'
-  const token = await fetch('http://127.0.0.1:8180/realms/nb/protocol/openid-connect/token', {
+  const secret = process.env.DOCS_SECRET || readFileSync(
+    homedir() + '/.config/nb-book-bff/docs.properties', 'utf8'
+  ).trim().match(/^DOCS_SECRET=([a-f0-9]{64})$/)?.[1]
+  assert.ok(secret, '缺少文件平台機密')
+  const token = await fetch('http://localhost:8280/realms/nb/protocol/openid-connect/token', {
     method: 'POST', redirect:'error',
     headers: { Authorization:'Basic ' + Buffer.from(client+':'+secret).toString('base64') },
     body: new URLSearchParams({ grant_type: 'client_credentials' })

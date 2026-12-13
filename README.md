@@ -29,7 +29,7 @@
 | [附錄 B　BPMN 2.0 讀圖與建模實務](b_bpmn.md) | 圖上的圈、線、菱形與 XML 如何對照？ |
 | [附錄 C　DMN 決策建模與核保分流](c_dmn.md) | 如何把核保分流寫成決策表，找出規則重疊與漏判？ |
 | [附錄 D　CMMN 個案管理與財務特案調查](d_cmmn.md) | 如何依證據啟動調查？為什麼待辦清空後個案可能還沒結束？ |
-| [附錄 E　Flowable 8 與 Keycloak 身分驗證及權限控管實戰](e_keycloak.md) | 誰能啟動流程？為什麼有主管角色還是不能覆核這一件？ |
+| [附錄 E　Flowable 8 與 Keycloak 身分驗證及權限控管實戰](e_keycloak.md) | BFF 如何保管權杖？主管為何不能覆核自己的案件？ |
 | [附錄 F　Apache Kafka 基礎與開發環境建置](f_kafka.md) | 如何啟動 Kafka、讀取練習訊息與觀察消費進度？ |
 | [附錄 G　微服務常用設計模式與名詞解釋](g_patterns.md) | 重試、重播、回滾和補償如何區分？ |
 
@@ -44,7 +44,7 @@
 | 第三篇　企業實務 | 9　沿用基礎專案，10　[REST 專案](code-examples/nb-microservices-rest/) | 先讓 SQL 失敗，再讓 HTTP 逾時 |
 | 第四篇　進階選讀 | 11～15　[Kafka 專案](code-examples/nb-microservices-kafka/) | 先送一筆訊息，再跑完整故障測試 |
 
-第 1～9 章的命令列與 JUnit 不需要外部伺服器。第 10 章開始用 Python 3.10 以上啟動多個 Java 程序。第 11 章才需要 Docker 執行 Kafka。三套工作台都可在本機模擬人員，另選 Keycloak 26.8.2 實際登入。
+第 1～9 章的命令列與 JUnit 不需要外部伺服器。第 10 章開始用 Python 3.10 以上啟動多個 Java 程序。第 11 章才需要 Docker 執行 Kafka。三套工作台都可在本機模擬人員，也可選擇 Keycloak 26.8.2 實際登入。後者由 Spring Boot BFF 向 Keycloak 換取與更新權杖。Vue 只以同源 Session 操作，寫入時加上 CSRF 防護值。
 
 ## 先看一次執行結果
 
@@ -56,7 +56,7 @@ cd code-examples/nb-workflow-demo
 ./gradlew clean build
 ```
 
-第一個 Gradle 命令以虛構案件 `NB-800` 跑完雙軌會審、補件、主管覆核與模擬出單。第二個執行建置和 90 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。
+第一個 Gradle 命令以虛構案件 `NB-800` 跑完雙軌會審、補件、主管覆核與模擬出單。第二個執行建置和 94 個測試案例。要從頭學，建議先讀第 1 章，對照附錄 B 讀圖，再從第 2 章的最小流程開始。
 
 ## 選一種身分來源，走同一個新契約流程
 
@@ -67,9 +67,10 @@ cd code-examples/nb-workflow-demo
 ./gradlew bootRun --args='--spring.profiles.active=demo'
 ```
 
-開啟 `http://127.0.0.1:8181/`，用 Amy 受理，依[第 8 章](8.md)切換帳號演練。`demo` 沒有登入驗證，只供本機使用。換成實際登入時，先停止後端，依[附錄 E](e_keycloak.md)啟動教學 Realm，再執行下列命令。
+開啟 `http://127.0.0.1:8181/`，用 Amy 受理，依[第 8 章](8.md)切換帳號演練。`demo` 沒有登入驗證，只供本機使用。換成實際登入時，先停止後端，確認 Docker 已啟動，再執行下列命令。若直接用 JDK 25 執行 Keycloak，第一行請改用[附錄 E](e_keycloak.md)的方式 B。
 
 ```bash
+./scripts/start-keycloak.sh
 ./gradlew bootRun --args='--spring.profiles.active=keycloak'
 ```
 

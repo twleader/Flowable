@@ -11,8 +11,8 @@
 <text x="246" y="114" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">從固定名單取角色與分區</text>
 <rect x="496" y="20" width="436" height="116" rx="9" fill="#eef4f8" stroke="#153956" stroke-width="1.5"/>
 <text x="714" y="53" font-size="21" fill="#153956" font-weight="650" text-anchor="middle">keycloak　實際登入</text>
-<text x="714" y="87" font-size="18" fill="#153956" font-weight="500" text-anchor="middle">Keycloak 核發存取權杖</text>
-<text x="714" y="114" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">Spring Security 驗證並轉換角色</text>
+<text x="714" y="87" font-size="18" fill="#153956" font-weight="500" text-anchor="middle">BFF 向 Keycloak 取得權杖</text>
+<text x="714" y="114" font-size="17" fill="#153956" font-weight="500" text-anchor="middle">後端保管、驗證並轉換角色</text>
 <path d="M246 136 V158 H382 V179" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
 <path d="M714 136 V158 H578 V179" fill="none" stroke="#153956" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
 <rect x="240" y="180" width="480" height="66" rx="8" fill="#153956" stroke="#153956" stroke-width="2"/>

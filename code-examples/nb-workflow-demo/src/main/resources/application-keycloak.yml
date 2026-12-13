@@ -1,3 +1,18 @@
+spring:
+  config:
+    import: optional:file:${user.home}/.config/nb-book-bff/bff.properties
+server:
+  servlet:
+    session:
+      timeout: 15m
+      tracking-modes: cookie
+      cookie:
+        name: NBSESSION
+        http-only: true
+        same-site: lax
+        secure: false   # 僅限本機 HTTP。正式環境強制 HTTPS、Secure。
 nb:
-  issuer: http://127.0.0.1:8180/realms/nb
+  issuer: http://localhost:8280/realms/nb
   jwks: ${nb.issuer}/protocol/openid-connect/certs
+  bff-secret: ${NB_BFF_SECRET}
+  origin: http://127.0.0.1:8181

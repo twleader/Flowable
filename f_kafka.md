@@ -20,7 +20,7 @@ docker compose -f kafka.yml config
 | 主機 | 四個 Spring Boot JVM | Temurin 25，8181～8184，僅限 127.0.0.1 |
 | 主機 | 建置與啟動 | Gradle Wrapper 9.3.1、Python 3.10 以上，Vue 另需 Node.js 22.21.0 與 npm |
 | 容器 | Kafka 4.2.2 | 練習用 19092，自動故障測試另開 29092 |
-| 容器 | Keycloak 26.8.2 | 8180，只有實際登入模式需要 |
+| 容器 | Keycloak 26.8.2 | `localhost:8280`，只有實際登入模式需要 |
 
 若 `docker version` 只列出用戶端資料，先啟動 Docker Engine 或 Docker Desktop。macOS 有多個 JDK 時，可在同一個終端機設定以下環境。
 
